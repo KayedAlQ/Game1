@@ -100,6 +100,7 @@ single gate every later milestone must pass.
 ## Build notes (2026-11-30)
 - Autoload stubs were written just before their tests (tests confirm rather than drive them); TDD order is followed strictly from M02.
 - Perf baseline finding: default 4-cascade shadows → 1,101 draw calls for 400 meshes; switched to 2 cascades / 60 m → 770. Rule added to MASTER_PLAN §5.1 (v1.1).
+- **GTX 980 result (Kayed): 116 FPS / 8.6 ms, 763 draw calls, 312k primitives.** Budget confirmed with ~2× headroom.
 - Codex review: pending (Kayed runs `docs/reviews/M01_codex_prompt.md`).
 
 ## Model / tool routing
