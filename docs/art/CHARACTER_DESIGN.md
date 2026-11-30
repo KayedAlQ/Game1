@@ -12,8 +12,12 @@
 | Mahra | 160 cm (5'3") |
 
 
-> Source of truth for models (M36), portraits and art prompts. Reference image:
-> `docs/art/character_lineup_v1.webp`. Kayed & George: Kayed's own reference art.
+> Source of truth for models (M36), portraits and art prompts. Reference images (Codex, 2026-11-30):
+> - `character_lineup_v2.png`: **height-accurate lineup (primary reference)**
+> - `party_turnarounds_a.png`, `party_turnarounds_b.png`: front/side/back + T-pose, expressions, props: **use for 3D modelling**
+> - `party_mood_collage.png`: mood/personality reference
+> - `character_lineup_v1.webp`: first draft (superseded)
+> Kayed & George: Kayed's own reference art.
 > Rule [Kayed]: **the men are adult Arab men and have real facial hair** (soft on the young ones, but there).
 
 ## Humaid [approved by Kayed 2026-11-30]
