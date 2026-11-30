@@ -4,9 +4,11 @@
 > because the world's palette and motifs come from the story. Reuse the
 > **Prompt block** below in every art prompt (image model or Blender brief).
 
-## Setting look (Gulf-inspired oasis)
+## Setting look (Emirati-coded oasis)
 - Coral-stone/mud-brick, wind towers, palm groves, falaj channels, carved doors, lanterns,
   geometric tile and textile patterns as accents.
+- Emirati heritage details: *al sadu* weave patterns, *talli* embroidery, falconry gear,
+  the *battoola* on older women, dallah coffee pots, Al Ain-style aflaj.
 - Town palette: warm sand, terracotta, palm green, turquoise/teal tile, indigo, brass/gold.
 - Withered: bone-white, ash grey, bruised violet fog.
 
@@ -41,7 +43,7 @@ and worth rebuilding. Dungeons are moodier but never grim-dark.
 ## Prompt block (paste into every image prompt)
 ```
 Style: hand-painted cel-shaded JRPG art, warm saturated colours, soft painterly
-gradients, clean shapes, cosy and adventurous mood, Gulf Arabian oasis setting (palms, coral-stone and mud-brick, wind towers), golden-hour key light with
+gradients, clean shapes, cosy and adventurous mood, Emirati oasis setting (palms, coral-stone and mud-brick, wind towers), golden-hour key light with
 cool blue-violet shadows, no photorealism, no text, no logos, original design.
 ```
 

@@ -1,4 +1,4 @@
-# WORLD — v1.1 (v1.0 approved 2026-11-30; v1.1 Gulf setting change pending re-approval)
+# WORLD — v1.2 (v1.0 approved 2026-11-30; v1.1–1.2 setting changes pending re-approval)
 
 > Decisions marked **[Kayed]** were chosen by Kayed. Items marked **[proposal]** are
 > Claude's suggestions, open to change. Placeholder names are in *italics*.
@@ -23,8 +23,12 @@
   the antagonist step.)
 
 ## The setting [Kayed, revised v1.1: Gulf-inspired]
-- **One oasis town** at the foot of rugged mountains, with desert beyond. It is **Gulf
-  (Khaleeji) inspired**, a fictional place rather than a real one.
+- **One oasis town** at the foot of rugged mountains, with desert beyond. It is
+  **specifically Emirati-coded** [Kayed, v1.2], a fictional place rather than a real one:
+  Al Ain-style aflaj and date groves, Hajar-like mountains, Liwa-like dunes beyond.
+  - Heritage woven through daily life: falconry, *talli* embroidery, *al sadu* weaving,
+    *taghrooda* chanted poetry, *al ayyala*, Arabic coffee and dates, older women wearing
+    the *battoola*.
   - Date-palm groves, gardens and *aflaj* water channels running through the town.
   - Coral-stone and mud-brick houses, wind towers (*barjeel*), shaded courtyards, a
     small fort, a souq, lanterns, carved wooden doors.
@@ -81,3 +85,4 @@ Two threads that meet at the bottom.
 ## Changelog
 - 2026-11-30 v1.0: approved.
 - 2026-11-30 v1.1: setting changed to Gulf-inspired oasis town (Kayed); layer proposals and the Withering imagery adapted to match.
+- 2026-11-30 v1.2: setting narrowed to specifically Emirati-coded (Kayed).
