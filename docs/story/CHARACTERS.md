@@ -34,8 +34,33 @@
 - **Name [Kayed]:** Maitha, an old Arabian name associated with soft sand.
 - **Age [proposal]:** about 28; she raised Humaid from when he was small.
 
-## Antagonist
-*To be decided next.*
+## Barghash (برغش), "Al-Muhsin", the founder who never died: the antagonist
+- **Who [Kayed]:** the **human founder** of the town. He never died. For centuries he has
+  lived far below, kept alive by drinking the prisoners' power.
+- **Why Maitha [Kayed]:** his body is failing. He **controls Maitha to make her his new body**.
+  He is the **final boss**, the thing controlling her.
+- **In the game [Kayed]:** openly present but disguised as **Al-Muhsin, the Benefactor**,
+  a generous, mysterious patron who **funds the rebuilding** and hands Humaid the town's
+  **original blueprints**.
+  - Building by his blueprints rebuilds *his* seal and feeds him.
+  - As the truth comes out, Humaid **redesigns the town his own way**, and that weakens him.
+  - [proposal] Early blueprint building must feel fine and be **recoverable**; the player
+    should never feel punished for trusting him at first.
+- **His agent [Kayed]:** one of the town's **elders** is secretly his agent. (Who it is gets
+  decided with the supporting cast.)
+- **Presence [proposal]:** letters, a calm, warm voice, his face in old murals (the same face,
+  centuries apart), gifts that arrive at night.
+- **Name [Kayed]:** his true name, Barghash, is uncovered in the dungeon. Old, rare,
+  heavy-sounding.
+
+## The prisoners: the people who were here before [Kayed]
+- A whole community, the **first oasis-dwellers**, sealed beneath the founders' town.
+  Barghash has drained them for centuries; the town's wealth was their life.
+- **Their dreams leak upward as the Withering.**
+- [proposal] Told as **their** story: names, faces, culture and voices in the deepest layer,
+  and the ending gives them agency, not just pity.
+
+
 
 ## Supporting cast (incl. romance options, elders)
 *To be decided after the antagonist.*
