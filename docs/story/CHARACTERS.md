@@ -1,4 +1,4 @@
-# CHARACTERS — v1.1 (v1.0 approved 2026-11-30; v1.1 adds Obaid's magic, Kayed's decision)
+# CHARACTERS — v1.1 APPROVED by Kayed (2026-11-30)
 
 > **[Kayed]** = Kayed's decision. **[proposal]** = Claude's suggestion, open to change.
 

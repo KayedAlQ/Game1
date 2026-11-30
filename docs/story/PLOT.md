@@ -1,4 +1,4 @@
-# PLOT — DRAFT v0.3 (act outline APPROVED by Kayed 2026-11-30; ending + beats in progress)
+# PLOT — v1.0 APPROVED by Kayed (2026-11-30)
 
 > **[Kayed]** = Kayed's decision. **[proposal]** = Claude's suggestion, open to change.
 

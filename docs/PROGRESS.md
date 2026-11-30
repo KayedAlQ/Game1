@@ -6,12 +6,11 @@
   with PC setup steps for Blender MCP, Godot MCP and the Codex review flow.
 
 - **Phase 1, story (2026-11-30):** WORLD, CHARACTERS, PLOT and CHAPTERS drafted together with Kayed;
-  CHAPTERS approved. Pillar change logged: turn-based Persona-style combat (docs/design/DECISIONS.md).
+  all four story files approved (Phase 1 complete). Pillar change logged: turn-based Persona-style combat (docs/design/DECISIONS.md).
 
 ## Next
 - Kayed: follow docs/TOOLING.md §2 on the PC and confirm the Blender/Godot MCP tests pass.
 - Decide on image generation (provider + key), see TOOLING.md §3.
-- Final approval of PLOT.md (and the small additions to WORLD v1.4 / CHARACTERS v1.1).
 - **Phase 2, game design (GDD).**
 
 ## Known issues

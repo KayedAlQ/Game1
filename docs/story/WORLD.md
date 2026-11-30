@@ -1,4 +1,4 @@
-# WORLD — v1.4 (v1.2 approved 2026-11-30; v1.3–1.4 add Kayed's decisions on magic and names)
+# WORLD — v1.4 APPROVED by Kayed (2026-11-30)
 
 > Decisions marked **[Kayed]** were chosen by Kayed. Items marked **[proposal]** are
 > Claude's suggestions, open to change. Placeholder names are in *italics*.
