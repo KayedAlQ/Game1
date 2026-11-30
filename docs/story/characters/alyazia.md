@@ -1,4 +1,4 @@
-# Alyazia (اليازية) & Shaheen (شاهين): character profile (DRAFT, in progress)
+# Alyazia (اليازية) & Shaheen (شاهين): character profile (v1.0, approved by Kayed 2026-11-30)
 
 > Extends the approved `docs/story/CHARACTERS.md`. **[Kayed]** = decision; **[proposal]** = suggestion.
 > Role: desert falconer, party fighter (Mark; Shaheen acts on his own turn).
@@ -39,3 +39,26 @@
   > *(takes the shovel anyway and digs, badly, with enormous dignity)*
 - **Arc:** from proving her worth → knowing it. Humaid teaches her plain, unglamorous work;
   helping matters more than being seen helping. By the end she's the one handing others the shovel.
+
+## Self-sufficiency: Humaid's mirror [Kayed]
+- **Both learn to stand on their own, for opposite reasons.**
+  - **Humaid** was never allowed to do things himself because his sister loved him too much to let
+    him struggle; he learns self-reliance to *save* the person who held him up.
+  - **Alyazia** never had to do things herself because her rank meant others always did them; she
+    learns self-reliance to *prove* she was never just her name.
+- He grows out of being protected; she grows out of being served. They recognise each other in it.
+- [proposal] On screen: she increasingly does things herself (mends her own hem, cooks badly for
+  the majlis, climbs a palm). At max tier, before her father arrives, **she builds a small shaded
+  falcon perch in the square with her own hands**, crooked and proud, and shows him that first.
+
+## Bond arc [approved by Kayed]
+| Tier | When | The moment |
+|---|---|---|
+| 1 | Ch2 | **The shovel.** Magnificently bad at rebuilding; Humaid quietly shows her how to hold it, no mockery. Next morning she's out before him. |
+| 2 | Ch2 | **The dark.** First trip down she talks faster to Shaheen, hand shaking on the glove. Humaid starts talking to Shaheen too: *"Shaheen, the ceiling's held for two hundred years. It'll hold one more day."* She knows exactly what he's doing. |
+| 3 | Ch2–3 | **The letter from home.** Her father: the tribe is moving away; come home and stop "playing at heroes". She reads it in public without flinching. Later, in the palm grove, perfectly made-up, crying furiously into Shaheen's feathers: *"Don't. Look. At me."* He sits with his back to her. |
+| 4 | Ch3 | **Mahra.** They finally have it out in the square; mid-shouting they realise they're both women trying to save a home nobody else will fight for. Ends laughing; Mahra teaches her to climb a palm. |
+| 5 | Ch4 | **The prisoners' city**, the deepest dark. Halfway in she stops talking to Shaheen and talks to Humaid instead: *"…Tell me about the ceiling again."* |
+| Max | Ch5 | **Home.** Her tribe comes to Al-Nadra, where the grazing has returned. She shows her father the perch she built, then introduces Humaid with full ceremony: *"This is Humaid. He taught me to hold a shovel."* Her father laughs. She doesn't; it's the highest honour she knows. |
+
+Battle tie-in: higher tiers strengthen Shaheen's marks; unlock **Falcon Call**, then **Scout** for Humaid (GDD §3.1).
