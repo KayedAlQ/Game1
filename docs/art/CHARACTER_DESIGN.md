@@ -1,5 +1,17 @@
 # Character design sheets
 
+## Height chart [Kayed: Kayed, George, Obaid, Maitha; others proposal]
+| Character | Height |
+|---|---|
+| Kayed | 6'1" (185 cm) |
+| George | 6'0" (183 cm) |
+| Obaid | 5'11" (180 cm) |
+| Humaid | 5'8" (173 cm) |
+| Maitha | 171 cm (5'7") |
+| Alyazia | 170 cm (5'7") |
+| Mahra | 160 cm (5'3") |
+
+
 > Source of truth for models (M36), portraits and art prompts. Reference image:
 > `docs/art/character_lineup_v1.webp`. Kayed & George: Kayed's own reference art.
 > Rule [Kayed]: **the men are adult Arab men and have real facial hair** (soft on the young ones, but there).
@@ -7,7 +19,7 @@
 ## Humaid [approved by Kayed 2026-11-30]
 | | |
 |---|---|
-| **Build** | Slim, a bit gangly, average height; shorter than Kayed and George, taller than Obaid. Slightly hunched when nervous (usually). |
+| **Build** | Slim, a bit gangly, 173 cm (5'8"); shorter than Kayed, George and Obaid. Only passed Maitha's height recently. Slightly hunched when nervous (usually). |
 | **Face** | Young, soft-featured; big warm brown eyes; thick expressive eyebrows (they do most of his acting). **Short soft beard along the jaw and a proper moustache**, young not patchy, a little scruffy from the road (Maitha nags him to trim it). |
 | **Skin & hair** | Warm light-brown skin. Messy dark curls poking out from under his ghutra. |
 | **Clothing** | Cream ghutra tied back loosely for work, faded red trim. Sand-coloured loose work shirt, sleeves rolled; loose trousers tucked into worn boots. Practical travelling-worker clothes. |
@@ -20,7 +32,7 @@
 ## Maitha [approved by Kayed 2026-11-30]
 | | |
 |---|---|
-| **Build** | Medium height, slim but sturdy: a body that has worked hard for 19 years. Upright, confident; never slouches. |
+| **Build** | 171 cm, slim but sturdy: a body that has worked hard for 19 years. Upright, confident; never slouches. Was always the tall one; Humaid only just passed her. |
 | **Face** | Warm oval face; dark steady eyes, always half-watching Humaid. **Older than 28 around the eyes**: faint tiredness she hides well. A small smile that's more care than happiness. People say she has their mother's face. |
 | **Skin & hair** | Warm brown skin, a touch darker than Humaid's (years of outdoor work). Long dark wavy hair, mostly under her shayla, a little showing at the front. |
 | **Clothing** | **Deep plum abaya and shayla with gold *talli* embroidery** at cuffs and hem: her one good set, carefully mended many times. Simple, dignified, clean even on the road. |
@@ -47,3 +59,16 @@ Sits on the ground without checking for dirt, wipes her hands on her trousers, l
 | **Palette** | Charcoal, dusty palm-green, earth brown. As she warms up, a **flash of red** appears (a red cord in her hair, a red-trimmed scarf): fire, outwardly. |
 | **Silhouette** | Arms crossed, rope on one shoulder, weight on one hip. Unfriendly on purpose. |
 | **Detail** | Her poetry, folded small under her scarf; taken out in the tier 5 scene. |
+
+## Obaid [approved by Kayed 2026-11-30]
+| | |
+|---|---|
+| **Build** | **5'11", the tallest of the young men** (behind Kayed and George). Long-limbed and lanky, still filling out, narrow-shouldered; give him a few years and he'll tower. **Stoops to make himself smaller** (over books, in doorways, when looked at). When he finally stands straight (after his spark awakens) it's a shock how tall he is. |
+| **Face** | Kind, gentle; large dark eyes behind **round wire glasses, one arm repaired with wound thread**. **Neatly trimmed short beard and moustache**, the tidiest in the party (the one thing he's fussy about). Dark circles that deepen during his double-agent weeks. |
+| **Skin & hair** | Light-brown, a little paler than the others (life indoors). Short soft dark curls, often flattened on one side from falling asleep on a book. |
+| **Clothing** | **White kandura** under a **deep-indigo scholar's vest with blue-and-gold embroidery** (his mother's gift when he got his post; he still wears it after losing it). Simple sandals, impractical in a dungeon, until Humaid gets him boots. |
+| **Gear** | Thick leather notebook whose **glyphs glow faintly** as he reads; satchel of pens, ink pots, rubbing paper; **the old student lantern** Humaid fixes (bond tier 1). |
+| **Hands** | Permanently **ink-stained fingers**. |
+| **Palette** | White, deep indigo (ink), soft gold. |
+| **Silhouette** | Tall, stooped, notebook clutched to his chest, glasses, script-glow on his face. |
+| **Magic (Ch3+)** | When he gives magic, **the ink stains glow** and light runs up his wrists like script; the more he gives, the paler he gets. |
