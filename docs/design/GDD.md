@@ -95,7 +95,16 @@
 - **Gear Humaid crafts** (weapons, charms, tools) is a major source of their power.
   - [proposal] Balance so levels alone keep the party viable; crafted gear is the big
     boost, not a hard gate.
-## 4. Relationships & romance
+## 4. Relationships & romance [Kayed: all three layers]
+- **Core: bonds through shared work.** Rebuilding someone's home or workshop, their requests,
+  taking them down the Well, crafting for them. Each major character has a **tiered personal
+  story**; higher tiers unlock their battle skills (§3.2). Romance (Mahra, Obaid) grows the same
+  way, through shared work and commitment (courtship framing).
+- **Daily hub: majlis evenings.** Each evening the town gathers in the rebuilt *majlis* over
+  coffee and dates; choose who to sit with; conversation choices shape bonds.
+- **Light layer: gifts.** Small gifts, likes/dislikes, occasions: they show you paid attention.
+- [proposal] Who counts: party members, both romances, the four elders, the prisoners'
+  descendant, mentors and key townsfolk. Minor townsfolk use a simpler friendship meter.
 ## 5. Calendar & time
 ## 6. Dungeon exploration
 ## 7. Crafting & economy
