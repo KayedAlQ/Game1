@@ -9,6 +9,12 @@ GODOT="${GODOT:-godot}"
 SCENES=(
   res://scenes/main/boot.tscn
   res://scenes/main/perf_baseline.tscn
+  res://scenes/main/shader_lab.tscn
+)
+# Extra screenshots: "scene|name|prop=value ..."
+EXTRA_SHOTS=(
+  "res://scenes/main/shader_lab.tscn|shader_lab_withered|withered=1.0 light_moving=false"
+  "res://scenes/main/shader_lab.tscn|shader_lab_restored|withered=0.0 light_moving=false"
 )
 LOG="$(mktemp)"
 trap 'rm -f "$LOG"' EXIT
@@ -52,6 +58,17 @@ if command -v xvfb-run >/dev/null 2>&1; then
     rm -f "$out"
     xvfb-run -a -s "-screen 0 1920x1080x24" "$GODOT" --rendering-driver opengl3 --audio-driver Dummy --resolution 1280x720 --path . \
       -s tools/screenshot.gd -- "$s" "$out" 30 >"$LOG" 2>&1 || fail "screenshot $name exit"
+    no_errors "screenshot $name errors"
+    [[ -s "$out" ]] || fail "screenshot $name missing"
+    echo "SHOT $out"
+  done
+  for spec in "${EXTRA_SHOTS[@]}"; do
+    IFS='|' read -r s name props <<<"$spec"
+    out="build/screens/$name.png"
+    rm -f "$out"
+    # shellcheck disable=SC2086
+    xvfb-run -a -s "-screen 0 1920x1080x24" "$GODOT" --rendering-driver opengl3 --audio-driver Dummy --resolution 1280x720 --path . \
+      -s tools/screenshot.gd -- "$s" "$out" 30 $props >"$LOG" 2>&1 || fail "screenshot $name exit"
     no_errors "screenshot $name errors"
     [[ -s "$out" ]] || fail "screenshot $name missing"
     echo "SHOT $out"

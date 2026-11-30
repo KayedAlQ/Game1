@@ -17,11 +17,16 @@
   **GTX 980 baseline (Kayed, 2026-11-30): 116 FPS / 8.6 ms at the full budget (≈154k tris, 763 draw calls incl. 2-cascade shadows).** ~2× headroom over 60 FPS.
   Colour pass only (fixed camera, shadows off): **8.3 ms median / 8.3 ms p95, 120 FPS (VSync-capped at 1920×1080), 408 draws, 166k prims**: no stutter.
 
+- **M02 · Cel-shader & outlines (2026-11-30):** toon shader (3 bands, violet shadow glaze, rim),
+  coloured inverted-hull outlines, `withered` 0–1, `ToonMaterial` factory, 12-colour town palette,
+  shader lab (slider/outline toggle/light). 19 tests; CHECK OK; screenshots reviewed and tuned.
+
 ## Next
 - Kayed: follow docs/TOOLING.md §2 on the PC and confirm the Blender/Godot MCP tests pass.
 - Decide on image generation (provider + key), see TOOLING.md §3.
 - M01 complete ✅ (playtest + Codex review). Re-check done ✅.
-- Then **M02 · Cel-shader & outlines** on "next".
+- Kayed: playtest M02 (Shader lab) + run `docs/reviews/M02_codex_prompt.md` in Codex.
+- Then **M03 · Player controller & camera** on "next".
 
 ## Known issues
 - Cloud FPS numbers are meaningless (software rendering); GTX 980 numbers come from Kayed (baseline above).
