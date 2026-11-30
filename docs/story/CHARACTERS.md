@@ -102,6 +102,7 @@
   short beard, a warm, slightly smug smile. White rolled-sleeve shirt, fingerless gloves,
   a matching red shawl, a pack with a bedroll, rope and a brass lantern; carries hand-drawn
   maps of ruins.
+  - **Fights with water magic [Kayed].**
   - [proposal] The clever planner and mapmaker. He signed the contract with Al-Muhsin, so
     he feels the guilt hardest.
 - [proposal] Steady, loving, a little teasing; older-sibling figures to Humaid.

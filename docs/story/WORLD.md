@@ -72,6 +72,7 @@ Two threads that meet at the bottom.
 | Relationships & romance [Kayed, added 2026-11-30] | Rebuilding people's lives earns their trust; friendships and romances deepen as the town heals (inspired by life-sim games, but our own system, designed in Phase 2). Some elders' secrets are unlocked through relationship depth. |
 
 ## Open items (to be settled in later steps)
+- **Magic:** George uses water magic [Kayed]. Where magic comes from, who can use it, and how it ties to the prisoners and the seal are still open.
 - Names: the town, the Well, the Withering (all placeholders; Arabic names to be chosen).
 - What the prisoner is → the antagonist step.
 - What exactly the founders did, and what stood here before → the antagonist and plot steps.
