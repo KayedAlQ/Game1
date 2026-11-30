@@ -15,11 +15,12 @@
   autoload stubs, GUT v9.7.1 + 9 tests, perf baseline + F3 overlay, `tools/check.sh` gate → CHECK OK.
   Codex review: 9 findings → 8 fixed, 1 deferred to M04; gate hardened (13 tests, flow smoke).
   **GTX 980 baseline (Kayed, 2026-11-30): 116 FPS / 8.6 ms at the full budget (≈154k tris, 763 draw calls incl. 2-cascade shadows).** ~2× headroom over 60 FPS.
+  Colour pass only (fixed camera, shadows off): **8.3 ms median / 8.3 ms p95, 120 FPS (VSync-capped at 1920×1080), 408 draws, 166k prims**: no stutter.
 
 ## Next
 - Kayed: follow docs/TOOLING.md §2 on the PC and confirm the Blender/Godot MCP tests pass.
 - Decide on image generation (provider + key), see TOOLING.md §3.
-- M01 complete ✅ (playtest + Codex review). Kayed: optional quick re-check of the perf scene (new O/S keys, median/p95 frame times).
+- M01 complete ✅ (playtest + Codex review). Re-check done ✅.
 - Then **M02 · Cel-shader & outlines** on "next".
 
 ## Known issues
