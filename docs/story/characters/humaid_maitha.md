@@ -38,6 +38,9 @@
 ## Humaid's hammer [Kayed]
 - His most treasured object and **his main weapon for the whole game**: never replaced,
   only upgraded/reforged through crafting, with one big reforging at a key emotional moment.
+- **First time as a weapon [Kayed]:** the Prologue's tutorial descent. He has never swung it at
+  anything alive; he *has* to, to reach Maitha. [proposal] Clumsy, hesitant attacks; after the
+  fight, a beat of him staring at his shaking hands, then gripping the hammer tighter and going on.
 
 ## Still to cover
 Maitha's personality & flaw · life on the road · Humaid's voice · their in-jokes and rituals
