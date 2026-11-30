@@ -8,10 +8,12 @@
 - **Phase 1, story (2026-11-30):** WORLD, CHARACTERS, PLOT and CHAPTERS drafted together with Kayed;
   all four story files approved (Phase 1 complete). Pillar change logged: turn-based Persona-style combat (docs/design/DECISIONS.md).
 
+- **Phase 2, game design (2026-11-30):** GDD v1.0 approved (builder-checked).
+
 ## Next
 - Kayed: follow docs/TOOLING.md §2 on the PC and confirm the Blender/Godot MCP tests pass.
 - Decide on image generation (provider + key), see TOOLING.md §3.
-- **Phase 2, game design (GDD).**
+- **Phase 3:** game title, then MASTER_PLAN.md.
 
 ## Known issues
 - Codex runs only on the PC; reviews go through docs/reviews/ (see TOOLING.md §2.4).

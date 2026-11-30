@@ -1,4 +1,4 @@
-# GAME DESIGN DOCUMENT — DRAFT v1.0-rc (builder check done; awaiting Kayed's approval)
+# GAME DESIGN DOCUMENT — v1.0 APPROVED by Kayed (2026-11-30)
 
 > Built system by system with Kayed. **[Kayed]** = Kayed's decision; **[proposal]** = Claude's
 > suggestion. Story source of truth: `docs/story/`. Earlier decisions: `DECISIONS.md`.
