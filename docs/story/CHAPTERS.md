@@ -1,4 +1,6 @@
-# CHAPTERS — v1.0 APPROVED by Kayed (2026-11-30)
+# CHAPTERS — v1.1 APPROVED by Kayed (2026-11-30)
+
+> v1.1: Maitha's signs replaced by the approved set in `docs/story/characters/humaid_maitha.md`.
 
 > Built from the approved WORLD, CHARACTERS and PLOT. **[Kayed]** = Kayed's decision;
 > everything else is **[proposal]**. "Unlocks" are placeholders until the GDD (Phase 2).
@@ -44,8 +46,8 @@ the same souq, upside down; doors that open onto sand.
   capable, a bit evasive. They join the party as uneasy allies.
 - **Mid-chapter surge:** al-yabas rolls in like a pale sandstorm. If the district's seal points
   are weak, it slips back into ruin. (First taste of the town clock.)
-- **First sign of Maitha:** her headscarf caught on a sunken rooftop, damp, smelling of incense
-  she never wore.
+- **Maitha's sign (Layer 1, "I'm not scared"):** her folded headscarf, the height marks, and the
+  storm-night flashback (see `characters/humaid_maitha.md`).
 - **Elder: Umm Saif.** She tells Humaid about her son Saif, who went down the Well years ago.
   It's half a lie: she leaves out the promise.
 - **Minor moon event:** at the half moon, every sleeper in town dreams the same song.
@@ -68,8 +70,8 @@ warped by the power it was drinking. Beautiful and wrong.
   near the Well, then dives straight into it. Shaheen senses something *alive* in the walls.
 - **Obaid begins decoding the prisoners' script.** The first word he translates: "we".
 - **Mid-chapter surge:** stronger; the town needs a second district rebuilt to hold.
-- **Maitha's sign:** her handwriting on a ledger page, a list of Humaid's childhood fears she
-  never knew about.
+- **Maitha's sign (Layer 2, "I'm not hungry"):** the ledger of last winter and the Eid luqaimat
+  flashback (see `characters/humaid_maitha.md`).
 - **Kayed & George's turn [Kayed].** Their "relics" are pieces of the cage, and each one they
   deliver strengthens Barghash. George realises his water magic *flinches* near them.
   They switch sides, and tear up the contract in front of Humaid.
@@ -102,6 +104,8 @@ building of the seal.
   reworked, so the player is never punished.)
 - **Obaid's spark [Kayed].** In a desperate fight, Obaid pours his own magic into the party and
   collapses. The first magic in the game that wasn't stolen.
+- **Maitha's sign (Layer 3, "I didn't want it anyway"):** the goodbye drafts, her school slate,
+  the schoolhouse flashback (see `characters/humaid_maitha.md`).
 - **Mid-chapter surge:** the worst yet, aimed at the redesigned districts.
 - **Moon deadline:** break **Barghash's third step** at the founders' sealing chamber.
 - **End turn:** the seal's first stone shows hands carved on the *inside*: people, not a monster.
@@ -120,6 +124,8 @@ script and music. Haunted, but beautiful and human.
   first oasis-dwellers welcomed the founders, shared their water, and were sealed for it.
 - **The truth about magic [Kayed].** All magic is the prisoners' stolen life. George sits in
   silence for a full day. Choices made in town now visibly affect what the prisoners think of you.
+- **Maitha's sign (Layer 4):** the faceless family drawing, the stars, the unfinished lullaby;
+  Humaid sings the next line, whistles, and she whistles back.
 - **The prisoners speak.** Through Obaid, they show Humaid what Barghash did to them, and what
   he's doing to Maitha.
 - **Mid-chapter surge:** al-yabas reaches the town's heart; the final districts must hold.
@@ -127,6 +133,7 @@ script and music. Haunted, but beautiful and human.
   lullaby, fighting with Barghash's stolen power. Humaid has to **free** her, not defeat her.
   The battle is won by the party's bonds as much as by damage.
 - **End:** Maitha, free and exhausted, recognises him: "You came down. You actually came down."
+  Then the "You were what she got" scene (see `characters/humaid_maitha.md`).
   Barghash, without a new body, retreats to his sanctum to make his last stand.
 
 **Unlocks:** the prisoners' trust (an ending factor), Maitha returns to town (non-combat; she
@@ -145,7 +152,7 @@ helps rebuild).
 - **The seal.** The final choice and ending: **The Cage**, **The Breaking**, or **The Pact**
   [Kayed].
 - **Epilogue:** varies by romance, friendships and the districts rebuilt. Maitha survives in
-  every ending.
+  every ending. Always includes the rooftop **last date** scene.
 
 ---
 

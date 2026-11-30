@@ -11,3 +11,4 @@ Decisions made outside the GDD conversation, with dates. The GDD (Phase 2) will 
 | 2026-11-30 | **Roster:** rotating party; Obaid is non-combat support (analysis, weaknesses). Fighters so far: Humaid, Mahra, Kayed, George. | Kayed |
 | 2026-11-30 | **Magic/MP seed:** magic = the prisoners' stolen life. Obaid has his own spark and can refill allies' magic at a cost to himself → basis for the MP system (proposal: fighters spend MP, Obaid refills it from his own pool and tires). | Kayed |
 | 2026-11-30 | **Humaid's weapon:** the widow's husband's hammer is his main weapon all game, never replaced, only upgraded/reforged via crafting (one big story reforging). | Kayed |
+| 2026-11-30 | **Re-seen memory flashbacks:** each Maitha sign triggers a short two-pass flashback (as Humaid remembered it → as it really was). Needs the cutscene player (M23) to support replaying a scene with a different camera/state. | Kayed |

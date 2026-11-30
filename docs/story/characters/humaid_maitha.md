@@ -101,6 +101,62 @@
 - [proposal] **Controlled (Ch4): no warmth, no scolding**, the most frightening thing Humaid
   could hear from her.
 
+## Maitha's signs below: APPROVED by Kayed (2026-11-30)
+**Device:** each sign triggers a short flashback shown **twice**: first as little Humaid
+remembered it (warm, golden, Maitha smiling), then the same moment from Maitha's side (what was
+really happening while she smiled). *"I'm not scared." "I'm not hungry." "I didn't want it anyway."*
+Goal [Kayed]: heartbreaking; anyone with a big sister should be sobbing.
+
+### Layer 1: the recent ruin. *"I'm not scared."*
+- **Sign:** her headscarf, **folded neatly** on a sunken rooftop, the way she folds his clothes;
+  she folded it while she was being taken. Beside it, her yearly height marks for him (each
+  labelled with his age) climb past his real height to the last one: *"Here he won't need me
+  anymore. Then what am I for?"*
+- **As Humaid remembers it:** the storm the night their father died. Little Humaid crying;
+  Maitha (13) telling stories under the blanket, laughing: *"I'm not scared, see? Storms are
+  just the sky snoring."*
+- **As it really was:** camera pulls back. Her other hand grips the doorframe white-knuckled.
+  First night alone; she's 13. When he sleeps she cries silently into her sleeve until sunrise,
+  then gets up and makes breakfast.
+
+### Layer 2: the pearling boom. *"I'm not hungry."*
+- **Sign:** the ledger of last winter: her cloak, her bracelet, ***"Mama's earrings (my wedding
+  gold)"***, ***"Told Khalid's family no. Humaid is sick."*** Margin tally: *"Day 12: one meal
+  (his)." "Day 19: he asked why I'm not eating. Said I ate at the souq."*
+- **As Humaid remembers it:** Yaddah Salama's courtyard, Eid. One *luqaimat* left; Maitha pushes
+  it to him: *"I don't even like sweets."* He believed her for fifteen years.
+- **As it really was:** Maitha (14) watching him eat it. Later, alone, she licks the syrup off
+  the empty plate.
+
+### Layer 3: the founders. *"I didn't want it anyway."*
+- **Sign:** dozens of crumpled **goodbye drafts**: *"Habibi—" "Yumma—" "Humaid, listen—"*, each
+  dissolving into someone else's handwriting. The furthest: *"Tell him it was never his fault.
+  Mama held him before she—"*. Among them, **her old school slate**, kept all these years, still
+  bearing her teacher's chalk: ***"First in the class. Please come back, Maitha."***
+- **As Humaid remembers it:** Maitha (13) laughing as she walks him to the market instead of
+  school: *"School is boring. I'd rather be with you."*
+- **As it really was:** that morning she stands outside the schoolhouse watching the other girls
+  go in, holding her slate. Then she turns around, picks Humaid up, and never goes back.
+
+### Layer 4: before. *"I'll always find you."*
+- **Sign:** a family drawing scratched into rock: father, mother, Maitha, a baby. **The mother has
+  no face. Neither does Maitha.** Only baby Humaid is drawn clearly. Their made-up stars cover the
+  ceiling. Ahead, her voice sings their mother's lullaby, stopping at the line she can't remember.
+- **No flashback.** Humaid sings the next line himself (the only time we hear him sing). Then he
+  whistles the two notes, and from the dark, very faintly, **she whistles back.**
+
+### After she's freed (Ch4)
+> **Maitha:** *"Mama held you before she went. She smiled. You were never what it cost, yumma.
+> You were what she got."* *(beat)* *"…I can't remember her face anymore."*
+> **Humaid:** *"You have her face. Yaddah Salama always said so."*
+> *(Maitha, for the first time in the game, cries in front of him.)*
+> **Humaid:** *"Maitha. You can stop now. Let me carry something."*
+
+### Epilogue
+On the roof of the house they rebuilt (a door that's theirs), one date left on the plate. Maitha
+reaches, out of habit, to push it to him. **Humaid pushes it back.** *"I'm not hungry."* She
+knows exactly what he's doing, and eats it, laughing and crying at once.
+
 ## Still to cover
 life on the road · Humaid's voice 
-· Maitha's signs below (per layer) · tier/scene notes.
+· tier/scene notes.
