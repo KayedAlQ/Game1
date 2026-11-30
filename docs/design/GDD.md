@@ -115,6 +115,10 @@
   - **Night** = rest: Echo drains, Obaid recovers.
 - **Seasons change the days [Kayed]:** in summer, afternoons are too hot to work outdoors
   (rest or indoor crafting only); in winter every slot is open and the town lives outside.
+- **Missed moon deadline [Kayed]:** game over. Barghash completes the step; a short, chilling
+  scene of Maitha lost; then **rewind to about a week before the moon**.
+  - [proposal] Autosave at the start of each in-game week so the rewind point is clear.
+- **Missed surge:** the district withers (§2.3), no game over.
 ## 6. Dungeon exploration
 ## 7. Crafting & economy
 ## 8. Core loop
