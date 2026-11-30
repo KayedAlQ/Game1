@@ -64,6 +64,19 @@
   Barghash) and favour his chosen families. The redesign sends water to people and looks after
   everyone. Final layout → ending (Cage / Breaking / Pact).
 
+### 2.1b Blueprints & how the ending is decided [Kayed]
+- **One free building system from day one.** Al-Muhsin's blueprints are a **glowing
+  suggested layout**; following them earns **bonus funding**, so they're tempting.
+- The game tracks **blueprint alignment**: water sent to the Well, his favoured families housed.
+- **After the burn (Ch3)** the overlay is gone, but the player can still build that way
+  (it's the easiest, strongest seal).
+- **Final choice at the seal, among endings the player has earned:**
+  - **The Cage:** always available.
+  - **The Breaking:** needs enough prisoners' trust that they want out.
+  - **The Pact:** needs a redesigned water network, people well housed, deep bonds and the
+    descendant's trust.
+- [proposal] Subtle on-track feedback: the town's colour, the prisoners' whispers, elders' remarks.
+
 ### 2.2 Placement [Kayed]
 - **Fixed building plots** per district (houses, shops, gardens, elders' homes): the player
   chooses *what* goes on each plot and *who* lives or works there.
