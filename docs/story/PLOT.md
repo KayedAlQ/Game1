@@ -61,6 +61,19 @@ Turns below are [proposal] unless marked.
 - **Barghash**, the final boss [Kayed].
 - The seal choice and the ending (decided in the ending step).
 
+## Endings [Kayed: multiple endings shaped by redesign + relationships]
+Decided by how the town is rebuilt plus key choices along the way. All share the finale;
+the differences are the final scenes and the epilogue.
+1. **The Cage:** mostly followed the blueprints. Barghash dies, but the prisoners stay sealed,
+   stolen magic keeps flowing, al-yabas will return one day. Bittersweet, hollow.
+2. **The Breaking:** the seal is shattered. The prisoners are free; the oasis loses its stolen
+   water and magic. Al-Nadra must survive honestly, and some people leave.
+3. **The Pact (true ending):** the town redesigned as a fair home for both peoples. The prisoners
+   choose to share the oasis; magic is *given*, like Obaid's. Requires a well-redesigned town
+   and deep bonds, including the secret descendant's trust.
+- **Maitha survives in every ending** (freed in chapter 4).
+- **Epilogue varies** by romance, friendships and which districts were rebuilt.
+
 ### Open threads
 - **Saif's fate** (Umm Saif's son): to be decided in chapter beats.
 - **What missing a deadline does:** Phase 2.
