@@ -82,10 +82,30 @@
 - When her grandmother's betrayal comes out, her world breaks. Her arc: does loyalty to
   family mean covering for them, or making it right? (The game's theme in one person.)
 
-### Obaid (عبيد): the scholar of old scripts, romance option, party member [Kayed]
+### Obaid (عبيد): the scholar of old scripts, romance option, non-combat support [Kayed]
 - A visiting student of ancient inscriptions, here to study the ruins. Bookish and nervous,
   as nervous as Humaid in his own way.
 - The only one who can read the **prisoners' writing**, so he's key to decoding the deepest layers.
+- **Support from the back [Kayed]:** doesn't fight. Analyses enemies, tells weaknesses,
+  decodes inscriptions. [proposal] Comes down with the party but stays at a safe distance
+  behind them; his analysis improves as he deciphers more of the prisoners' script.
+
+### Kayed & George: the treasure hunters, a married couple, both party fighters [Kayed]
+- **Why they're here [Kayed]:** hired by **Al-Muhsin** to recover "relics" from below. Partway
+  through they realise what they're really helping, and they switch sides (a mid-game turn,
+  and an inside view of Barghash's plans).
+- **Kayed [Kayed, look from reference art]:** broad-shouldered and strong, curly dark hair,
+  full beard, round glasses, a patterned red shawl, a compass medallion, a heavy travel pack
+  with straps and buckles. Strong but soft-eyed.
+  - [proposal] The warm, steady one who charges in first.
+- **George [Kayed, look from reference art]:** wavy blond hair under a flat cap, round glasses,
+  short beard, a warm, slightly smug smile. White rolled-sleeve shirt, fingerless gloves,
+  a matching red shawl, a pack with a bedroll, rope and a brass lantern; carries hand-drawn
+  maps of ruins.
+  - [proposal] The clever planner and mapmaker. He signed the contract with Al-Muhsin, so
+    he feels the guilt hardest.
+- [proposal] Steady, loving, a little teasing; older-sibling figures to Humaid.
+  Their partnership shows Humaid what standing together looks like.
 
 ### The prisoners' secret descendant: friendship character [proposal]
 - Their family survived on the surface, passing down the true story in songs and woven
