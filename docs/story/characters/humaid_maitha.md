@@ -1,4 +1,4 @@
-# Humaid & Maitha — character profile (DRAFT, in progress)
+# Humaid & Maitha — character profile (v1.0, sections approved by Kayed 2026-11-30)
 
 > Extends the approved `docs/story/CHARACTERS.md`; does not replace it.
 > **[Kayed]** = Kayed's decision. **[proposal]** = Claude's suggestion.
@@ -157,6 +157,17 @@ On the roof of the house they rebuilt (a door that's theirs), one date left on t
 reaches, out of habit, to push it to him. **Humaid pushes it back.** *"I'm not hungry."* She
 knows exactly what he's doing, and eats it, laughing and crying at once.
 
+## Nine years on the road [Kayed]
+- Following the work from coast to mountains: **dhow yards** (carpentry, learned sweeping
+  shavings), **mountain date harvests** (palm climbing, knots), **a stretch with a Bedouin camp**
+  (reading stars, fixing tents), **a pottery town** (burned his hands at a kiln).
+- Maitha took any work: cleaning, cooking, sewing, nursing.
+- Every skill Humaid has came from a town they had to leave; every friend he made, he lost when
+  they moved on. **He's never stayed anywhere long enough to be anyone's friend**, which is why the
+  majlis matters so much to him.
+- [proposal] Each place gives a majlis story and a small skill tie-in (carpentry → Tinker;
+  knots → learns Mahra's rope faster; stars → their constellations).
+
 ## Still to cover
-life on the road · Humaid's voice 
+ Humaid's voice 
 · tier/scene notes.
