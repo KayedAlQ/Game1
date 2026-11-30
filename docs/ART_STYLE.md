@@ -4,6 +4,12 @@
 > because the world's palette and motifs come from the story. Reuse the
 > **Prompt block** below in every art prompt (image model or Blender brief).
 
+## Setting look (Gulf-inspired oasis)
+- Coral-stone/mud-brick, wind towers, palm groves, falaj channels, carved doors, lanterns,
+  geometric tile and textile patterns as accents.
+- Town palette: warm sand, terracotta, palm green, turquoise/teal tile, indigo, brass/gold.
+- Withered: bone-white, ash grey, bruised violet fog.
+
 ## Mood
 Cosy-but-adventurous. Warm, saturated, hand-crafted. A world that feels lived-in
 and worth rebuilding. Dungeons are moodier but never grim-dark.
@@ -35,10 +41,12 @@ and worth rebuilding. Dungeons are moodier but never grim-dark.
 ## Prompt block (paste into every image prompt)
 ```
 Style: hand-painted cel-shaded JRPG art, warm saturated colours, soft painterly
-gradients, clean shapes, cosy and adventurous mood, golden-hour key light with
+gradients, clean shapes, cosy and adventurous mood, Gulf Arabian oasis setting (palms, coral-stone and mud-brick, wind towers), golden-hour key light with
 cool blue-violet shadows, no photorealism, no text, no logos, original design.
 ```
 
 ## Do-not list
 - No imitation of any specific existing game's characters, logos, UI, or locations.
+- No religious buildings or practices as horror or enemy imagery; no Orientalist clichés
+  (no flying carpets, genie lamps, generic 'Arabian Nights' look).
 - No photoreal textures, no grime/noise maps, no pure black shadows.

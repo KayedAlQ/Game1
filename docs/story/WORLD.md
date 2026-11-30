@@ -1,10 +1,10 @@
-# WORLD — v1.0 APPROVED by Kayed (2026-11-30)
+# WORLD — v1.1 (v1.0 approved 2026-11-30; v1.1 Gulf setting change pending re-approval)
 
 > Decisions marked **[Kayed]** were chosen by Kayed. Items marked **[proposal]** are
 > Claude's suggestions, open to change. Placeholder names are in *italics*.
 
 ## Premise & theme
-- **Premise [Kayed]:** Generations ago, the founders of a small harvest town made a
+- **Premise [Kayed]:** Generations ago, the founders of a small oasis town made a
   bargain with something below. The town prospered. Now the bargain has failed and the
   town lies in ruins. The player goes down to learn what was done and to whom, and on
   the surface rebuilds and *redesigns* the town.
@@ -22,21 +22,30 @@
 - Late in the story: the prisoner may not deserve its cage. (Its identity is decided in
   the antagonist step.)
 
-## The setting [Kayed]
-- **One town** in rolling hills: orchards, mills, festival bunting, fireflies.
-- At its heart, in the town square: **the Well**, which the founders built over the seal.
-  It is the only way down.
+## The setting [Kayed, revised v1.1: Gulf-inspired]
+- **One oasis town** at the foot of rugged mountains, with desert beyond. It is **Gulf
+  (Khaleeji) inspired**, a fictional place rather than a real one.
+  - Date-palm groves, gardens and *aflaj* water channels running through the town.
+  - Coral-stone and mud-brick houses, wind towers (*barjeel*), shaded courtyards, a
+    small fort, a souq, lanterns, carved wooden doors.
+  - Cosy texture: coffee and dates, evening breezes on rooftops, the falaj gurgling.
+- At its heart, in the town square: **the Well**, the ancient source the oasis grew around,
+  which the founders built over the seal. It is the only way down.
 - **One deep dungeon** beneath the Well, going down layer after layer, each stranger and
   creepier than the last.
+- **Cultural care [proposal]:** the setting is drawn respectfully from Gulf heritage.
+  Religious places and practices are never used as dungeons, enemies or horror imagery.
+  The creepy side draws on folklore (jinn-like spirits, old desert tales) and on the
+  town's own buried past.
 
 ## The Withering (the current threat) [Kayed]
-- Rot is spreading outward from the Well: orchards blacken, colour drains from the world,
-  and a pale fog creeps across the hills.
+- Rot is spreading outward from the Well: palms blacken, the falaj runs dry, colour drains
+  from the world, and a pale fog, like a slow sandstorm, creeps in from the desert.
 - Every rebuilt part of the town strengthens the seal and **pushes the Withering back**,
   so colour visibly returns to the landscape.
 - [proposal] In the art, withered areas are desaturated with cel-shading that is greyed
-  out and flat; restored areas are fully saturated. Progress is visible from the town's
-  hilltops.
+  out and flat; restored areas are fully saturated. Progress is visible from the fort's
+  walls and the rooftops.
 
 ## The mystery [Kayed]
 Two threads that meet at the bottom.
@@ -44,9 +53,9 @@ Two threads that meet at the bottom.
 1. **The dungeon is the town's buried past.** Each time the seal was patched over the
    generations, part of the town sank. Layers go back in time as you descend:
    - [proposal] Layer order (top to bottom):
-     1. **The recent ruin:** your grandparents' town, sunk and rotting. Familiar streets made wrong.
-     2. **The prosperous town:** the town at its richest, warped by the power it was drinking.
-     3. **The founders' town:** the first settlement and the building of the seal.
+     1. **The recent ruin:** the town of a generation ago, sunk and rotting. Familiar streets made wrong.
+     2. **The prosperous town:** the town at its richest (a trading and pearling boom era), warped by the power it was drinking.
+     3. **The founders' town:** the first ancient settlement (stone towers, round tombs, early aflaj) and the building of the seal.
      4. **Before the founders:** whatever stood here before, and the prisoner's own place.
    - Clues (murals, letters, remnants) tell the story **in reverse**. The deepest layer is the truth.
 2. **The elders are hiding things.** Surviving elders know parts of what the town did.
@@ -63,9 +72,11 @@ Two threads that meet at the bottom.
 | Relationships & romance [Kayed, added 2026-11-30] | Rebuilding people's lives earns their trust; friendships and romances deepen as the town heals (inspired by life-sim games, but our own system, designed in Phase 2). Some elders' secrets are unlocked through relationship depth. |
 
 ## Open items (to be settled in later steps)
-- Names: the town, the Well, the Withering (all placeholders).
-  - [proposal] Town: *Emberwick*, *Hollowmere*, *Thistledown*. Well: *the Old Well*,
-    *the Mouth*. Withering: *the Pale*, *the Grey Rot*.
+- Names: the town, the Well, the Withering (all placeholders; Arabic names to be chosen).
 - What the prisoner is → the antagonist step.
 - What exactly the founders did, and what stood here before → the antagonist and plot steps.
 - How seal shape and town layout interact mechanically → Phase 2 (GDD).
+
+## Changelog
+- 2026-11-30 v1.0: approved.
+- 2026-11-30 v1.1: setting changed to Gulf-inspired oasis town (Kayed); layer proposals and the Withering imagery adapted to match.
