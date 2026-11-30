@@ -75,6 +75,8 @@
 - The kindest elder in town; feeds Humaid and calls him "my son".
 - Years ago her son **Saif** went down the Well. Barghash promised to give him back.
   Everything she does for him, she does out of grief.
+- **Saif's fate [Kayed]:** Barghash is wearing Saif's body. The 'son' she was promised has
+  been standing in front of her all along.
 - Mirrors Humaid: both lost someone to the Well. Humaid can choose forgiveness.
 - [proposal] Subtle, fair clues before the reveal.
 

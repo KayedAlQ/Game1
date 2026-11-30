@@ -75,6 +75,7 @@ the differences are the final scenes and the epilogue.
 - **Epilogue varies** by romance, friendships and which districts were rebuilt.
 
 ### Open threads
-- **Saif's fate** (Umm Saif's son): to be decided in chapter beats.
+- **Saif's fate [Kayed]:** Barghash took Saif's body a generation ago and is wearing it now.
+  It's failing, which is why he needs Maitha. Revealed in Chapter 3.
 - **What missing a deadline does:** Phase 2.
 
