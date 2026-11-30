@@ -1,4 +1,4 @@
-# CHARACTERS — DRAFT v0.1 (in progress; awaiting Kayed's approval)
+# CHARACTERS — DRAFT v0.2 (key cast complete; awaiting Kayed's approval)
 
 > **[Kayed]** = Kayed's decision. **[proposal]** = Claude's suggestion, open to change.
 
@@ -62,10 +62,12 @@
 ## Supporting cast
 
 ### Structure [proposal]
-- **4 elders**, each guarding a piece of the truth linked to a dungeon layer. One is Barghash's agent.
+- **4 elders [Kayed]**, each guarding a piece of the truth linked to a dungeon layer. One is Barghash's agent.
+- **Party [Kayed]:** 5 fighters (Humaid, Mahra, Kayed, George, Alyazia), 3 in battle at a time,
+  plus Obaid as non-combat support.
+- **Smaller townsfolk** (shops, crafting mentors, friendships): defined in Phase 2.
 - **2 romance options [Kayed]:** one woman, one man, each with a full arc tied to the mystery.
   Both are also **party members [Kayed]**.
-- **About 6–8 other townsfolk** for friendships, shops and crafting mentors.
 - A **strong friendship system** with the whole town [Kayed]. Romance framing [proposal]:
   courtship-style (time together, shared work, commitment); the town's customs are ours to define.
 
@@ -75,6 +77,16 @@
   Everything she does for him, she does out of grief.
 - Mirrors Humaid: both lost someone to the Well. Humaid can choose forgiveness.
 - [proposal] Subtle, fair clues before the reveal.
+
+### The other three elders [Kayed]
+Each guards the piece of the truth matching one dungeon layer. Names are [proposal].
+
+| Layer | Elder | What they guard |
+|---|---|---|
+| 1. The recent ruin | **Umm Saif** | The traitor (above). |
+| 2. The pearling boom | **Bu Majid**, the old pearl merchant (*tawwash*) | His family's fortune came straight from Al-Muhsin. He still keeps the old ledgers, which record payments for things that were never delivered. Proud, stingy and frightened. |
+| 3. The founders' town | **Hamdan**, the falaj keeper (*arif al-falaj*) | Manages the water shares as his family always has. Every month he performs a small ritual at the Well that his father taught him, and has never asked why. The water has been "tasting wrong" for years. |
+| 4. Before the founders | **Jaddah Moza**, the old storyteller, a grandmother in a *battoola* | Tells the founding legend at every gathering: the founders' official version, but hidden inside are fragments of what really came before, which Obaid can catch. |
 
 ### Mahra (مهرة): the granddaughter, romance option, party member [Kayed]
 - Umm Saif's granddaughter. Practical, sharp-tongued, slow to trust Humaid.
