@@ -168,6 +168,5 @@ knows exactly what he's doing, and eats it, laughing and crying at once.
 - [proposal] Each place gives a majlis story and a small skill tie-in (carpentry → Tinker;
   knots → learns Mahra's rope faster; stars → their constellations).
 
-## Still to cover
- Humaid's voice 
-· tier/scene notes.
+## Later
+- Scene-by-scene notes get written per chapter milestone (M26+).
