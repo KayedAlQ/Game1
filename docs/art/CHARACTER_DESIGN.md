@@ -72,3 +72,21 @@ Sits on the ground without checking for dirt, wipes her hands on her trousers, l
 | **Palette** | White, deep indigo (ink), soft gold. |
 | **Silhouette** | Tall, stooped, notebook clutched to his chest, glasses, script-glow on his face. |
 | **Magic (Ch3+)** | When he gives magic, **the ink stains glow** and light runs up his wrists like script; the more he gives, the paler he gets. |
+
+## Alyazia & Shaheen [approved by Kayed 2026-11-30]
+| | |
+|---|---|
+| **Build** | 170 cm, slender; a dancer's posture: chin up, shoulders back, every movement deliberate. She *glides*. |
+| **Face** | Elegant, fine-boned; **dramatic kohl-lined eyes** (the most striking in the party). Small proud mouth that rarely smiles at people and always smiles at Shaheen. |
+| **Skin & hair** | Warm golden-brown. **Long thick dark braid wrapped with gold thread**, mostly under her shayla, the end swinging free when she moves. |
+| **Clothing** | **Cream shayla over a fine black abaya**; over it a **camel-hair cloak with a bold *al sadu* border in desert red, black and white** (her tribe's weave). *Talli* at the cuffs. The finest clothes in the party (until the dungeon ruins her hem). |
+| **Jewellery** | Gold earrings, gold bangles that chime when she moves, a gold ring on the glove hand. **Hennaed hands, always freshly done.** |
+| **Gear** | Thick tooled leather **falconry glove (*mangala*)** on her left hand, her grandmother's; pouch of meat and a whistle at her belt. |
+| **Scent** | Oud: the others notice before they see her, and joke about it. |
+| **Palette** | Cream, black, desert red, gold. |
+| **Silhouette** | Upright, cloak flowing, left arm raised with the falcon. |
+| **Progression** | Hem frays and is mended by her own hand; a smear of dirt goes unnoticed; by the end her henna includes a small **falaj-channel pattern from Al-Nadra**. Still elegant, but hers now, not her station's. |
+
+**Shaheen:** a **peregrine falcon**: slate-blue back, pale barred chest, dark "moustache" markings.
+**Traditional leather hood (*burqa*)** with a small tuft on top when resting; **jesses with tassels in
+the Bani Ramla's red**. Sleek, intense, dramatic; visibly smug when he lands on Humaid uninvited.
