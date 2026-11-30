@@ -24,6 +24,14 @@
 | Alyazia & Shaheen | **Mark** | Shaheen acts on his own turn: marks weak points, scouts formations, intercepts. Two actors in one slot. |
 | Obaid (support) | **Tells + given magic** | Reads enemies' upcoming actions; after the switch, he is the party's magic source. |
 
+### 1.2b Who uses magic [Kayed]
+- **Every fighter has some magic**, a small set that fits them [proposal examples: Humaid a spark
+  for his devices, Mahra a binding thread, Kayed a ward, Alyazia a wind dive with Shaheen].
+- **George is the mage:** the big, flexible water magic.
+- **Humaid can learn magic** (from George, through their bond), like his other borrowed skills.
+- All magic draws on Echo (later Obaid's store). Non-magic signatures (Tinker, Rope, Bulwark,
+  Mark) use a separate, non-magic resource [proposal].
+
 ### 1.3 Magic resource: Echo → Obaid's store [Kayed]
 **Phase 1, Echo (from the start until the magic reveal):**
 - Echo *is* the magic: power drawn from below. It looks like an ordinary meter that **fills as
