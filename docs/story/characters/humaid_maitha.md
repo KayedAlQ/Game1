@@ -27,7 +27,9 @@
 | 10–19 | 19–28 | On the road, town to town, job to job |
 | 19 | 28 | Al-Muhsin's notice → Al-Nadra (Prologue) |
 
-### The widow [Kayed]
+### The widow: Yaddah Salama (سلامة) [Kayed]
+- "Safety, peace": the only time they ever felt safe. The children called her *Yaddah*
+  (grandma), though she wasn't family.
 - Loved them like grandchildren. **Her late husband was a carpenter**; Humaid spent hours in
   his old workshop touching tools he wasn't allowed to use yet.
 - **She gave Humaid her husband's hammer** the week before she died: *"Hands that build
@@ -101,4 +103,4 @@
 
 ## Still to cover
 life on the road · Humaid's voice 
-· the widow's name · Maitha's signs below (per layer) · tier/scene notes.
+· Maitha's signs below (per layer) · tier/scene notes.
