@@ -90,3 +90,27 @@ Sits on the ground without checking for dirt, wipes her hands on her trousers, l
 **Shaheen:** a **peregrine falcon**: slate-blue back, pale barred chest, dark "moustache" markings.
 **Traditional leather hood (*burqa*)** with a small tuft on top when resting; **jesses with tassels in
 the Bani Ramla's red**. Sleek, intense, dramatic; visibly smug when he lands on Humaid uninvited.
+
+## Kayed [from Kayed's reference art]
+| | |
+|---|---|
+| **Build** | 6'1" (185 cm), broad-shouldered, strong, solid. The biggest in the party. |
+| **Face** | Warm, soft eyes behind **round glasses**; **full dark beard and moustache**; easy smile. |
+| **Hair** | Thick, **curly dark hair**. |
+| **Clothing** | Dark short-sleeved shirt, leather straps and buckles, belts with pouches, sturdy trousers and boots; **patterned red shawl** over the shoulders (matches George's). |
+| **Gear** | **Compass medallion** on his chest; **heavy travel pack** with bedroll. |
+| **Palette** | Dark brown/black, leather browns, deep red (the shared shawl). |
+| **Silhouette** | Big, square, pack on his back, arms that look like they could carry a man for three days (they did). |
+
+## George [from Kayed's reference art]
+| | |
+|---|---|
+| **Build** | 6'0" (183 cm), fit, lean-strong. |
+| **Face** | **Round glasses**, green eyes, **short blond beard and moustache**, warm, slightly smug smile. |
+| **Hair** | **Wavy blond hair** under a **brown flat cap**. |
+| **Clothing** | **White shirt, sleeves rolled**; brown waistcoat/straps; **fingerless leather gloves**; **matching patterned red shawl**. |
+| **Gear** | Pack with bedroll, coiled rope, **brass lantern**, compass; **hand-drawn maps of ruins**. |
+| **Magic** | A swirl of **water** curling around one hand when casting. |
+| **Palette** | White, tan/brown leather, deep red (shared shawl), water-blue for magic. |
+| **Silhouette** | Cap, glasses, map in one hand, water in the other. |
+| **Shared** | **The matching red shawls** mark them as a couple at a glance. |
