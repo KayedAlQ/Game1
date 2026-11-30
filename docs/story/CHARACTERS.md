@@ -26,8 +26,7 @@
   goes down after her.
 - **Below [Kayed]:** she isn't just corrupted. She is **controlled** by something below. She
   is the **second-to-last boss**; Humaid has to **free** her, not kill her.
-- **The controller [Kayed]:** the **final boss** is the thing that was controlling her.
-  (What it is gets decided in the antagonist step.)
+- **The controller [Kayed]:** the **final boss** is the one controlling her: Barghash (below).
 - **Signs on every layer [proposal]:** her headscarf, her marks, notes in her handwriting she
   couldn't have written. Each sign is a little more *wrong*, so the player watches her
   slip away before ever seeing her.
@@ -59,8 +58,6 @@
 - **Their dreams leak upward as the Withering.**
 - [proposal] Told as **their** story: names, faces, culture and voices in the deepest layer,
   and the ending gives them agency, not just pity.
-
-
 
 ## Supporting cast (incl. romance options, elders)
 *To be decided after the antagonist.*
