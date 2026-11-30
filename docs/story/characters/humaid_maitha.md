@@ -84,6 +84,21 @@
 - **By Chapter 5: calm.** The apologies shrink to one steady sentence, meant.
   *"I'm going down. You don't have to come. …But I'd like you to."* [proposal line]
 
+## Maitha's voice [Kayed]
+- **Not a sister who mothers him: a girl who was forced to become his mother**, and she sounds
+  like one. Kind but firm; always checking he's eaten; scolds with love; never off duty. At 28
+  she talks like a woman of 50.
+- Sample [proposal]: *"Humaid. Did you just apologise to a camel?"* … *"He looked upset."* …
+  *"Yumma, he's a camel. Fix your ghutra. People will think I raised you in a tent."* …
+  *(hands him bread without looking)* *"Eat. You haven't eaten. Don't argue."*
+- [proposal] She calls him **"yumma"** (the way Gulf mothers address their children), a quiet
+  giveaway of what she became.
+- [proposal] Rarely laughs at herself; always half-watching him, even mid-sentence.
+- [proposal] **One crack in the role (Prologue):** for a moment, looking at the town, she sounds
+  her own age: *"…Maybe a house with a door that's ours."* Then she's Mother again.
+- [proposal] **Controlled (Ch4): no warmth, no scolding**, the most frightening thing Humaid
+  could hear from her.
+
 ## Still to cover
 life on the road · Humaid's voice 
 · the widow's name · Maitha's signs below (per layer) · tier/scene notes.
