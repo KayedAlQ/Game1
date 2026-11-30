@@ -28,4 +28,7 @@
 | **Hands** | Work-roughened hands, not a young woman's. |
 | **Palette** | Deep plum + muted gold. **Plum is her colour** (hence the strip on Humaid's wrist). |
 | **Silhouette** | Long flowing abaya, satchel strap across her chest, one hand often reaching toward him. |
-| **Controlled (Ch4)** | Same clothes drained: plum faded to grey-violet, gold tarnished. Face perfectly calm and blank; **pale cracks like dry earth at the edges of her skin**, like Barghash's. |
+| **Controlled (Ch4) [Kayed]** | **Dressed as Barghash's "vessel": a mockery showing she has no autonomy.** Her own mended plum abaya and shayla lie torn and discarded in the boss chamber (seen before her). She's dressed like a doll in an ornate founders'-era ceremonial gown, too much gold, too heavy, **hair uncovered, arms bare**, the opposite of everything she'd choose, fitting badly as if made for someone else. Heavy gold bands at wrists and throat: jewellery that reads as shackles. Kohl applied carelessly, like paint on a mannequin. Blank face; pale cracks like dry earth at the edges of her skin. |
+| **Framing rule** | **Degrading, never sexy.** Wide, cold, still framing; the camera never lingers. The discomfort comes from how wrong it is, not from showing skin. Players should feel angry on her behalf. |
+| **Freed** | Before any dialogue: **Humaid takes off his ghutra and wraps it around her hair and shoulders**; Mahra steps in with her own shawl. No words. Then: *"You came down. You actually came down."* |
+| **Epilogue** | A **new plum abaya and shayla**, the first new clothes she's owned in nine years, made by Alyazia and Mahra together. |

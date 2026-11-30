@@ -86,6 +86,23 @@
 - **By Chapter 5: calm.** The apologies shrink to one steady sentence, meant.
   *"I'm going down. You don't have to come. …But I'd like you to."* [proposal line]
 
+## Maitha's dignity & modesty [Kayed: must be felt in the script]
+Her dignity and modesty matter enormously to her; the script must establish it so the Ch4
+violation lands. Setup beats [proposal]:
+- **Prologue:** before entering Al-Nadra she stops, straightens her shayla and brushes the road
+  dust off her abaya: *"We're meeting new people. Stand up straight."*
+- **Night before:** Humaid sees her mending her abaya hem by lantern: her one good set, mended so
+  often the stitches are a map of their life.
+- *"People will think I raised you in a tent"*: how they look is the only thing she's ever been
+  able to control.
+- **The fall:** her hand goes to her shayla, holding it on even as she's pulled in.
+- **Layer 1 sign reframed:** the neatly folded headscarf. When Barghash forced it off her she
+  couldn't stop him, but **she folded it herself**, the last thing she could control. Players
+  realise this only in Ch4.
+- **Ch4:** her torn plum abaya in the boss chamber; she's dressed as his "vessel" (see
+  `docs/art/CHARACTER_DESIGN.md`); when freed, Humaid's ghutra and Mahra's shawl, no words.
+- **Epilogue:** a new plum abaya and shayla made by Alyazia and Mahra.
+
 ## Maitha's voice [Kayed]
 - **Not a sister who mothers him: a girl who was forced to become his mother**, and she sounds
   like one. Kind but firm; always checking he's eaten; scolds with love; never off duty. At 28
