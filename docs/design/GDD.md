@@ -1,4 +1,4 @@
-# GAME DESIGN DOCUMENT — DRAFT (in progress, Phase 2)
+# GAME DESIGN DOCUMENT — DRAFT v0.9 (all systems drafted; awaiting Kayed's approval)
 
 > Built system by system with Kayed. **[Kayed]** = Kayed's decision; **[proposal]** = Claude's
 > suggestion. Story source of truth: `docs/story/`. Earlier decisions: `DECISIONS.md`.
@@ -128,5 +128,48 @@
 - **Rest spots** are places you build and fortify (where Obaid can recover).
 - Visible enemies, field strikes (§1.1), Maitha's signs, a moon-deadline boss chamber per layer.
 - [proposal] Built from reusable modular kits per layer (performance + art budget).
-## 7. Crafting & economy
+## 7. Crafting & economy [Kayed]
+- **Materials are salvaged from the dungeon**, each layer yielding its era's materials:
+  | Layer | Materials [proposal] |
+  |---|---|
+  | 1. Recent ruin | coral stone, old timber, rope, iron nails |
+  | 2. Pearling boom | pearls, brass, fine cloth, glass |
+  | 3. Founders | ancient bronze, carved stone, old falaj tiles |
+  | 4. Prisoners' city | the prisoners' own materials, **taking them is a moral choice** affecting their trust |
+- **Money:** Al-Muhsin's **stipend** until Humaid burns the blueprints (Chapter 3), then
+  **the funding stops**. Rebuilt districts produce goods (dates, cloth, pottery, coffee)
+  traded in the **souq**.
+  - [proposal] Tune the Chapter 3 cut so it bites without stalling: by then 2–3 districts
+    should already produce goods.
+- **Crafting uses:** buildings and falaj parts (town), dungeon structures (ladders, bridges,
+  lifts, rest spots), party gear (weapons, charms, tools), gifts.
+
 ## 8. Core loop
+```
+            ┌──────────────── the calendar (moon + surge deadlines) ────────────────┐
+            ▼                                                                       │
+  MORNING/AFTERNOON: DOWN THE WELL                    TOWN SLOTS: REBUILD AL-NADRA  │
+  explore a hand-crafted layer, build shortcuts,      route the falaj, fill plots,  │
+  fight turn-based battles, salvage materials,  ───►  house residents, craft gear,  │
+  find Maitha's signs and the truth                   learn from mentors            │
+            ▲            materials, clues, XP          │  water + people = seal     │
+            │                                          ▼                           │
+            │   battle skills, bond tiers      EVENING: MAJLIS & BONDS             │
+            └──────────────────────────────── shared work, conversations, gifts ───┘
+```
+- **Down the Well** gives materials, clues, XP and new areas → **town building** and **story**.
+- **Town building** strengthens the seal (beats surges), brings mentors back (Humaid's crafts),
+  makes goods (money after Chapter 3), and gives people to bond with.
+- **Bonds** unlock battle skills (party signatures, Humaid's learned skills, Rope links) and
+  the elders' confessions → **story**, and the descendant's trust → **the Pact ending**.
+- **The calendar** makes every slot a choice: go deeper (moon), build (surge), or bond (evening).
+- **The redesign** is the spine: how you route water and house people decides the ending.
+
+## 9. What makes this game ours
+1. **The town is the seal:** building water routes and homes literally decides who the oasis serves and which ending you get.
+2. **Funded by the villain:** you rebuild with Al-Muhsin's money and blueprints until you learn the truth, then redesign and earn your own way.
+3. **Magic that changes with the truth:** Echo (stolen) becomes Obaid's given magic.
+4. **Dungeon as buried history:** layers are older versions of the same town, told in reverse.
+5. **Two clocks:** the moon for Maitha, the surges for the town.
+6. **Every party member plays differently:** Tinker, Rope, Bulwark, water magic, Mark, Tells.
+7. **An Emirati oasis setting:** rarely seen in RPGs, celebrated with care.
