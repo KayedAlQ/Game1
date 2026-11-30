@@ -1,4 +1,4 @@
-# WORLD — DRAFT v0.1 (awaiting Kayed's approval)
+# WORLD — v1.0 APPROVED by Kayed (2026-11-30)
 
 > Decisions marked **[Kayed]** were chosen by Kayed. Items marked **[proposal]** are
 > Claude's suggestions, open to change. Placeholder names are in *italics*.
@@ -60,6 +60,7 @@ Two threads that meet at the bottom.
 | Town building | The town *is* the seal. Rebuilding pushes back the Withering, and its design shapes the ending. |
 | Getting stronger | Deeper layers are older and more dangerous; you need to grow to reach the truth. |
 | Story campaign | The mystery runs in reverse through the past while the elders' confessions add the human side. |
+| Relationships & romance [Kayed, added 2026-11-30] | Rebuilding people's lives earns their trust; friendships and romances deepen as the town heals (inspired by life-sim games, but our own system, designed in Phase 2). Some elders' secrets are unlocked through relationship depth. |
 
 ## Open items (to be settled in later steps)
 - Names: the town, the Well, the Withering (all placeholders).
