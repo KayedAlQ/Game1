@@ -1,4 +1,4 @@
-# Kayed & George: character profile (DRAFT, in progress)
+# Kayed & George: character profile (v1.0, approved by Kayed 2026-11-30)
 
 > Extends the approved `docs/story/CHARACTERS.md`. **[Kayed]** = decision; **[proposal]** = suggestion.
 > Look: Kayed's reference art + `docs/art/character_lineup_v1.webp`.
@@ -57,3 +57,17 @@ Callback once Humaid is comfortable with them [proposal]:
 Battle banter [proposal]:
 > **George:** *"Hold the rope steady, I need tension on it!"* — **Kayed:** *"Oh, there's plenty of tension, habibi."*
 > **George:** *(casting furiously, ears red)* *"FOCUS."*
+
+## Bond arc with Humaid [approved by Kayed]
+One **shared bond track for the couple**, scenes alternating between Kayed's and George's side.
+Tiers 2, 4 and max unlock stronger **couple moves** in battle (e.g. Kayed's Bulwark guards George
+while he channels a tidal spell).
+
+| Tier | When | The moment |
+|---|---|---|
+| 1 | Ch1 | **Kayed:** notices Humaid isn't eating; leaves food by his door every morning, no note. *"Someone fed me once when I needed it. You pass it on."* |
+| 2 | Ch1–2 | **George:** teaches Humaid to read his maps; admits he got lost in the desert once *"for a bit"*. Kayed, across the room: *"Three days. On my shoulders."* The full story comes out; Humaid laughs for the first time since Maitha fell. |
+| 3: Ch2 turn | Ch2 (story-locked) | The relics are pieces of the cage. George signed the contract: *"I was so sure it was just a job."* Kayed tears it up in front of Humaid: *"We're with you now. Both of us. Eat something."* |
+| 4 | Ch3 | They show Humaid sketches of the house with a garden they've saved for, and ask him to help design it **here, in Al-Nadra**. One last job became staying. |
+| 5: George's confession | Ch4 (story-locked) | After the magic truth and George's day of silence, he tells Kayed about **the tug**: *"I've been drinking from them my whole life, Kayed."* Kayed takes his water-magic hands: *"Then we give it back. Together."* Humaid sees from the doorway and quietly leaves them alone. |
+| Max | Ch5 | They ask Humaid to stand as **their family** at a small ceremony renewing their promises in the town they rebuilt: *"You're our little brother now. No refunds."* |
