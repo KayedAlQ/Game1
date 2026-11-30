@@ -1,0 +1,13 @@
+# Mahra (مهرة): character profile (DRAFT, in progress)
+
+> Extends the approved `docs/story/CHARACTERS.md`. **[Kayed]** = decision; **[proposal]** = suggestion.
+> Role: Umm Saif's granddaughter, runs the family date groves, party fighter (The Rope),
+> romance option.
+
+## Family [Kayed]
+- **Saif is her father.** Mahra was a baby when he went down the Well (~22 years ago).
+- [proposal] **Her mother left Al-Nadra soon after** and never came back; **Umm Saif raised her.**
+- She has no memory of her father, only **one faded portrait** in her grandmother's house.
+- **Chapter 3:** when Barghash first appears in person wearing Saif's face, **Mahra recognises it
+  from the portrait.** The man funding the town and stealing Maitha is wearing her father.
+- Mirrors Humaid: both raised by someone who wasn't their parent.
