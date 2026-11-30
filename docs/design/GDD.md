@@ -144,6 +144,20 @@
 - **Crafting uses:** buildings and falaj parts (town), dungeon structures (ladders, bridges,
   lifts, rest spots), party gear (weapons, charms, tools), gifts.
 
+## 7b. Builder-check calls (Claude's calls, Kayed may override)
+- **Calendar density:** not every day is played in full. Each chapter has a set number of
+  **free days** (≈15–20); quiet stretches are skipped with a short montage ("a week of
+  building passes…"). Total ≈ 90–110 playable days. Moon and surge dates sit on the calendar.
+- **No permanent loss of party members.** Crises (Mahra in Ch3, George's day of silence)
+  can take someone out of the party for a few days at most, scripted. A romance can fail,
+  but the character stays in the party and the town.
+- **Layers stay open to revisit** after their chapter (materials of each era stay available).
+  "Changed by what you did" in Chapter 5 = state flags: lighting, props, NPCs, built
+  shortcuts. No separate level versions.
+- **Prisoners' trust:** using Echo before the reveal does *not* count against the player.
+  Taking the prisoners' materials in Layer 4 (after the reveal) does. Trust is tracked as a
+  number + key flags, and shown to the player (subtly) from Chapter 4 on.
+
 ## 8. Core loop
 ```
             ┌──────────────── the calendar (moon + surge deadlines) ────────────────┐
