@@ -13,16 +13,16 @@
 - **Phase 4 (2026-11-30):** 43 milestone files in `docs/milestones/` (M01 fully detailed).
 - **M01 · Project skeleton (2026-11-30):** Godot 4.7.2 project (Compatibility renderer), boot scene,
   autoload stubs, GUT v9.7.1 + 9 tests, perf baseline + F3 overlay, `tools/check.sh` gate → CHECK OK.
+  Codex review: 9 findings → 8 fixed, 1 deferred to M04; gate hardened (13 tests, flow smoke).
   **GTX 980 baseline (Kayed, 2026-11-30): 116 FPS / 8.6 ms at the full budget (≈154k tris, 763 draw calls incl. 2-cascade shadows).** ~2× headroom over 60 FPS.
 
 ## Next
 - Kayed: follow docs/TOOLING.md §2 on the PC and confirm the Blender/Godot MCP tests pass.
 - Decide on image generation (provider + key), see TOOLING.md §3.
-- Kayed: run the M01 Codex review (`docs/reviews/M01_codex_prompt.md`). Playtest done ✅.
+- M01 complete ✅ (playtest + Codex review). Kayed: optional quick re-check of the perf scene (new O/S keys, median/p95 frame times).
 - Then **M02 · Cel-shader & outlines** on "next".
 
 ## Known issues
-- M01 Codex review not run yet.
 - Cloud FPS numbers are meaningless (software rendering); GTX 980 numbers come from Kayed (baseline above).
 - Codex runs only on the PC; reviews go through docs/reviews/ (see TOOLING.md §2.4).
 - Image generation is not set up yet.

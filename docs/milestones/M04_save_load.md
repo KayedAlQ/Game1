@@ -8,6 +8,16 @@
 ## Goal
 Everything the game remembers lives in `GameState` and survives save → quit → load, with versioned files and a migration path from day one.
 
+## Carried over from the M01 Codex review (finding #7)
+- **One version authority:** `schema_version` lives on the save **envelope** (MASTER_PLAN §5.3).
+  M01 also put `schema_version` inside `GameState.data`; M04 must migrate/remove that inner key
+  explicitly (and test it).
+- **Validate before replacing live state:** load → migrate → validate/normalise the whole payload
+  → only then swap into `GameState.data`. A bad file must never half-load.
+- **Restrict persisted values to JSON shapes** (null, bool, int, float, String, Array, Dictionary):
+  `GameState.set_flag` rejects Objects/Callables etc. (push_error + ignore), and saves deep-copy
+  so no aliased containers leak.
+
 ## Task checklist
 - [ ] `SaveService.save(slot: int) -> Error`, `load(slot: int) -> Error`, `list_slots() -> Array[Dictionary]`, `delete(slot: int)`
 - [ ] File format: `{schema_version, game_version, saved_at, state}` JSON at `user://saves/slot_N.json` + PNG thumbnail

@@ -1,9 +1,11 @@
 extends CanvasLayer
-## F3 debug overlay: FPS, frame time, draw calls, primitives, video memory.
+## F3 debug overlay: real frame times (median / p95 over the last 300 frames), FPS,
+## draw calls and primitives (ALL passes, incl. shadows), VRAM, viewport size, VSync.
 
 @export var start_visible: bool = true
 
 var _label: Label
+var _stats: FrameStats = FrameStats.new(300)
 
 
 func _ready() -> void:
@@ -19,16 +21,27 @@ func _ready() -> void:
 
 
 func _unhandled_input(event: InputEvent) -> void:
-	if event is InputEventKey and event.pressed and not event.echo and event.keycode == KEY_F3:
+	if event is InputEventKey and event.pressed and not event.echo and (event as InputEventKey).keycode == KEY_F3:
 		visible = not visible
 
 
-func _process(_delta: float) -> void:
+func _process(delta: float) -> void:
+	_stats.push(delta)
 	if not visible:
 		return
 	var fps: float = Engine.get_frames_per_second()
-	var frame_ms: float = 1000.0 / maxf(fps, 1.0)
 	var draws: int = RenderingServer.get_rendering_info(RenderingServer.RENDERING_INFO_TOTAL_DRAW_CALLS_IN_FRAME)
 	var prims: int = RenderingServer.get_rendering_info(RenderingServer.RENDERING_INFO_TOTAL_PRIMITIVES_IN_FRAME)
 	var vram_mb: float = RenderingServer.get_rendering_info(RenderingServer.RENDERING_INFO_VIDEO_MEM_USED) / 1048576.0
-	_label.text = "FPS %d  (%.1f ms)\nDraw calls %d\nPrimitives %d\nVRAM %.0f MB\n[F3] toggle" % [fps, frame_ms, draws, prims, vram_mb]
+	var size: Vector2i = get_viewport().get_visible_rect().size
+	var vsync: String = "on" if DisplayServer.window_get_vsync_mode() != DisplayServer.VSYNC_DISABLED else "off"
+	var lines: PackedStringArray = [
+		"Frame %.1f ms median · %.1f ms p95  (FPS %d)" % [_stats.median_ms(), _stats.p95_ms(), fps],
+		"Draw calls %d · Primitives %d (all passes)" % [draws, prims],
+		"VRAM %.0f MB · %dx%d · VSync %s" % [vram_mb, size.x, size.y, vsync],
+	]
+	var scene: Node = get_tree().current_scene
+	if scene and scene.has_method("mode_text"):
+		lines.append(scene.call("mode_text"))
+	lines.append("[F3] toggle")
+	_label.text = "\n".join(lines)

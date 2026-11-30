@@ -13,6 +13,10 @@ var _current: Node
 
 func _initialize() -> void:
 	_scenes = OS.get_cmdline_user_args()
+	if _scenes.is_empty():
+		push_error("SMOKE no scenes given")
+		quit(1)
+		return
 	_next()
 
 
