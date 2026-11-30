@@ -1,4 +1,4 @@
-# GAME DESIGN DOCUMENT — v1.0 APPROVED by Kayed (2026-11-30)
+# GAME DESIGN DOCUMENT — v1.1 APPROVED by Kayed (2026-11-30)
 
 > Built system by system with Kayed. **[Kayed]** = Kayed's decision; **[proposal]** = Claude's
 > suggestion. Story source of truth: `docs/story/`. Earlier decisions: `DECISIONS.md`.
@@ -108,6 +108,21 @@
 - **Battle skills come from his friends.** Each bond teaches him a watered-down version of a
   friend's skill (Kayed's guard, Alyazia's marking, Mahra's knots…), feeding his **Tinker**
   signature.
+- **Bond skills: battle first, then exploration [Kayed, v1.1].** The closer Humaid gets to each
+  person, the more unique skills he unlocks. Each bond unlocks its **battle skill at an earlier
+  tier** and its **exploration/town skill at a later tier**, so players **return to earlier
+  layers** to reach what they couldn't before (replay value). Every main path stays reachable
+  without them; they open shortcuts, secrets and extra rewards.
+  | Bond | Battle skill (earlier tier) | Exploration / town skill (later tier) |
+  |---|---|---|
+  | Mahra | *Snare*: rope traps that pin an enemy | **Rope swing** across gaps |
+  | Obaid | *Read the Weave*: Humaid spots one weakness himself | **Read inscriptions** (via study evenings): sealed doors, clues |
+  | Kayed | *Stand Firm*: shield an ally | **Heave**: move heavy blocks and rubble |
+  | George | *Splash*: a small water spell | **Fill channels**: water into dry falaj/cisterns, wash away rot |
+  | Alyazia & Shaheen | *Falcon Call*: Shaheen dives for Humaid once per battle | **Scout**: falcon's-eye map view |
+  | Maitha (after freed) | *Yumma's Voice*: party-wide rally | **The whistle**: reveals hidden paths in the deepest layer |
+  (Skill names/effects: proposal; tier numbers set in M21–M22.)
+- **Study evenings with Obaid [Kayed, v1.1]:** an evening alternative to the majlis (see §4).
 
 ### 3.2 Party members [Kayed]
 - **XP levels** from battles (HP, stats).
@@ -123,6 +138,8 @@
   way, through shared work and commitment (courtship framing).
 - **Daily hub: majlis evenings.** Each evening the town gathers in the rebuilt *majlis* over
   coffee and dates; choose who to sit with; conversation choices shape bonds.
+- **Study evenings with Obaid [Kayed, v1.1]:** alternative to the majlis; bond + Humaid learns
+  the prisoners' script step by step.
 - **Light layer: gifts.** Small gifts, likes/dislikes, occasions: they show you paid attention.
 - [proposal] Who counts: party members, both romances, the four elders, the prisoners'
   descendant, mentors and key townsfolk. Minor townsfolk use a simpler friendship meter.
@@ -213,3 +230,7 @@
 5. **Two clocks:** the moon for Maitha, the surges for the town.
 6. **Every party member plays differently:** Tinker, Rope, Bulwark, water magic, Mark, Tells.
 7. **An Emirati oasis setting:** rarely seen in RPGs, celebrated with care.
+
+## Changelog
+- 2026-11-30 v1.0: approved.
+- 2026-11-30 v1.1: bond skills (battle first, then exploration, for backtracking); study evenings with Obaid; Humaid's hammer as permanent main weapon (see DECISIONS.md). All Kayed's decisions.

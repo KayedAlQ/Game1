@@ -238,7 +238,7 @@ Big story milestones may be split further in Phase 4.
 - **M19 · Withering surges:** surge events, withered/restored districts, shaken residents, the withered shader in use.
 - **M20 · Crafting & gear:** recipes, crafted weapons/charms/tools, dungeon structures from recipes.
 - **M21 · Mentors & Humaid's skills:** craft skill trees by use, mentor tiers; learning friends' battle skills and George's magic.
-- **M22 · Bond tiers & gifts:** tiered personal stories, battle-skill unlocks, gifts, likes/dislikes.
+- **M22 · Bond tiers & gifts:** tiered personal stories, bond skills (battle first, then exploration skills that open earlier layers), study evenings, gifts, likes/dislikes.
 - **M23 · Dialogue & cutscenes:** Dialogue Manager integration, portraits, simple camera cutscenes, flag conditions.
 - **M24 · Economy:** Al-Muhsin's stipend + blueprint bonus, goods production, souq trading.
 - **M25 · UI/UX pass:** HUD, calendar UI, battle UI, town UI, menus, readable at 1080p.
@@ -272,4 +272,5 @@ Big story milestones may be split further in Phase 4.
 ## Changelog
 - 2026-11-30 v0.1: first draft from approved story + GDD.
 - 2026-11-30 v1.0: approved by Kayed.
+- 2026-11-30 v1.2: M22 scope adds bond exploration skills + study evenings (GDD v1.1).
 - 2026-11-30 v1.1: §5.1 shadow rule added from the M01 perf baseline (4 cascades nearly tripled draw calls).
