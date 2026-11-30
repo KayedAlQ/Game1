@@ -105,7 +105,16 @@
 - **Light layer: gifts.** Small gifts, likes/dislikes, occasions: they show you paid attention.
 - [proposal] Who counts: party members, both romances, the four elders, the prisoners'
   descendant, mentors and key townsfolk. Minor townsfolk use a simpler friendship meter.
-## 5. Calendar & time
+## 5. Calendar & time [Kayed]
+- Calendar: prologue + 5 chapters, late August → April (see `docs/story/PLOT.md`). Two clocks:
+  full moons (dungeon deadlines) and Withering surges (town deadlines).
+- **Daily slots [Kayed]:** Morning · Afternoon · Evening, then Night.
+  - **Dungeon trip** = Morning + Afternoon.
+  - **Town work** (building, crafting, requests) = 1 slot each.
+  - **Evening** = majlis and relationships.
+  - **Night** = rest: Echo drains, Obaid recovers.
+- **Seasons change the days [Kayed]:** in summer, afternoons are too hot to work outdoors
+  (rest or indoor crafting only); in winter every slot is open and the town lives outside.
 ## 6. Dungeon exploration
 ## 7. Crafting & economy
 ## 8. Core loop
