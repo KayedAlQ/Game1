@@ -1,7 +1,7 @@
 # THE ECHOES BENEATH — MASTER PLAN
 
-> **Status:** DRAFT v0.1 (awaiting Kayed's approval). Once approved, this is the source of
-> truth; every change gets a dated entry in the Changelog at the bottom.
+> **Status:** v1.0 APPROVED by Kayed (2026-11-30). This is the source of truth; every
+> change gets a dated entry in the Changelog at the bottom.
 > **Built from:** `docs/story/*` (approved) and `docs/design/GDD.md` v1.0 (approved).
 > Detailed, test-first task lists live in `docs/milestones/M##_*.md` (Phase 4).
 
@@ -267,3 +267,4 @@ Big story milestones may be split further in Phase 4.
 
 ## Changelog
 - 2026-11-30 v0.1: first draft from approved story + GDD.
+- 2026-11-30 v1.0: approved by Kayed.
