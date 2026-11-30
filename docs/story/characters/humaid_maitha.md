@@ -61,6 +61,19 @@
 - Al-Muhsin's notice offered paid work with lodging. She took it without a second thought
   **because it was for him.** Barghash didn't exploit her weakness; he exploited her love.
 
+## Their rituals [Kayed: all three]
+1. **The two-note whistle.** Since he was little, whenever they got separated in a crowded souq,
+   Maitha whistled two rising notes and Humaid whistled back.
+   - Prologue: he whistles down the Well. Nothing answers.
+   - Deeper layers: sometimes it echoes back *wrong* (off-key, too slow, from the wrong direction).
+   - Ch4 fight: the moment Maitha starts breaking free, **she whistles it back**.
+   - [proposal] A recurring audio motif; the two notes also hide inside the score.
+2. **The last date.** Whenever they shared food, Maitha gave him the last date and "wasn't hungry".
+   - Epilogue: **Humaid finally gives her the last date.**
+3. **Their own stars.** On the road they named stars after their own stories ("the Lost Goat",
+   "the Burnt Bread"…).
+   - Layer 4: their made-up constellations painted on a ceiling where they shouldn't exist.
+
 ## Still to cover
-life on the road · Humaid's voice · their in-jokes and rituals
+life on the road · Humaid's voice 
 · the widow's name · Maitha's signs below (per layer) · tier/scene notes.
