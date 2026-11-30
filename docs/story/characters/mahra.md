@@ -21,3 +21,11 @@
   mother who left, the whispering elders, and Humaid.
 - **The secret: she composes *nabati* poetry at night** (traditional Emirati verse) and would die
   before anyone heard it. Humaid discovering it is a major bond-tier moment.
+
+## Voice [Kayed: blunt and cold]
+- Short, flat sentences; no visible warmth early. It has to be earned.
+- Sample [proposal]: *"You're bleeding on my rope."* *(hauls him out)* *"Nobody goes in that Well.
+  Go home."* *(turns to leave, stops without looking back)* *"…Who was it?"*
+- [proposal] Tender only with Umm Saif (until Ch3). As the bond grows, the coldness turns
+  dry and wry rather than warm, so any crack feels enormous; her poetry should feel like a door
+  opening in a wall.
