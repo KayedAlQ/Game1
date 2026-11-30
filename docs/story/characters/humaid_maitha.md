@@ -74,6 +74,16 @@
    "the Burnt Bread"…).
    - Layer 4: their made-up constellations painted on a ceiling where they shouldn't exist.
 
+## Humaid's voice [Kayed: B then A]
+- **With strangers: quiet and polite.** Few words, very proper, downplays himself.
+  *"…Thank you. I'm sorry for the trouble. My sister is down there."*
+- **Once comfortable: the rambling apologiser.** Fills silence with apologies and offers to fix
+  things (fixing is how he shows care). *"Sorry — I'm sorry — did I ruin your rope? I'll fix it.
+  I can fix ropes."* [proposal] The rambling is a sign of trust; each character "unlocks" his
+  real voice as the bond grows.
+- **By Chapter 5: calm.** The apologies shrink to one steady sentence, meant.
+  *"I'm going down. You don't have to come. …But I'd like you to."* [proposal line]
+
 ## Still to cover
 life on the road · Humaid's voice 
 · the widow's name · Maitha's signs below (per layer) · tier/scene notes.
