@@ -1,0 +1,44 @@
+# Art Style Guide — DRAFT (v0.1, 2026-11-30)
+
+> Status: draft. Gets finalised after the story and world are decided (Phase 1),
+> because the world's palette and motifs come from the story. Reuse the
+> **Prompt block** below in every art prompt (image model or Blender brief).
+
+## Mood
+Cosy-but-adventurous. Warm, saturated, hand-crafted. A world that feels lived-in
+and worth rebuilding. Dungeons are moodier but never grim-dark.
+
+## Rendering
+- **Cel-shading:** 2–3 hard light bands (lit / shade / optional rim). Shadows tinted
+  cool (blue-violet), never pure black.
+- **Outlines:** dark coloured (not black) inverted-hull outlines on characters,
+  enemies and interactive props. Width scales slightly with camera distance.
+- **No PBR.** Flat colours or soft 2-stop vertical gradients via palette textures.
+- Light bloom on emissives only; soft fog for depth.
+
+## Shapes
+- Low-poly, chunky, readable silhouettes. Slightly exaggerated proportions
+  (characters ~5–6 heads tall, big hands/feet, expressive heads).
+- Bevelled, rounded edges; slightly wonky architecture (nothing perfectly straight).
+- Each faction/area gets a signature shape language (defined in Phase 1).
+
+## Colour
+- High saturation in towns, desaturated + one accent hue in dungeons.
+- Palette per area, 8–12 colours, stored as a 1-px-tall palette strip texture.
+- Warm key light (golden afternoon) / cool shadows by default.
+
+## Texture rules
+- 256–512 px atlases, palette strips or simple painted gradients.
+- Painted (image model) art only for: skies/backdrops, UI frames & icons,
+  character portraits, title/key art.
+
+## Prompt block (paste into every image prompt)
+```
+Style: hand-painted cel-shaded JRPG art, warm saturated colours, soft painterly
+gradients, clean shapes, cosy and adventurous mood, golden-hour key light with
+cool blue-violet shadows, no photorealism, no text, no logos, original design.
+```
+
+## Do-not list
+- No imitation of any specific existing game's characters, logos, UI, or locations.
+- No photoreal textures, no grime/noise maps, no pure black shadows.

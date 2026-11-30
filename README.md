@@ -1,0 +1,12 @@
+# Game1 (working title)
+
+An original 3D action RPG: dungeon crawling, real-time third-person combat,
+town building, levelling and a story-driven campaign. Cel-shaded, colourful,
+cosy-but-adventurous. Built in Godot 4.7 (GDScript), with models made in Blender.
+
+- Tooling: [docs/TOOLING.md](docs/TOOLING.md)
+- Art style: [docs/ART_STYLE.md](docs/ART_STYLE.md)
+- Progress: [docs/PROGRESS.md](docs/PROGRESS.md)
+- Story (Phase 1): `docs/story/`
+- Design (Phase 2): `docs/design/GDD.md`
+- Plan (Phase 3/4): `docs/MASTER_PLAN.md`, `docs/milestones/`
