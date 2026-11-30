@@ -1,4 +1,4 @@
-# GAME DESIGN DOCUMENT — DRAFT v0.9 (all systems drafted; awaiting Kayed's approval)
+# GAME DESIGN DOCUMENT — DRAFT v1.0-rc (builder check done; awaiting Kayed's approval)
 
 > Built system by system with Kayed. **[Kayed]** = Kayed's decision; **[proposal]** = Claude's
 > suggestion. Story source of truth: `docs/story/`. Earlier decisions: `DECISIONS.md`.
@@ -178,6 +178,11 @@
 - **Prisoners' trust:** using Echo before the reveal does *not* count against the player.
   Taking the prisoners' materials in Layer 4 (after the reveal) does. Trust is tracked as a
   number + key flags, and shown to the player (subtly) from Chapter 4 on.
+
+## 7c. Language & voice
+- **English only [Kayed].** No Arabic localisation planned. Arabic words used in-world
+  (al-bir, al-yabas, majlis…) appear transliterated, with Arabic script only as decorative art.
+- **No full voice acting** [proposal]: short voiced barks/reactions and ambient Emirati soundscape.
 
 ## 8. Core loop
 ```
