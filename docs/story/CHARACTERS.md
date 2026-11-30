@@ -59,5 +59,35 @@
 - [proposal] Told as **their** story: names, faces, culture and voices in the deepest layer,
   and the ending gives them agency, not just pity.
 
-## Supporting cast (incl. romance options, elders)
-*To be decided after the antagonist.*
+## Supporting cast
+
+### Structure [proposal]
+- **4 elders**, each guarding a piece of the truth linked to a dungeon layer. One is Barghash's agent.
+- **2 romance options [Kayed]:** one woman, one man, each with a full arc tied to the mystery.
+  Both are also **party members [Kayed]**.
+- **About 6–8 other townsfolk** for friendships, shops and crafting mentors.
+- A **strong friendship system** with the whole town [Kayed]. Romance framing [proposal]:
+  courtship-style (time together, shared work, commitment); the town's customs are ours to define.
+
+### Umm Saif (Hessa): the beloved grandmother, the traitor elder [Kayed]
+- The kindest elder in town; feeds Humaid and calls him "my son".
+- Years ago her son **Saif** went down the Well. Barghash promised to give him back.
+  Everything she does for him, she does out of grief.
+- Mirrors Humaid: both lost someone to the Well. Humaid can choose forgiveness.
+- [proposal] Subtle, fair clues before the reveal.
+
+### Mahra (مهرة): the granddaughter, romance option, party member [Kayed]
+- Umm Saif's granddaughter. Practical, sharp-tongued, slow to trust Humaid.
+  Runs the family's date-palm groves.
+- When her grandmother's betrayal comes out, her world breaks. Her arc: does loyalty to
+  family mean covering for them, or making it right? (The game's theme in one person.)
+
+### Obaid (عبيد): the scholar of old scripts, romance option, party member [Kayed]
+- A visiting student of ancient inscriptions, here to study the ruins. Bookish and nervous,
+  as nervous as Humaid in his own way.
+- The only one who can read the **prisoners' writing**, so he's key to decoding the deepest layers.
+
+### The prisoners' secret descendant: friendship character [proposal]
+- Their family survived on the surface, passing down the true story in songs and woven
+  patterns. Calm and guarded. Keeps the prisoners' living voice in the cast.
+

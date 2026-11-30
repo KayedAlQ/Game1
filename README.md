@@ -1,7 +1,7 @@
 # Game1 (working title)
 
-An original 3D action RPG: dungeon crawling, real-time third-person combat,
-town building, levelling and a story-driven campaign. Cel-shaded, colourful,
+An original 3D RPG: dungeon crawling with Persona-style turn-based party combat,
+town building, levelling, relationships & romance, and a story-driven campaign. Cel-shaded, colourful,
 cosy-but-adventurous. Built in Godot 4.7 (GDScript), with models made in Blender.
 
 - Tooling: [docs/TOOLING.md](docs/TOOLING.md)

@@ -1,0 +1,10 @@
+# Design decisions log
+
+Decisions made outside the GDD conversation, with dates. The GDD (Phase 2) will absorb these.
+
+| Date | Decision | By |
+|---|---|---|
+| 2026-11-30 | **Pillar change:** combat is **turn-based, Persona-style** instead of real-time. Explore dungeons in real time in third person with visible enemies; first strike on the field gives an advantage, an ambush gives a disadvantage; battles are turn-based party combat. The battle twist is our own (designed in Phase 2), not copied from Persona. | Kayed |
+| 2026-11-30 | **Party members:** romance options (Mahra, Obaid) are also party members. | Kayed |
+| 2026-11-30 | **Relationships & romance** added as a core pillar (life-sim inspiration, our own system). 2 romance options + a town-wide friendship system. | Kayed |
+| 2026-11-30 | **Setting:** Gulf (Khaleeji) inspired oasis town; Gulf names. | Kayed |
