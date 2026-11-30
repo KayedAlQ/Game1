@@ -1,0 +1,47 @@
+# M04 · Game state & save/load
+
+**Phase:** Foundations · **Depends on:** M03 · **Spec:** `docs/MASTER_PLAN.md`, `docs/design/GDD.md`
+
+> Expanded into detailed, test-first steps (like M01) at the start of this milestone,
+> once the previous milestones' real interfaces exist.
+
+## Goal
+Everything the game remembers lives in `GameState` and survives save → quit → load, with versioned files and a migration path from day one.
+
+## Task checklist
+- [ ] `SaveService.save(slot: int) -> Error`, `load(slot: int) -> Error`, `list_slots() -> Array[Dictionary]`, `delete(slot: int)`
+- [ ] File format: `{schema_version, game_version, saved_at, state}` JSON at `user://saves/slot_N.json` + PNG thumbnail
+- [ ] Migrations: `scripts/logic/save_migrations.gd` with `static func migrate(data: Dictionary) -> Dictionary` stepping version→version
+- [ ] Corrupt/missing file handling: returns an error and never crashes; keeps a `.bak` of the previous save
+- [ ] Tests: round-trip equality, migration from a fake v0, corrupt-file error, missing-slot error
+- [ ] Debug save/load buttons in the pause menu (placeholder UI)
+- [ ] `tools/check.sh` green; screenshots checked
+- [ ] Codex review prompt written (`docs/reviews/M04_codex_prompt.md`), review run, findings checked
+- [ ] `docs/PROGRESS.md` updated; commit + push; STOP for Kayed's playtest
+
+## Files touched
+- `scripts/autoload/save_service.gd`
+- `scripts/autoload/game_state.gd`
+- `scripts/logic/save_migrations.gd`
+- `tests/autoload/test_save_service.gd`
+- `tests/logic/test_save_migrations.gd`
+- `scenes/ui/pause_menu.tscn`
+
+## Model / tool routing
+| Who | Does |
+|---|---|
+| Opus | schema + migration design |
+| Sonnet | implementation + tests |
+| Codex (Kayed's PC) | milestone review |
+
+## Acceptance criteria
+- Round-trip tests pass for every `GameState` key
+- A corrupt save shows an error message and the game keeps running
+- `.bak` created on overwrite
+- `check.sh` green
+
+## How Kayed tests this
+0. `git pull`, open the project in Godot 4.7.2, press **F5**.
+1. In the courtyard, interact with an object (sets a flag), then **Esc → Save slot 1**.
+2. Quit the game, relaunch, **Esc → Load slot 1**. Is the flag remembered (the object shows 'already used')?
+3. Optional: open `%APPDATA%/Godot/app_userdata/The Echoes Beneath/saves/`, break the file with Notepad, try loading. You should get an error message, not a crash.
