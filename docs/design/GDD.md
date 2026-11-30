@@ -48,8 +48,27 @@
 
 ---
 
-## 2. Town building
-*Next.*
+## 2. Town building [Kayed]
+
+### 2.1 Core: water + people = the seal [Kayed]
+- **The falaj network is the seal.** The player rebuilds Al-Nadra's *aflaj* and decides where
+  the water flows.
+- **People first.** Residents' wellbeing is what makes the seal hold.
+- Split [proposal, Kayed may correct]:
+  - **Water decides *what* a district can be.** No water → no homes, gardens or workshops,
+    and the district is vulnerable to surges.
+  - **People decide *how strong* it holds.** Matching residents to the right homes and
+    workplaces and meeting their needs strengthens the seal. This keeps elders, townsfolk
+    and relationships inside the building system.
+- **Blueprints vs redesign [story]:** Al-Muhsin's blueprints route water to the Well (feeding
+  Barghash) and favour his chosen families. The redesign sends water to people and looks after
+  everyone. Final layout → ending (Cage / Breaking / Pact).
+
+### 2.2 Placement [Kayed]
+- **Fixed building plots** per district (houses, shops, gardens, elders' homes): the player
+  chooses *what* goes on each plot and *who* lives or works there.
+- **Free falaj routing** on a grid between plots: channels, splits, gates, cisterns.
+- Keeps the town hand-crafted and cohesive; the creativity goes into water and people.
 
 ## 3. Progression
 ## 4. Relationships & romance
