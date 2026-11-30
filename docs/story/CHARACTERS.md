@@ -108,14 +108,14 @@
 - [proposal] Steady, loving, a little teasing; older-sibling figures to Humaid.
   Their partnership shows Humaid what standing together looks like.
 
-### The falconer: party fighter [Kayed]
+### Alyazia (اليازية) & Shaheen (شاهين): the falconer and her falcon, party fighter [Kayed]
 - Desert-raised; hunts with her falcon. **The falcon fights with her**: it dives, scouts and
   marks enemies, so in battle she's really two.
 - Look [proposal]: hooded falcon on a leather glove, *talli*-embroidered sleeves, camel-hair cloak.
 - Personality [proposal]: proud and blunt, and loyal once you've earned it.
 - [proposal] Why a falcon works underground: it senses the prisoners and the Withering the
   way it senses prey.
-- Name: to be chosen.
+- **Names [Kayed]:** Alyazia, classic and proud; Shaheen, a traditional name for a peregrine falcon.
 
 ### The prisoners' secret descendant: friendship character [proposal]
 - Their family survived on the surface, passing down the true story in songs and woven
