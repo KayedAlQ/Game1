@@ -32,3 +32,18 @@
 | **Framing rule** | **Degrading, never sexy.** Wide, cold, still framing; the camera never lingers. The discomfort comes from how wrong it is, not from showing skin. Players should feel angry on her behalf. |
 | **Freed** | Before any dialogue: **Humaid takes off his ghutra and wraps it around her hair and shoulders**; Mahra steps in with her own shawl. No words. Then: *"You came down. You actually came down."* |
 | **Epilogue** | A **new plum abaya and shayla**, the first new clothes she's owned in nine years, made by Alyazia and Mahra together. |
+
+## Mahra [approved by Kayed 2026-11-30]
+**Vibe [Kayed]:** rough, tough, earthy tomboy energy (reference: Toph from *Avatar*, vibe only, not copied).
+Sits on the ground without checking for dirt, wipes her hands on her trousers, laughs (once she laughs) like a shove.
+
+| | |
+|---|---|
+| **Build** | Shorter than Alyazia; compact and strong (shoulders and forearms from climbing palms and hauling harvest). Plants her feet and doesn't move. |
+| **Face** | Sharp, striking features, strong jaw; dark narrowed eyes that rarely blink (the ice). Small scar through one eyebrow from a palm frond. When she finally smiles (tier 4+), her whole face changes. |
+| **Skin & hair** | Sun-browned, the darkest in the party. Thick dark wavy hair, usually wrapped under a work scarf tied back at the nape, stray curls escaping. |
+| **Clothing** | Dark practical abaya worn open over a fitted work shirt and loose grey trousers; sleeves tied back; sturdy scuffed boots. Functional and mended. |
+| **Gear** | **The rope** coiled over one shoulder (the one she pulled Humaid out with; her battle weapon). Small curved date-harvesting sickle at her belt. |
+| **Palette** | Charcoal, dusty palm-green, earth brown. As she warms up, a **flash of red** appears (a red cord in her hair, a red-trimmed scarf): fire, outwardly. |
+| **Silhouette** | Arms crossed, rope on one shoulder, weight on one hip. Unfriendly on purpose. |
+| **Detail** | Her poetry, folded small under her scarf; taken out in the tier 5 scene. |
