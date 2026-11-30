@@ -1,4 +1,4 @@
-# CHARACTERS — v1.0 APPROVED by Kayed (2026-11-30)
+# CHARACTERS — v1.1 (v1.0 approved 2026-11-30; v1.1 adds Obaid's magic, Kayed's decision)
 
 > **[Kayed]** = Kayed's decision. **[proposal]** = Claude's suggestion, open to change.
 
@@ -101,6 +101,8 @@ Each guards the piece of the truth matching one dungeon layer. Names are [propos
 - **Support from the back [Kayed]:** doesn't fight. Analyses enemies, tells weaknesses,
   decodes inscriptions. [proposal] Comes down with the party but stays at a safe distance
   behind them; his analysis improves as he deciphers more of the prisoners' script.
+- **Hidden magic [Kayed]:** he discovers his own spark and can give magic to his friends, at
+  a cost to himself.
 
 ### Kayed & George: the treasure hunters, a married couple, both party fighters [Kayed]
 - **Why they're here [Kayed]:** hired by **Al-Muhsin** to recover "relics" from below. Partway

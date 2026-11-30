@@ -1,4 +1,4 @@
-# WORLD — v1.2 APPROVED by Kayed (2026-11-30)
+# WORLD — v1.3 (v1.2 approved 2026-11-30; v1.3 adds Magic section, Kayed's decisions)
 
 > Decisions marked **[Kayed]** were chosen by Kayed. Items marked **[proposal]** are
 > Claude's suggestions, open to change. Placeholder names are in *italics*.
@@ -66,6 +66,16 @@ Two threads that meet at the bottom.
    Rebuilding their homes, shops and lives earns their trust, and each one confesses a
    piece. Their versions can contradict the dungeon's evidence.
 
+## Magic [Kayed, 2026-11-30]
+- **All magic in the region is the prisoners' stolen life**, flowing from the power Barghash
+  drains from below. George has used it for years without knowing.
+- Once the truth is known, every spell becomes a moral question. The ending changes what magic
+  becomes (e.g. freed prisoners could *give* it willingly) [proposal].
+- **Obaid's exception [Kayed]:** Obaid has his own hidden spark and can **pour it into his
+  friends, at a cost to himself**.
+  - [proposal] It's the first proof that magic can come from a person's *own* life, freely
+    given, which points toward the ending. How deep this goes gets decided in the plot step.
+
 ## Why each pillar exists (story → gameplay)
 | Pillar | Story reason |
 |---|---|
@@ -76,7 +86,7 @@ Two threads that meet at the bottom.
 | Relationships & romance [Kayed, added 2026-11-30] | Rebuilding people's lives earns their trust; friendships and romances deepen as the town heals (inspired by life-sim games, but our own system, designed in Phase 2). Some elders' secrets are unlocked through relationship depth. |
 
 ## Open items (to be settled in later steps)
-- **Magic:** George uses water magic [Kayed]. Where magic comes from, who can use it, and how it ties to the prisoners and the seal are still open.
+
 - Names: the town, the Well, the Withering (all placeholders; Arabic names to be chosen).
 - What the prisoner is → the antagonist step.
 - What exactly the founders did, and what stood here before → the antagonist and plot steps.
@@ -86,3 +96,4 @@ Two threads that meet at the bottom.
 - 2026-11-30 v1.0: approved.
 - 2026-11-30 v1.1: setting changed to Gulf-inspired oasis town (Kayed); layer proposals and the Withering imagery adapted to match.
 - 2026-11-30 v1.2: setting narrowed to specifically Emirati-coded (Kayed). Re-approved.
+- 2026-11-30 v1.3: Magic section added (Kayed's decisions).
