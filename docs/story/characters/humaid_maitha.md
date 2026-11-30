@@ -91,6 +91,15 @@ Her dignity and modesty matter enormously to her; the script must establish it s
 violation lands. Setup beats [proposal]:
 - **Prologue:** before entering Al-Nadra she stops, straightens her shayla and brushes the road
   dust off her abaya: *"We're meeting new people. Stand up straight."*
+- **Covering instinct [Kayed]:** if someone she isn't family with walks in while she isn't fully
+  covered, she rushes to cover. [proposal] **Prologue camp, the night before Al-Nadra:** shayla off
+  for once, brushing out her long hair by the fire, laughing at Humaid's camel story (the only time
+  in the Prologue she looks her real age). A caravan driver calls from the dark to share the fire;
+  in one movement the shayla is over her hair and pinned and she's standing, Mother again, before
+  the man reaches the light. Humaid hasn't even turned around. Shows **Humaid is the only person
+  she lets her guard down with.**
+  - **Ch4 echo:** when freed, before Humaid reaches her, **her hand moves weakly toward her uncovered
+    hair**, the first thing of *her* to come back. Then Humaid's ghutra.
 - **Night before:** Humaid sees her mending her abaya hem by lantern: her one good set, mended so
   often the stitches are a map of their life.
 - *"People will think I raised you in a tent"*: how they look is the only thing she's ever been
