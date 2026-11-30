@@ -8,3 +8,13 @@
 - Her family are **desert herders**. Al-yabas has been creeping out into the sands, blackening the
   grazing and sickening the camels.
 - **Shaheen kept flying toward the source**, so she followed him to Al-Nadra's Well.
+
+## Under the pride [Kayed: all of them]
+- **Easier with animals than people.** Talks to Shaheen constantly, to people as little as
+  possible. Reads a falcon's mood instantly; has no idea what to do when someone thanks her.
+  Arc: letting people in the way she lets Shaheen in.
+- **Terrified of being underground.** A desert girl who has lived under the open sky; walls,
+  ceilings and dark close in on her. The Well is her nightmare, and she goes down anyway, every time.
+- **Shaheen is how she copes:** she talks to him nonstop in the dark to stay calm.
+- **Humaid notices** and starts talking to Shaheen too, as a way to talk to her without making her
+  admit she's scared. For once Humaid (a builder, at ease in tight spaces) is the steady one.
