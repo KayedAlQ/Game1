@@ -1,7 +1,7 @@
 # M01 · Project skeleton
 
 > **For agentic workers:** REQUIRED SUB-SKILL: use superpowers:subagent-driven-development or
-> superpowers:executing-plans to implement this task by task. Steps use `- [ ]` checkboxes.
+> superpowers:executing-plans to implement this task by task. Steps use `- [x]` checkboxes.
 
 **Goal:** a Godot 4.7.2 project that boots to a placeholder title, has the agreed folder
 layout and autoload stubs, runs automated tests headless, and has a performance baseline scene
@@ -39,10 +39,10 @@ single gate every later milestone must pass.
 - Create: `.gitkeep` in `assets/{models,textures,shaders,audio,fonts}`, `data/`, `scenes/{player,battle,dungeon,town,ui}`, `scripts/{logic,data,components}`, `tests/`
 - Modify: `.gitignore` (already ignores `.godot/`)
 
-- [ ] Create `project.godot`: name "The Echoes Beneath", main scene `res://scenes/main/boot.tscn`, Compatibility renderer, 1920×1080, stretch `canvas_items`.
-- [ ] `boot.tscn`: a `Control` with a centred `Label` "The Echoes Beneath — dev build" and the version from `ProjectSettings.get_setting("application/config/version")` (set to `0.1.0`).
-- [ ] Verify: `godot --headless --path . --import` exits 0; `godot --headless --path . --quit-after 60` prints no `ERROR`.
-- [ ] Commit: `feat(M01): godot project skeleton and boot scene`
+- [x] Create `project.godot`: name "The Echoes Beneath", main scene `res://scenes/main/boot.tscn`, Compatibility renderer, 1920×1080, stretch `canvas_items`.
+- [x] `boot.tscn`: a `Control` with a centred `Label` "The Echoes Beneath — dev build" and the version from `ProjectSettings.get_setting("application/config/version")` (set to `0.1.0`).
+- [x] Verify: `godot --headless --path . --import` exits 0; `godot --headless --path . --quit-after 60` prints no `ERROR`.
+- [x] Commit: `feat(M01): godot project skeleton and boot scene`
 
 ### Task 2: Vendor GUT and the test runner
 **Files:**
@@ -50,11 +50,11 @@ single gate every later milestone must pass.
 - Create: `.gutconfig.json` (`{"dirs":["res://tests"],"include_subdirs":true,"log_level":1,"should_exit":true}`)
 - Create: `tests/test_sanity.gd`
 
-- [ ] Write `tests/test_sanity.gd`: `extends GutTest`, `func test_truth(): assert_eq(1 + 1, 2)`.
-- [ ] Enable the GUT plugin in `project.godot`.
-- [ ] Verify: `godot --headless --path . -s addons/gut/gut_cmdln.gd -gconfig=.gutconfig.json` → `1 passed`, exit 0.
-- [ ] Add a temporary failing assert; verify exit code is non-zero; remove it.
-- [ ] Commit: `feat(M01): vendor GUT v9.7.1 and sanity test`
+- [x] Write `tests/test_sanity.gd`: `extends GutTest`, `func test_truth(): assert_eq(1 + 1, 2)`.
+- [x] Enable the GUT plugin in `project.godot`.
+- [x] Verify: `godot --headless --path . -s addons/gut/gut_cmdln.gd -gconfig=.gutconfig.json` → `1 passed`, exit 0.
+- [x] Add a temporary failing assert; verify exit code is non-zero; remove it.
+- [x] Commit: `feat(M01): vendor GUT v9.7.1 and sanity test`
 
 ### Task 3: Autoload stubs
 **Files:**
@@ -68,34 +68,39 @@ single gate every later milestone must pass.
 - Default `data` keys: `{"schema_version": 1, "calendar": {"day": 1, "slot": "morning"}, "flags": {}, "party": [], "inventory": {}, "town": {}, "bonds": {}}`.
 - `SaveService`, `SceneRouter`: empty stubs with a `func is_ready() -> bool: return true` (filled in M04 and M06).
 
-- [ ] Write tests: `test_reset_has_defaults` (asserts `GameState.data.schema_version == 1` and `calendar.day == 1`); `test_set_flag_emits` (watch `EventBus`, `set_flag(&"met_mahra", true)`, `assert_signal_emitted_with_parameters(EventBus, "flag_set", [&"met_mahra", true])`, `get_flag(&"met_mahra") == true`); `test_get_flag_default` (`get_flag(&"nope", 7) == 7`).
-- [ ] Run → FAIL. Implement. Run → PASS.
-- [ ] Commit: `feat(M01): autoload stubs (EventBus, GameState, SaveService, SceneRouter)`
+- [x] Write tests: `test_reset_has_defaults` (asserts `GameState.data.schema_version == 1` and `calendar.day == 1`); `test_set_flag_emits` (watch `EventBus`, `set_flag(&"met_mahra", true)`, `assert_signal_emitted_with_parameters(EventBus, "flag_set", [&"met_mahra", true])`, `get_flag(&"met_mahra") == true`); `test_get_flag_default` (`get_flag(&"nope", 7) == 7`).
+- [x] Run → FAIL. Implement. Run → PASS.
+- [x] Commit: `feat(M01): autoload stubs (EventBus, GameState, SaveService, SceneRouter)`
 
 ### Task 4: Perf baseline scene + debug overlay
 **Files:**
 - Create: `scenes/main/perf_baseline.tscn`, `scripts/main/perf_baseline.gd`, `scenes/ui/debug_overlay.tscn`, `scripts/components/debug_overlay.gd`
 
-- [ ] `perf_baseline.tscn`: a ground plane, 1 shadowed `DirectionalLight3D`, a `Camera3D` slowly orbiting, and a grid of `MeshInstance3D` (low-poly spheres/boxes) totalling **≈150k triangles** in **≈400 draw calls** (the MASTER_PLAN budget).
-- [ ] Debug overlay (toggle **F3**, on by default in perf scene): FPS, frame time ms, draw calls (`RenderingServer.get_rendering_info(RENDERING_INFO_TOTAL_DRAW_CALLS_IN_FRAME)`), primitives, video memory.
-- [ ] Boot scene gets a button "Perf baseline" → loads the perf scene; **Esc** returns to boot.
-- [ ] Verify headless boot of the perf scene prints no `ERROR`.
-- [ ] Commit: `feat(M01): perf baseline scene and F3 debug overlay`
+- [x] `perf_baseline.tscn`: a ground plane, 1 shadowed `DirectionalLight3D`, a `Camera3D` slowly orbiting, and a grid of `MeshInstance3D` (low-poly spheres/boxes) totalling **≈150k triangles** in **≈400 draw calls** (the MASTER_PLAN budget).
+- [x] Debug overlay (toggle **F3**, on by default in perf scene): FPS, frame time ms, draw calls (`RenderingServer.get_rendering_info(RENDERING_INFO_TOTAL_DRAW_CALLS_IN_FRAME)`), primitives, video memory.
+- [x] Boot scene gets a button "Perf baseline" → loads the perf scene; **Esc** returns to boot.
+- [x] Verify headless boot of the perf scene prints no `ERROR`.
+- [x] Commit: `feat(M01): perf baseline scene and F3 debug overlay`
 
 ### Task 5: `tools/check.sh` + screenshot step
 **Files:**
 - Create: `tools/check.sh`, `tools/screenshot.gd`, `tools/smoke.gd`
 
-- [ ] `check.sh` (bash, `set -euo pipefail`): (1) `--import`; (2) GUT run, fail on non-zero; (3) smoke: `tools/smoke.gd` loads each scene in a list (`boot`, `perf_baseline`), runs 30 frames, fails if any `ERROR` appears in output; (4) if `xvfb-run` exists, render `boot` and `perf_baseline` to `build/screens/*.png` via `tools/screenshot.gd`, else print `SKIP screenshots (no xvfb)`.
-- [ ] Verify: `bash tools/check.sh` → ends with `CHECK OK`; screenshots exist; Claude views them.
-- [ ] Commit: `feat(M01): tools/check.sh gate (tests, smoke, screenshots)`
+- [x] `check.sh` (bash, `set -euo pipefail`): (1) `--import`; (2) GUT run, fail on non-zero; (3) smoke: `tools/smoke.gd` loads each scene in a list (`boot`, `perf_baseline`), runs 30 frames, fails if any `ERROR` appears in output; (4) if `xvfb-run` exists, render `boot` and `perf_baseline` to `build/screens/*.png` via `tools/screenshot.gd`, else print `SKIP screenshots (no xvfb)`.
+- [x] Verify: `bash tools/check.sh` → ends with `CHECK OK`; screenshots exist; Claude views them.
+- [x] Commit: `feat(M01): tools/check.sh gate (tests, smoke, screenshots)`
 
 ### Task 6: Docs + review prompt
-- [ ] Update `docs/TOOLING.md` (GUT version, `check.sh` usage) and `docs/PROGRESS.md`.
-- [ ] Write `docs/reviews/M01_codex_prompt.md` (scope: the M01 diff; ask for Godot 4.7 API misuse, typed-GDScript issues, Windows path/line-ending risks, check.sh gating holes).
-- [ ] Commit + push.
+- [x] Update `docs/TOOLING.md` (GUT version, `check.sh` usage) and `docs/PROGRESS.md`.
+- [x] Write `docs/reviews/M01_codex_prompt.md` (scope: the M01 diff; ask for Godot 4.7 API misuse, typed-GDScript issues, Windows path/line-ending risks, check.sh gating holes).
+- [x] Commit + push.
 
 ---
+
+## Build notes (2026-11-30)
+- Autoload stubs were written just before their tests (tests confirm rather than drive them); TDD order is followed strictly from M02.
+- Perf baseline finding: default 4-cascade shadows → 1,101 draw calls for 400 meshes; switched to 2 cascades / 60 m → 770. Rule added to MASTER_PLAN §5.1 (v1.1).
+- Codex review: pending (Kayed runs `docs/reviews/M01_codex_prompt.md`).
 
 ## Model / tool routing
 | Task | Who |

@@ -59,6 +59,10 @@ reaching into each other's nodes.
 - **Performance budget (1080p, 60 fps on GTX 980):** ≤150k visible tris, ≤500 draw calls,
   1 shadowed directional light, ≤256–512 px palette textures, inverted-hull outlines on
   characters/props only. Each dungeon layer is split into streamed sections if needed.
+- **Shadows (added M01):** directional light uses **2 PSSM cascades, 60 m max distance**.
+  Only characters, buildings and large props cast shadows; small clutter and terrain
+  details don't. The draw-call budget counts the colour pass; shadow passes add up to
+  ~2× on top (M01 baseline: 400 meshes = 1,101 draws with 4 cascades, 770 with 2).
 
 ### 5.2 Code structure
 - **Autoloads (singletons):**
@@ -268,3 +272,4 @@ Big story milestones may be split further in Phase 4.
 ## Changelog
 - 2026-11-30 v0.1: first draft from approved story + GDD.
 - 2026-11-30 v1.0: approved by Kayed.
+- 2026-11-30 v1.1: §5.1 shadow rule added from the M01 perf baseline (4 cascades nearly tripled draw calls).

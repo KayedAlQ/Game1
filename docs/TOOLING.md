@@ -35,11 +35,17 @@ curl -sSL https://download.blender.org/release/Blender5.3/blender-5.3.0-linux-x6
 ln -sf /opt/tools/blender-5.3.0-linux-x64/blender /usr/local/bin/blender
 ```
 
+**Project gate (every milestone):** `bash tools/check.sh` runs import → GUT unit tests →
+smoke test of main scenes → screenshots (if Xvfb exists) and ends with `CHECK OK`.
+On Windows run it from **Git Bash** with `GODOT="C:/Tools/Godot/Godot_v4.7.2-stable_win64_console.exe" bash tools/check.sh`.
+
+**Testing:** GUT v9.7.1 is vendored in `addons/gut/` (config `.gutconfig.json`, tests in `tests/`).
+
 Useful commands:
 
 ```bash
 godot --headless --path . --import                 # import assets
-godot --headless --path . -s res://tests/run.gd    # run tests
+godot --headless --path . -s addons/gut/gut_cmdln.gd -gconfig=.gutconfig.json   # run tests
 xvfb-run -a godot --rendering-driver opengl3 --path . -s <screenshot script>
 blender -b --factory-startup -P tools/blender/<script>.py -- <out.glb>
 ```
