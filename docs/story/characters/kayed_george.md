@@ -44,3 +44,16 @@
   > **Kayed:** *(leaning on him)* *"You know what I like about you, habibi? You always know exactly where to go."*
   > **George:** *"I — that's — we're in* public *—"*
   > **Kayed:** *(to Humaid, completely calm)* *"He gets like this. Eat your dates."*
+
+## Running gag: "triangulate" [Kayed]
+> **George:** *(unrolling a map, very serious)* *"Right. If we triangulate from the fort, the old tower and the Well, we can pinpoint—"*
+> **Kayed:** *"You know, habibi, if you triangulated something a little closer to home, I'd be having a* much *better time."*
+> **George:** *"KAYED."* — **Humaid:** *(suddenly very interested in a rock)*
+
+Callback once Humaid is comfortable with them [proposal]:
+> **George:** *"—so if we triangulate from—"* — **Humaid:** *(without looking up)* *"Please don't."*
+> **Kayed:** *(delighted)* *"Look at him. He's learning."*
+
+Battle banter [proposal]:
+> **George:** *"Hold the rope steady, I need tension on it!"* — **Kayed:** *"Oh, there's plenty of tension, habibi."*
+> **George:** *(casting furiously, ears red)* *"FOCUS."*
