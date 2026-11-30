@@ -24,3 +24,23 @@
   Echo**: his magic is the prisoners' stolen life, pulling home.
 - [proposal] **George never told Kayed about the tug**; it sounded mad. In Ch4 (the magic truth,
   George's day of silence) he finally does.
+
+## Voices & dynamic [Kayed]
+- **Bickering like an old married couple**: constant, and obviously love. They finish each
+  other's sentences mid-argument. Never mean.
+- **Kayed:** warm, steady; feeds people, notices who's hurting, grumbles affectionately.
+  **Shamelessly forward with George: innuendo at every opportunity.**
+- **George:** quick, clever, a bit smug, jokes as armour, but **no defence at all against his
+  own husband**: goes red to the ears every time, even after all these years.
+- Tone [proposal]: cheeky, not explicit; sitcom-couple suggestive.
+- Samples [proposal]:
+  > **George:** *"Ah! A local. Excellent. We're looking for the Well — big hole, ominous, probably whispering —"*
+  > **Kayed:** *"He's not a local, look at his sandals. Sorry. My husband talks to strangers like they're maps."*
+  > **George:** *"Maps are excellent listeners."*
+  > **Kayed:** *(to Humaid)* *"You look like you haven't eaten. Have you eaten? Sit. George, give him the dates."*
+  > **George:** *"Those are my dates."* — **Kayed:** *"They're* our *dates. Give him the dates."*
+
+  > **George:** *"—so if we triangulate from the fort, the Well should be exactly—"*
+  > **Kayed:** *(leaning on him)* *"You know what I like about you, habibi? You always know exactly where to go."*
+  > **George:** *"I — that's — we're in* public *—"*
+  > **Kayed:** *(to Humaid, completely calm)* *"He gets like this. Eat your dates."*
