@@ -119,6 +119,14 @@
   scene of Maitha lost; then **rewind to about a week before the moon**.
   - [proposal] Autosave at the start of each in-game week so the rewind point is clear.
 - **Missed surge:** the district withers (§2.3), no game over.
-## 6. Dungeon exploration
+## 6. Dungeon exploration [Kayed]
+- **Hand-crafted layers:** each of the 4 layers is one interconnected space, a sunken town
+  to explore, not a stack of floors. The town's buried past: familiar streets made wrong.
+- **Build your way through:** Humaid's craft skills build **permanent shortcuts and routes**:
+  rope ladders, bridges, pulley lifts, braces for collapsed passages. What you build stays;
+  each trip down gets faster, and craft progress opens new areas.
+- **Rest spots** are places you build and fortify (where Obaid can recover).
+- Visible enemies, field strikes (§1.1), Maitha's signs, a moon-deadline boss chamber per layer.
+- [proposal] Built from reusable modular kits per layer (performance + art budget).
 ## 7. Crafting & economy
 ## 8. Core loop
