@@ -1,4 +1,4 @@
-# CHAPTERS — DRAFT v0.1 (awaiting Kayed's review)
+# CHAPTERS — v1.0 APPROVED by Kayed (2026-11-30)
 
 > Built from the approved WORLD, CHARACTERS and PLOT. **[Kayed]** = Kayed's decision;
 > everything else is **[proposal]**. "Unlocks" are placeholders until the GDD (Phase 2).
