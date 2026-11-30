@@ -70,6 +70,12 @@
 - **Free falaj routing** on a grid between plots: channels, splits, gates, cisterns.
 - Keeps the town hand-crafted and cohesive; the creativity goes into water and people.
 
+### 2.3 Withering surges [Kayed]
+- A failed district **withers, never gets destroyed**: colour drains, buildings stop working,
+  residents shelter elsewhere. Nothing is deleted.
+- Restore it with water and materials; people return, some shaken (a small relationship dip,
+  new story requests).
+
 ## 3. Progression
 ## 4. Relationships & romance
 ## 5. Calendar & time
