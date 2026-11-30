@@ -1,4 +1,4 @@
-# CHARACTERS — DRAFT v0.2 (key cast complete; awaiting Kayed's approval)
+# CHARACTERS — v1.0 APPROVED by Kayed (2026-11-30)
 
 > **[Kayed]** = Kayed's decision. **[proposal]** = Claude's suggestion, open to change.
 

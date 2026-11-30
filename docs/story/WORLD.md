@@ -1,4 +1,4 @@
-# WORLD — v1.2 (v1.0 approved 2026-11-30; v1.1–1.2 setting changes pending re-approval)
+# WORLD — v1.2 APPROVED by Kayed (2026-11-30)
 
 > Decisions marked **[Kayed]** were chosen by Kayed. Items marked **[proposal]** are
 > Claude's suggestions, open to change. Placeholder names are in *italics*.
@@ -85,4 +85,4 @@ Two threads that meet at the bottom.
 ## Changelog
 - 2026-11-30 v1.0: approved.
 - 2026-11-30 v1.1: setting changed to Gulf-inspired oasis town (Kayed); layer proposals and the Withering imagery adapted to match.
-- 2026-11-30 v1.2: setting narrowed to specifically Emirati-coded (Kayed).
+- 2026-11-30 v1.2: setting narrowed to specifically Emirati-coded (Kayed). Re-approved.
