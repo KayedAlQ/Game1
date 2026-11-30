@@ -76,7 +76,25 @@
 - Restore it with water and materials; people return, some shaken (a small relationship dip,
   new story requests).
 
-## 3. Progression
+## 3. Progression [Kayed]
+
+### 3.1 Humaid: jack of all trades [Kayed]
+- **Craft skills come from mentors in the rebuilt town.** Every rebuilt workshop brings a
+  master back (carpenter, blacksmith, *sadu* weaver, potter, dhow-builder, coffee roaster…).
+  Each teaches a craft skill tree.
+  - Skills improve **by use**; mentors unlock the next tier once their trust is earned.
+  - [proposal] First playable slice: 3–4 crafts only.
+- **Battle skills come from his friends.** Each bond teaches him a watered-down version of a
+  friend's skill (Kayed's guard, Alyazia's marking, Mahra's knots…), feeding his **Tinker**
+  signature.
+
+### 3.2 Party members [Kayed]
+- **XP levels** from battles (HP, stats).
+- **Signature skills deepen through bond tiers** with Humaid (e.g. a stronger bond with Alyazia
+  → Shaheen learns new dives).
+- **Gear Humaid crafts** (weapons, charms, tools) is a major source of their power.
+  - [proposal] Balance so levels alone keep the party viable; crafted gear is the big
+    boost, not a hard gate.
 ## 4. Relationships & romance
 ## 5. Calendar & time
 ## 6. Dungeon exploration
