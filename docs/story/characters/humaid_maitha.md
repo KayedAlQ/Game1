@@ -42,6 +42,25 @@
   anything alive; he *has* to, to reach Maitha. [proposal] Clumsy, hesitant attacks; after the
   fight, a beat of him staring at his shaking hands, then gripping the hammer tighter and going on.
 
+## Maitha: personality & flaws [Kayed: all three, one root]
+- **Root:** she believes **needing anyone is dangerous**; everyone she leaned on (mother,
+  father, the widow) died or let them down.
+- **She can't let Humaid grow up:** answers for him, decides for him, never lets him fail,
+  all out of love. Going down the Well is the first thing he's ever done without her permission;
+  freeing her in Ch4 is him finally standing on his own.
+- **She hides everything:** grief, fear, the marriage offers she refused, how close they came
+  to starving. He has never seen her cry.
+- **Pride, but only for herself [Kayed]:** she'd go hungry before taking charity for her own
+  sake; **for Humaid she drops all pride instantly.**
+- [proposal] Her signs below expose each layer: things she never let him do, things she
+  never told him, help she never asked for.
+
+## Why they came to Al-Nadra [Kayed]
+- **Last winter Humaid fell badly ill.** Maitha sold everything, begged when she had to,
+  spent their last coin on medicine. He recovered; she never told him what it cost (hiding).
+- Al-Muhsin's notice offered paid work with lodging. She took it without a second thought
+  **because it was for him.** Barghash didn't exploit her weakness; he exploited her love.
+
 ## Still to cover
-Maitha's personality & flaw · life on the road · Humaid's voice · their in-jokes and rituals
+life on the road · Humaid's voice · their in-jokes and rituals
 · the widow's name · Maitha's signs below (per layer) · tier/scene notes.
