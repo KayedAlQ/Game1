@@ -1,7 +1,15 @@
-# WORLD — v1.3 (v1.2 approved 2026-11-30; v1.3 adds Magic section, Kayed's decisions)
+# WORLD — v1.4 (v1.2 approved 2026-11-30; v1.3–1.4 add Kayed's decisions on magic and names)
 
 > Decisions marked **[Kayed]** were chosen by Kayed. Items marked **[proposal]** are
 > Claude's suggestions, open to change. Placeholder names are in *italics*.
+
+## Names [Kayed, 2026-11-30]
+Plain, everyday words. Locals don't give their well a grand name.
+- **The town: Al-Nadra (النضرة)**, "bloom, freshness". It fades as the town fades.
+- **The Well: al-bir (البير)**, simply "the well". In English text: "Al-Bir" or "the Well"
+  (never "Beer").
+- **The Withering: al-yabas (اليباس)**, the everyday word for things drying out and dying.
+  In English text: "the Withering" or "al-yabas".
 
 ## Premise & theme
 - **Premise [Kayed]:** Generations ago, the founders of a small oasis town made a
@@ -87,7 +95,6 @@ Two threads that meet at the bottom.
 
 ## Open items (to be settled in later steps)
 
-- Names: the town, the Well, the Withering (all placeholders; Arabic names to be chosen).
 - What the prisoner is → the antagonist step.
 - What exactly the founders did, and what stood here before → the antagonist and plot steps.
 - How seal shape and town layout interact mechanically → Phase 2 (GDD).
@@ -97,3 +104,4 @@ Two threads that meet at the bottom.
 - 2026-11-30 v1.1: setting changed to Gulf-inspired oasis town (Kayed); layer proposals and the Withering imagery adapted to match.
 - 2026-11-30 v1.2: setting narrowed to specifically Emirati-coded (Kayed). Re-approved.
 - 2026-11-30 v1.3: Magic section added (Kayed's decisions).
+- 2026-11-30 v1.4: names: Al-Nadra, al-bir, al-yabas (Kayed).
