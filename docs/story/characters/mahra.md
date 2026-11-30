@@ -11,3 +11,13 @@
 - **Chapter 3:** when Barghash first appears in person wearing Saif's face, **Mahra recognises it
   from the portrait.** The man funding the town and stealing Maitha is wearing her father.
 - Mirrors Humaid: both raised by someone who wasn't their parent.
+
+## Personality: three layers [Kayed]
+- **Root: outsiders always take and leave.** Her mother, Al-Muhsin's men, every traveller who
+  passes through. Humaid is one more outsider who'll leave when the job's done.
+  **She never left; he never stayed.** The romance is whether he can stay, and whether she can
+  let in someone who might go.
+- **What shows: anger with nowhere to go**, at the dying town, the father she never knew, the
+  mother who left, the whispering elders, and Humaid.
+- **The secret: she composes *nabati* poetry at night** (traditional Emirati verse) and would die
+  before anyone heard it. Humaid discovering it is a major bond-tier moment.
