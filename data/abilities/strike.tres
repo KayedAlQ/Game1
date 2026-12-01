@@ -1,0 +1,10 @@
+[gd_resource type="Resource" script_class="AbilityDef" format=3]
+
+[ext_resource type="Script" path="res://scripts/data/ability_def.gd" id="1_1eykw"]
+
+[resource]
+script = ExtResource("1_1eykw")
+id = &"strike"
+display_name = "Strike"
+description = "A plain, honest hit."
+power = 18

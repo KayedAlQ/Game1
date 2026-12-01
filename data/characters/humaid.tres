@@ -1,0 +1,18 @@
+[gd_resource type="Resource" script_class="CharacterDef" format=3]
+
+[ext_resource type="Script" path="res://scripts/data/ability_def.gd" id="1_8ir43"]
+[ext_resource type="Resource" path="res://data/abilities/strike.tres" id="2_64o6v"]
+[ext_resource type="Resource" path="res://data/abilities/hammer_blow.tres" id="3_fb4o4"]
+[ext_resource type="Resource" path="res://data/abilities/guard.tres" id="4_a7eyk"]
+[ext_resource type="Resource" path="res://data/abilities/date_cake.tres" id="5_rbfs4"]
+[ext_resource type="Script" path="res://scripts/data/character_def.gd" id="6_ncio4"]
+
+[resource]
+script = ExtResource("6_ncio4")
+id = &"humaid"
+display_name = "Humaid"
+max_hp = 60
+attack = 11
+magic = 9
+speed = 8
+abilities = Array[ExtResource("1_8ir43")]([ExtResource("2_64o6v"), ExtResource("3_fb4o4"), ExtResource("4_a7eyk"), ExtResource("5_rbfs4")])

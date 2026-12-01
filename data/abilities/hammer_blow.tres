@@ -1,0 +1,14 @@
+[gd_resource type="Resource" script_class="AbilityDef" format=3]
+
+[ext_resource type="Script" path="res://scripts/data/ability_def.gd" id="1_d0gsg"]
+
+[resource]
+script = ExtResource("1_d0gsg")
+id = &"hammer_blow"
+display_name = "Hammer Blow"
+description = "Humaid swings the old hammer. May stun."
+kind = &"skill"
+effect = &"stun"
+power = 16
+status_chance = 0.4
+cost = 4

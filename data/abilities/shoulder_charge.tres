@@ -1,0 +1,12 @@
+[gd_resource type="Resource" script_class="AbilityDef" format=3]
+
+[ext_resource type="Script" path="res://scripts/data/ability_def.gd" id="1_k5423"]
+
+[resource]
+script = ExtResource("1_k5423")
+id = &"shoulder_charge"
+display_name = "Shoulder Charge"
+description = "Kayed simply walks through the problem."
+kind = &"skill"
+power = 26
+cost = 4

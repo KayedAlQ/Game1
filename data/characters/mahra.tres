@@ -1,0 +1,20 @@
+[gd_resource type="Resource" script_class="CharacterDef" format=3]
+
+[ext_resource type="Script" path="res://scripts/data/ability_def.gd" id="1_32urf"]
+[ext_resource type="Resource" path="res://data/abilities/strike.tres" id="2_0c241"]
+[ext_resource type="Resource" path="res://data/abilities/rope_lash.tres" id="3_dptpe"]
+[ext_resource type="Resource" path="res://data/abilities/guard.tres" id="4_wuaki"]
+[ext_resource type="Resource" path="res://data/abilities/date_cake.tres" id="5_0ecwg"]
+[ext_resource type="Script" path="res://scripts/data/character_def.gd" id="6_1rnyv"]
+
+[resource]
+script = ExtResource("6_1rnyv")
+id = &"mahra"
+display_name = "Mahra"
+max_hp = 64
+attack = 13
+defense = 9
+magic = 7
+speed = 9
+abilities = Array[ExtResource("1_32urf")]([ExtResource("2_0c241"), ExtResource("3_dptpe"), ExtResource("4_wuaki"), ExtResource("5_0ecwg")])
+palette_index = 9

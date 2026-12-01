@@ -55,9 +55,9 @@ func _process(delta: float) -> void:
 	if target:
 		# Follow the INTERPOLATED transform: the body moves at 60 Hz, we render at e.g. 120 Hz.
 		global_position = global_position.lerp(_target_pivot(), 1.0 - exp(-FOLLOW_RATE * delta))
-	var stick := Vector2(
-		Input.get_axis("cam_left", "cam_right"),
-		Input.get_axis("cam_down", "cam_up"))
+	var stick := Vector2.ZERO
+	if InputMode.is_explore():
+		stick = Vector2(Input.get_axis("cam_left", "cam_right"), Input.get_axis("cam_down", "cam_up"))
 	if stick != Vector2.ZERO:
 		user_look(-stick.x * STICK_RATE * look_sensitivity * delta, stick.y * STICK_RATE * look_sensitivity * delta)
 	_length = lerpf(_length, _zoom_target, 1.0 - exp(-ZOOM_SMOOTH * delta))
@@ -65,6 +65,8 @@ func _process(delta: float) -> void:
 
 
 func _unhandled_input(event: InputEvent) -> void:
+	if not InputMode.is_explore():
+		return
 	if event is InputEventMouseMotion and Input.mouse_mode == Input.MOUSE_MODE_CAPTURED:
 		# screen_relative: unaffected by window size / stretch (review #5).
 		var rel: Vector2 = (event as InputEventMouseMotion).screen_relative

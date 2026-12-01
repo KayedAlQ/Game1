@@ -30,10 +30,13 @@ func open() -> void:
 	_snapshot = _capture_gameplay_frame()
 	_panel.visible = true
 	get_tree().paused = true
+	InputMode.push(InputMode.MENU)
 	_resume.grab_focus()
 
 
 func close() -> void:
+	if _panel.visible:
+		InputMode.pop(InputMode.MENU)
 	_panel.visible = false
 	get_tree().paused = false
 
@@ -45,6 +48,7 @@ func back_button() -> Button:
 ## Pause ownership ends with the menu (M04 review #8): never leave the next scene frozen.
 func _exit_tree() -> void:
 	if is_open():
+		InputMode.pop(InputMode.MENU)
 		get_tree().paused = false
 
 

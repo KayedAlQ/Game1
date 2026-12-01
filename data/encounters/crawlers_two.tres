@@ -1,0 +1,10 @@
+[gd_resource type="Resource" script_class="EncounterDef" format=3]
+
+[ext_resource type="Script" path="res://scripts/data/enemy_def.gd" id="1_s5drv"]
+[ext_resource type="Resource" path="res://data/enemies/rot_crawler.tres" id="2_1jks4"]
+[ext_resource type="Script" path="res://scripts/data/encounter_def.gd" id="3_7lc2o"]
+
+[resource]
+script = ExtResource("3_7lc2o")
+id = &"crawlers_two"
+enemies = Array[ExtResource("1_s5drv")]([ExtResource("2_1jks4"), ExtResource("2_1jks4")])

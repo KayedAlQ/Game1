@@ -64,13 +64,14 @@ func focused_interactable() -> Interactable:
 
 func _physics_process(delta: float) -> void:
 	var input := Vector2.ZERO
-	if input_enabled:
+	var controls_live: bool = input_enabled and InputMode.is_explore()
+	if controls_live:
 		input = _override_input if _use_override \
 			else Input.get_vector("move_left", "move_right", "move_back", "move_forward", 0.0)
 		# deadzone 0.0 here: Locomotion applies the one radial deadzone (review #6).
 	var yaw: float = camera_rig.yaw() if camera_rig else 0.0
 	var dir: Vector3 = Locomotion.input_to_direction(input, yaw)
-	var running: bool = input_enabled and (_override_run if _use_override else Input.is_action_pressed("run"))
+	var running: bool = controls_live and (_override_run if _use_override else Input.is_action_pressed("run"))
 	var target_vel: Vector3 = dir.normalized() * Locomotion.target_speed(dir.length(), running)
 	var horizontal: Vector3 = Locomotion.step_velocity(velocity, target_vel, delta)
 	velocity.x = horizontal.x
@@ -87,7 +88,7 @@ func _physics_process(delta: float) -> void:
 
 
 func _unhandled_input(event: InputEvent) -> void:
-	if not (input_enabled and event.is_action_pressed("interact")):
+	if not (input_enabled and InputMode.is_explore() and event.is_action_pressed("interact")):
 		return
 	if _focused == null or not is_instance_valid(_focused) or not _can_see(_focused):
 		return
@@ -147,7 +148,7 @@ func _try_step_up(probe: Vector3) -> void:
 
 
 func _update_focus() -> void:
-	if not input_enabled:
+	if not input_enabled or not InputMode.is_explore():
 		_set_focus(null)
 		return
 	var best: Interactable = null

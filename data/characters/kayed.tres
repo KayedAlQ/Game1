@@ -1,0 +1,21 @@
+[gd_resource type="Resource" script_class="CharacterDef" format=3]
+
+[ext_resource type="Script" path="res://scripts/data/ability_def.gd" id="1_gdqhp"]
+[ext_resource type="Resource" path="res://data/abilities/strike.tres" id="2_vl5ek"]
+[ext_resource type="Resource" path="res://data/abilities/shoulder_charge.tres" id="3_s6n80"]
+[ext_resource type="Resource" path="res://data/abilities/guard.tres" id="4_m6gyp"]
+[ext_resource type="Resource" path="res://data/abilities/date_cake.tres" id="5_w3aec"]
+[ext_resource type="Script" path="res://scripts/data/character_def.gd" id="6_sw6xa"]
+
+[resource]
+script = ExtResource("6_sw6xa")
+id = &"kayed"
+display_name = "Kayed"
+max_hp = 80
+attack = 14
+defense = 12
+magic = 6
+resistance = 9
+speed = 6
+abilities = Array[ExtResource("1_gdqhp")]([ExtResource("2_vl5ek"), ExtResource("3_s6n80"), ExtResource("4_m6gyp"), ExtResource("5_w3aec")])
+palette_index = 4
