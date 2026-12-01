@@ -25,7 +25,7 @@
 
 - **M03 · Player & camera (2026-12-01):** Humaid capsule walks/runs (camera-relative, smooth accel/turn,
   slopes, 0.2 m steps), third-person orbit camera (spring-arm collision, zoom, recentre, mouse + pad),
-  Interactables with prompts, grey-box courtyard. Physics interpolation for 120 Hz. 48 tests; CHECK OK.
+  Interactables with prompts, grey-box courtyard. Physics interpolation for 120 Hz. Playtest fixes: slower camera, robust stairs. 50 tests; CHECK OK.
 
 ## Next
 - Kayed: follow docs/TOOLING.md §2 on the PC and confirm the Blender/Godot MCP tests pass.

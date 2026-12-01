@@ -5,8 +5,8 @@ extends Node3D
 
 const FOLLOW_RATE: float = 10.0
 const FOLLOW_OFFSET: Vector3 = Vector3(0.0, 1.5, 0.0)
-const MOUSE_SENSITIVITY: float = 0.003
-const STICK_RATE: float = 2.5
+const MOUSE_SENSITIVITY: float = 0.0018 ## rad per pixel (M03 playtest: 0.003 was too fast)
+const STICK_RATE: float = 1.6 ## rad/s at full deflection (was 2.5)
 const PITCH_MIN: float = deg_to_rad(-60.0)
 const PITCH_MAX: float = deg_to_rad(20.0)
 const ZOOM_MIN: float = 2.0
@@ -21,6 +21,9 @@ const RECENTER_TIME: float = 0.25
 		_exclude_target()
 		if is_inside_tree() and target:
 			global_position = target.global_position + FOLLOW_OFFSET
+
+## Multiplier on look speed (settings menu in M25).
+@export_range(0.25, 2.0, 0.05) var look_sensitivity: float = 1.0
 
 var _zoom_target: float = 4.5
 var _tween: Tween
@@ -51,14 +54,14 @@ func _process(delta: float) -> void:
 		Input.get_axis("cam_left", "cam_right"),
 		Input.get_axis("cam_down", "cam_up"))
 	if stick != Vector2.ZERO:
-		add_look(-stick.x * STICK_RATE * delta, stick.y * STICK_RATE * delta)
+		add_look(-stick.x * STICK_RATE * look_sensitivity * delta, stick.y * STICK_RATE * look_sensitivity * delta)
 	_arm.spring_length = lerpf(_arm.spring_length, _zoom_target, 1.0 - exp(-ZOOM_SMOOTH * delta))
 
 
 func _unhandled_input(event: InputEvent) -> void:
 	if event is InputEventMouseMotion and Input.mouse_mode == Input.MOUSE_MODE_CAPTURED:
 		var rel: Vector2 = (event as InputEventMouseMotion).relative
-		add_look(-rel.x * MOUSE_SENSITIVITY, -rel.y * MOUSE_SENSITIVITY)
+		add_look(-rel.x * MOUSE_SENSITIVITY * look_sensitivity, -rel.y * MOUSE_SENSITIVITY * look_sensitivity)
 	elif event is InputEventMouseButton and (event as InputEventMouseButton).pressed \
 			and (event as InputEventMouseButton).button_index == MOUSE_BUTTON_LEFT \
 			and Input.mouse_mode != Input.MOUSE_MODE_CAPTURED:

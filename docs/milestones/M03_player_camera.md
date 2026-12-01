@@ -28,6 +28,13 @@ Humaid (a capsule placeholder) walks and runs around a grey-box courtyard with a
   risers; `set_move_input(v, run)` test hook; camera releases the mouse on Esc before Esc means "back".
 - Opus fix: **physics interpolation on** + camera follows `get_global_transform_interpolated()`
   (body moves at 60 Hz, Kayed's monitor renders at 120 Hz → would stutter).
+- **Kayed playtest (2026-12-01):** camera rotation too fast → mouse 0.003→0.0018 rad/px, stick 2.5→1.6 rad/s,
+  plus a `look_sensitivity` multiplier (settings menu in M25). Stairs "tough the first time" → **reproduced**:
+  2 of 8 approaches (walk straight / run at 45°) stuck. Cause: step-up judged the step by the capsule's
+  contact with the step EDGE (diagonal normal) and looked ahead along the movement direction (short of the
+  edge on diagonals). Fix: ray cast down **into** the step (opposite the wall's horizontal normal) to find the
+  flat top; only ceilings rejected by the contact normal. Regression test `test_humaid_stairs` (8 approaches,
+  walk + run, 0–45°): fails before, passes after, 3/3 repeat runs.
 - Controller support: mapped (Xbox layout) but **not yet tested on a real pad** (Kayed's playtest).
 
 ## Files touched

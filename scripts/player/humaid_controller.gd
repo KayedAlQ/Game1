@@ -7,7 +7,9 @@ signal interacted_with(target: Interactable)
 
 const PALETTE: Texture2D = preload("res://assets/textures/palettes/town.png")
 const STEP_HEIGHT: float = 0.3 ## largest ledge climbed automatically
-const STEP_PROBE: float = 0.1 ## how far ahead to look for a ledge
+const STEP_PROBE: float = 0.1 ## how far ahead to test for a blocking riser
+const STEP_AHEAD: float = 0.12 ## ray distance past the capsule's edge to find the step top
+const CAPSULE_RADIUS: float = 0.35
 
 @export var camera_rig: CameraRig
 
@@ -79,25 +81,39 @@ func _unhandled_input(event: InputEvent) -> void:
 		interacted_with.emit(target)
 
 
-## If a short ledge blocks `probe`, lift the body onto it (the capsule's round base can't slide up 0.2 m risers).
+## Step-up assist (M03 playtest fix). When a short riser blocks horizontal motion, a ray cast
+## DOWN just ahead of the capsule finds the step's flat top (the capsule's rounded base only
+## touches the edge, whose normal looks too steep). If the top is walkable, within STEP_HEIGHT,
+## and the raised body fits, lift the body by exactly that height; move_and_slide carries it on.
 func _try_step_up(probe: Vector3) -> void:
 	var t: Transform3D = global_transform
-	if not test_move(t, probe):
+	var hit_wall := KinematicCollision3D.new()
+	if not test_move(t, probe, hit_wall):
 		return
-	var up := Vector3.UP * STEP_HEIGHT
-	if test_move(t, up):
+	if hit_wall.get_normal().y < -0.3:
+		return # ceiling. (Don't judge risers by this normal: the capsule touches the step EDGE,
+		# whose normal is diagonal. The ray below + the headroom test rule out slopes and walls.)
+	# Look straight INTO the step (opposite its horizontal normal), not along the movement
+	# direction: on a diagonal approach "ahead" would still fall short of the step edge.
+	var into: Vector3 = -Vector3(hit_wall.get_normal().x, 0.0, hit_wall.get_normal().z)
+	if into.length_squared() < 0.0001:
 		return
-	var raised: Transform3D = t.translated(up)
-	if test_move(raised, probe):
+	into = into.normalized()
+	var ahead: Vector3 = global_position + into * (CAPSULE_RADIUS + STEP_AHEAD)
+	var query := PhysicsRayQueryParameters3D.create(
+		ahead + Vector3.UP * (STEP_HEIGHT + 0.05), ahead + Vector3.DOWN * 0.05, collision_mask, [get_rid()])
+	var hit: Dictionary = get_world_3d().direct_space_state.intersect_ray(query)
+	if hit.is_empty():
 		return
-	var res := KinematicCollision3D.new()
-	if not test_move(raised.translated(probe), Vector3.DOWN * (STEP_HEIGHT + 0.05), res):
+	var rise: float = (hit["position"] as Vector3).y - global_position.y
+	if rise < 0.02 or rise > STEP_HEIGHT:
 		return
-	if res.get_normal().angle_to(Vector3.UP) > floor_max_angle:
+	if (hit["normal"] as Vector3).angle_to(Vector3.UP) > floor_max_angle:
 		return
-	var rise: float = STEP_HEIGHT - res.get_travel().length()
-	if rise > 0.001:
-		global_position.y += rise
+	var lift := Vector3.UP * (rise + 0.02)
+	if test_move(t, lift) or test_move(t.translated(lift), probe):
+		return # no headroom, or the step is deeper than it is tall (a wall)
+	global_position += lift
 
 
 func _update_focus() -> void:
