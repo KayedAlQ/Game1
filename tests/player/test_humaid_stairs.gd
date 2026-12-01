@@ -22,6 +22,9 @@ func _climb(angle_deg: float, run: bool) -> float:
 		await wait_physics_frames(1)
 		if humaid.global_position.y > 0.75:
 			break
+	humaid.clear_move_input()
+	await wait_physics_frames(10)
+	assert_true(humaid.is_on_floor(), "grounded after the climb (angle %d, run %s)" % [angle_deg, run])
 	return humaid.global_position.y
 
 

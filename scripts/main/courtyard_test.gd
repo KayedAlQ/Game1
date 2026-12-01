@@ -1,6 +1,8 @@
 extends Node3D
 ## Grey-box courtyard for M03: walk/run, steps, ramps, camera collision and two interactables.
-## Esc: release the mouse if captured, otherwise back to boot.
+## Esc or Start (pause): release the mouse if captured, otherwise go back to boot (review #7).
+
+signal back_requested
 
 const BOOT_SCENE: String = "res://scenes/main/boot.tscn"
 const PALETTE: Texture2D = preload("res://assets/textures/palettes/town.png")
@@ -8,6 +10,8 @@ const INTERACTABLE_SCENE: PackedScene = preload("res://scenes/components/interac
 const GROUP: StringName = &"courtyard"
 const HALF: float = 15.0
 
+## Tests turn this off and just watch back_requested.
+var auto_route: bool = true
 var _message_tween: Tween
 
 @onready var _message: Label = %MessageLabel
@@ -19,10 +23,13 @@ func _ready() -> void:
 
 
 func _unhandled_input(event: InputEvent) -> void:
-	if event.is_action_pressed("ui_cancel"):
+	if event.is_action_pressed("pause") or event.is_action_pressed("ui_cancel"):
+		get_viewport().set_input_as_handled()
 		if Input.mouse_mode == Input.MOUSE_MODE_CAPTURED:
 			Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
-		else:
+			return
+		back_requested.emit()
+		if auto_route:
 			SceneRouter.go_to(BOOT_SCENE)
 
 

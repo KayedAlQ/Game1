@@ -25,14 +25,15 @@
 
 - **M03 · Player & camera (2026-12-01):** Humaid capsule walks/runs (camera-relative, smooth accel/turn,
   slopes, 0.2 m steps), third-person orbit camera (spring-arm collision, zoom, recentre, mouse + pad),
-  Interactables with prompts, grey-box courtyard. Physics interpolation for 120 Hz. Playtest fixes: slower camera, robust stairs. 50 tests; CHECK OK.
+  Interactables with prompts, grey-box courtyard. Physics interpolation for 120 Hz. Playtest fixes: slower camera, robust stairs. Codex review: 10 findings fixed (render-rate camera
+  collision, landing-checked step-up, single deadzone, Start works, LOS interaction, device-aware prompts). 63 tests.
 
 ## Next
 - Kayed: follow docs/TOOLING.md §2 on the PC and confirm the Blender/Godot MCP tests pass.
 - Decide on image generation (provider + key), see TOOLING.md §3.
 - M01 complete ✅ (playtest + Codex review). Re-check done ✅.
 - Kayed: playtest M02 (Shader lab), Codex review done ✅.
-- M03 playtest ✅ (Kayed, 2026-12-01: camera speed and stairs fixed, "all is good"). Codex review pending.
+- M03 playtest ✅ (Kayed, 2026-12-01: camera speed and stairs fixed, "all is good"). Codex review done ✅.
 - Then **M04 · Game state & save/load** on "next".
 
 ## Known issues

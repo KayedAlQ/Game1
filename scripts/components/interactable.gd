@@ -1,7 +1,8 @@
 class_name Interactable
 extends Area3D
-## Something Humaid can interact with. Shows a "[E] prompt" label while focused.
-## Lives on physics layer 3 ("interactables"); the player's InteractionArea detects it.
+## Something Humaid can interact with. Shows a prompt label ("[E] Inspect" / "(A) Inspect", per
+## the last-used device) while focused. Lives on physics layer 3 ("interactables").
+## Line of sight is checked by the player toward interaction_point().
 
 signal interacted(by: Node)
 
@@ -32,6 +33,7 @@ func _ready() -> void:
 	_label.pixel_size = 0.0008
 	_label.outline_size = 12
 	_label.visible = _focused
+	InputHints.device_changed.connect(func(_d: StringName) -> void: _refresh_label())
 	_refresh_label()
 
 
@@ -49,6 +51,15 @@ func interact(by: Node) -> void:
 	interacted.emit(by)
 
 
+## World point the player must be able to see to interact (default: this node's origin).
+func interaction_point() -> Vector3:
+	return global_position
+
+
+func prompt_label() -> Label3D:
+	return _label
+
+
 func _refresh_label() -> void:
 	if _label:
-		_label.text = "[E] " + prompt_text
+		_label.text = InputHints.hint(&"interact") + " " + prompt_text

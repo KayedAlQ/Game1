@@ -19,6 +19,7 @@ config/icon="res://icon.svg"
 [autoload]
 
 EventBus="*res://scripts/autoload/event_bus.gd"
+InputHints="*res://scripts/autoload/input_hints.gd"
 GameState="*res://scripts/autoload/game_state.gd"
 SaveService="*res://scripts/autoload/save_service.gd"
 SceneRouter="*res://scripts/autoload/scene_router.gd"

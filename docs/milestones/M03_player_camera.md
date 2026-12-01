@@ -17,7 +17,7 @@ Humaid (a capsule placeholder) walks and runs around a grey-box courtyard with a
 - [x] Pure logic tests: movement-speed curve and input-to-direction mapping in `scripts/logic/locomotion.gd`
 - [ ] Controller support check (Xbox layout)
 - [x] `tools/check.sh` green; screenshots checked
-- [x] Codex review prompt written (review pending) (`docs/reviews/M03_codex_prompt.md`), review run, findings checked
+- [x] Codex review prompt written; review run; 10 findings verified & fixed (`docs/reviews/M03_codex_review.md`) (`docs/reviews/M03_codex_prompt.md`), review run, findings checked
 - [x] `docs/PROGRESS.md` updated; commit + push; STOP for Kayed's playtest
 
 ## Build notes (2026-12-01)

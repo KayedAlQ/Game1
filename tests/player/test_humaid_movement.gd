@@ -100,3 +100,51 @@ func test_visual_faces_movement_direction() -> void:
 	var visual: Node3D = humaid.get_node("Visual")
 	assert_almost_eq(visual.rotation.y, -PI / 2.0, 0.1, "faces +X")
 	assert_gt(humaid.position.x, 1.0, "moved +X")
+
+
+# --- M03 Codex review regressions ---
+
+func test_partial_stick_through_real_actions_moves() -> void:
+	# Review #6: deadzone was applied twice (get_vector + Locomotion); 0.25 strength did nothing.
+	Input.action_press("move_forward", 0.25)
+	await wait_physics_frames(30)
+	Input.action_release("move_forward")
+	assert_lt(humaid.global_position.z, -0.05, "a light stick push walks slowly")
+
+
+func test_constant_speed_on_slopes_enabled() -> void:
+	# Review #2.
+	assert_true(humaid.floor_constant_speed)
+
+
+func test_no_lift_under_low_ceiling() -> void:
+	# 0.2 m step 1 m ahead, with a ceiling whose underside (1.85 m) leaves no headroom once lifted.
+	_static_box(Vector3(0, 0.1, -2.0), Vector3(3, 0.2, 2), Vector3.ZERO)
+	_static_box(Vector3(0, 2.35, -2.0), Vector3(3, 1.0, 3), Vector3.ZERO)
+	humaid.set_move_input(Vector2(0, 1))
+	await wait_physics_frames(90)
+	assert_lt(humaid.global_position.y, 0.1, "stays down: no room above the step")
+	assert_true(humaid.is_on_floor())
+
+
+func test_thin_lip_never_leaves_him_floating() -> void:
+	# Review #1: a 0.2 m tall, 5 cm thin lip. Whatever happens, he must end up grounded.
+	_static_box(Vector3(0, 0.1, -1.0), Vector3(3, 0.2, 0.05), Vector3.ZERO)
+	humaid.set_move_input(Vector2(0, 1))
+	for i in 120:
+		await wait_physics_frames(1)
+	await wait_physics_frames(10)
+	assert_true(humaid.is_on_floor(), "grounded")
+	assert_lt(humaid.global_position.y, 0.25)
+
+
+func test_walks_off_a_ledge_and_lands() -> void:
+	_static_box(Vector3(0, 0.4, 0), Vector3(3, 0.8, 3), Vector3.ZERO) # platform under him
+	humaid.global_position = Vector3(0, 0.82, 0)
+	await wait_physics_frames(5)
+	humaid.set_move_input(Vector2(0, 1))
+	await wait_physics_frames(90)
+	humaid.clear_move_input()
+	await wait_physics_frames(10)
+	assert_almost_eq(humaid.global_position.y, 0.0, 0.05, "landed on the floor below")
+	assert_true(humaid.is_on_floor())

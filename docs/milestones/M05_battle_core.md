@@ -8,6 +8,10 @@
 ## Goal
 A working turn-based battle: party vs enemies, turn order by speed, Attack / Skill / Item / Guard, HP and MP, victory and defeat, all driven by data files.
 
+## Carried over from the M03 Codex review (#7)
+- **Input action scoping by mode:** exploration vs battle vs menus. RB is `run` in exploration; battle
+  actions must not also trigger exploration actions (e.g. an `InputMode` with per-mode action sets).
+
 ## Task checklist
 - [ ] Data: `CharacterDef`, `AbilityDef` (cost, power, target type, element, tags), `EnemyDef`, `EncounterDef` Resources
 - [ ] Logic `scripts/logic/battle/`: `BattleState`, `TurnQueue` (speed-based, ties stable), `DamageCalc` (`static func compute(attacker, defender, ability, rng) -> DamageResult`), status effects (guard, stun)
