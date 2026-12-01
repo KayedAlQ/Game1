@@ -35,6 +35,7 @@ Humaid (a capsule placeholder) walks and runs around a grey-box courtyard with a
   edge on diagonals). Fix: ray cast down **into** the step (opposite the wall's horizontal normal) to find the
   flat top; only ceilings rejected by the contact normal. Regression test `test_humaid_stairs` (8 approaches,
   walk + run, 0–45°): fails before, passes after, 3/3 repeat runs.
+- **Re-test (Kayed): fixed, all good.**
 - Controller support: mapped (Xbox layout) but **not yet tested on a real pad** (Kayed's playtest).
 
 ## Files touched

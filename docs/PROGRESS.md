@@ -32,7 +32,7 @@
 - Decide on image generation (provider + key), see TOOLING.md §3.
 - M01 complete ✅ (playtest + Codex review). Re-check done ✅.
 - Kayed: playtest M02 (Shader lab), Codex review done ✅.
-- Kayed: playtest M03 (Courtyard) incl. a controller if available + run `docs/reviews/M03_codex_prompt.md`.
+- M03 playtest ✅ (Kayed, 2026-12-01: camera speed and stairs fixed, "all is good"). Codex review pending.
 - Then **M04 · Game state & save/load** on "next".
 
 ## Known issues
