@@ -28,13 +28,18 @@
   Interactables with prompts, grey-box courtyard. Physics interpolation for 120 Hz. Playtest fixes: slower camera, robust stairs. Codex review: 10 findings fixed (render-rate camera
   collision, landing-checked step-up, single deadzone, Start works, LOS interaction, device-aware prompts). 63 tests.
 
+- **M04 · Save/load (2026-12-01):** versioned JSON envelopes, atomic writes + .bak, all-or-nothing loading
+  with migrations (v0→v1) and validation, int-faithful JSON, safe flag values, pause menu with Save/Load,
+  courtyard remembers position + crate. 81 tests; CHECK OK.
+
 ## Next
 - Kayed: follow docs/TOOLING.md §2 on the PC and confirm the Blender/Godot MCP tests pass.
 - Decide on image generation (provider + key), see TOOLING.md §3.
 - M01 complete ✅ (playtest + Codex review). Re-check done ✅.
 - Kayed: playtest M02 (Shader lab), Codex review done ✅.
 - M03 playtest ✅ (Kayed, 2026-12-01: camera speed and stairs fixed, "all is good"). Codex review done ✅.
-- Then **M04 · Game state & save/load** on "next".
+- Kayed: playtest M04 (pause menu save/load in the courtyard) + run `docs/reviews/M04_codex_prompt.md`.
+- Then **M05 · Battle core** on "next".
 
 ## Known issues
 - Cloud FPS numbers are meaningless (software rendering); GTX 980 numbers come from Kayed (baseline above).

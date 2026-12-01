@@ -1,6 +1,6 @@
 extends GutTest
-## Review #7: Start (pause) and Esc (ui_cancel) both work: release a captured mouse first,
-## otherwise go back. Routing is turned off in the test; we watch the signal.
+## Esc and Start (pause) both open the pause menu (releasing a captured mouse); the menu's
+## Back button requests going back; pausing again resumes. Routing is off in tests.
 
 const COURTYARD := preload("res://scenes/main/courtyard_test.tscn")
 
@@ -12,13 +12,35 @@ func _press(action: StringName) -> void:
 	Input.parse_input_event(ev)
 
 
-func test_start_and_esc_both_request_back() -> void:
+func after_each() -> void:
+	get_tree().paused = false
+
+
+func test_start_and_esc_open_the_pause_menu_and_back_works() -> void:
 	for action: StringName in [&"pause", &"ui_cancel"]:
 		var scene: Node = COURTYARD.instantiate()
 		scene.set(&"auto_route", false)
 		add_child_autofree(scene)
-		Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
+		var menu: PauseMenu = scene.get(&"pause_menu")
 		watch_signals(scene)
 		_press(action)
 		await wait_process_frames(3)
-		assert_signal_emit_count(scene, "back_requested", 1, "%s → back" % action)
+		assert_true(menu.is_open(), "%s opens the pause menu" % action)
+		assert_true(get_tree().paused, "game paused")
+		menu.back_button().pressed.emit()
+		await wait_process_frames(2)
+		assert_signal_emit_count(scene, "back_requested", 1, "Back → back_requested")
+		get_tree().paused = false
+
+
+func test_pause_again_resumes() -> void:
+	var scene: Node = COURTYARD.instantiate()
+	scene.set(&"auto_route", false)
+	add_child_autofree(scene)
+	var menu: PauseMenu = scene.get(&"pause_menu")
+	_press(&"pause")
+	await wait_process_frames(3)
+	_press(&"pause")
+	await wait_process_frames(3)
+	assert_false(menu.is_open())
+	assert_false(get_tree().paused)

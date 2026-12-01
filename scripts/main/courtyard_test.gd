@@ -1,8 +1,12 @@
 extends Node3D
 ## Grey-box courtyard for M03: walk/run, steps, ramps, camera collision and two interactables.
-## Esc or Start (pause): release the mouse if captured, otherwise go back to boot (review #7).
+## Esc or Start (pause): release the mouse and open the pause menu (Resume · Save · Load · Back).
+## Save/load (M04): Humaid's position + facing and the crate flag are written on
+## EventBus.before_save and re-applied on EventBus.state_loaded.
 
 signal back_requested
+
+const CRATE_FLAG: StringName = &"courtyard_crate_inspected"
 
 const BOOT_SCENE: String = "res://scenes/main/boot.tscn"
 const PALETTE: Texture2D = preload("res://assets/textures/palettes/town.png")
@@ -12,7 +16,9 @@ const HALF: float = 15.0
 
 ## Tests turn this off and just watch back_requested.
 var auto_route: bool = true
+var pause_menu: PauseMenu
 var _message_tween: Tween
+var _crate: Interactable
 
 @onready var _message: Label = %MessageLabel
 
@@ -20,17 +26,69 @@ var _message_tween: Tween
 func _ready() -> void:
 	_build_world()
 	_message.modulate.a = 0.0
+	pause_menu = PauseMenu.new()
+	add_child(pause_menu)
+	pause_menu.back_requested.connect(_go_back)
+	EventBus.before_save.connect(_on_before_save)
+	EventBus.state_loaded.connect(_on_state_loaded)
+	_refresh_crate()
 
 
 func _unhandled_input(event: InputEvent) -> void:
+	if pause_menu.is_open():
+		return
 	if event.is_action_pressed("pause") or event.is_action_pressed("ui_cancel"):
 		get_viewport().set_input_as_handled()
-		if Input.mouse_mode == Input.MOUSE_MODE_CAPTURED:
-			Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
-			return
-		back_requested.emit()
-		if auto_route:
-			SceneRouter.go_to(BOOT_SCENE)
+		Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
+		pause_menu.open()
+
+
+func _go_back() -> void:
+	back_requested.emit()
+	if auto_route:
+		SceneRouter.go_to(BOOT_SCENE)
+
+
+## Crate: first time sets a flag; afterwards it remembers (persists through save/load).
+func inspect_crate() -> void:
+	if GameState.get_flag(CRATE_FLAG, false):
+		show_message("You've already checked this crate. Still sealed.")
+	else:
+		GameState.set_flag(CRATE_FLAG, true)
+		show_message("A sealed crate. The lid won't budge. (Remembered: try Save, then Load.)")
+	_refresh_crate()
+
+
+func crate_prompt() -> String:
+	return _crate.prompt_text if _crate else ""
+
+
+func _refresh_crate() -> void:
+	if _crate:
+		_crate.prompt_text = "Inspect the crate (done)" if GameState.get_flag(CRATE_FLAG, false) else "Inspect the crate"
+
+
+func _on_before_save() -> void:
+	var p: Vector3 = %Humaid.global_position
+	var visual := %Humaid.get_node("Visual") as Node3D
+	GameState.data["player"] = {
+		"scene": scene_file_path,
+		"position": [p.x, p.y, p.z],
+		"yaw": visual.rotation.y,
+	}
+
+
+func _on_state_loaded() -> void:
+	var player: Dictionary = GameState.data.get("player", {})
+	if str(player.get("scene", "")) == scene_file_path and player.get("position") is Array:
+		var pos: Array = player["position"]
+		if pos.size() == 3:
+			var h: HumaidController = %Humaid
+			h.global_position = Vector3(float(pos[0]), float(pos[1]), float(pos[2]))
+			h.velocity = Vector3.ZERO
+			h.reset_physics_interpolation()
+			(h.get_node("Visual") as Node3D).rotation.y = float(player.get("yaw", 0.0))
+	_refresh_crate()
 
 
 func show_message(text: String) -> void:
@@ -71,15 +129,18 @@ func _build_world() -> void:
 	_interactable(Vector3(0, 0.9, 0), "Look down the Well", "The Well is deep. Something echoes far below...")
 	# Crate.
 	_box(world, "Crate", Vector3(-5, 0.4, 2), Vector3(0.8, 0.8, 0.8), 7, true)
-	_interactable(Vector3(-5, 0.9, 2), "Inspect the crate", "A sealed crate. The lid won't budge.")
+	_crate = _interactable(Vector3(-5, 0.9, 2), "Inspect the crate", "")
+	_crate.interacted.connect(func(_by: Node) -> void: inspect_crate())
 
 
-func _interactable(pos: Vector3, prompt: String, message: String) -> void:
+func _interactable(pos: Vector3, prompt: String, message: String) -> Interactable:
 	var it := INTERACTABLE_SCENE.instantiate() as Interactable
 	it.prompt_text = prompt
 	it.position = pos
 	add_child(it)
-	it.interacted.connect(func(_by: Node) -> void: show_message(message))
+	if message != "":
+		it.interacted.connect(func(_by: Node) -> void: show_message(message))
+	return it
 
 
 func _box(parent: Node3D, node_name: String, pos: Vector3, size: Vector3, index: int, outline: bool = false) -> StaticBody3D:

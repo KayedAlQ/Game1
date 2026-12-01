@@ -19,15 +19,28 @@ Everything the game remembers lives in `GameState` and survives save → quit �
   so no aliased containers leak.
 
 ## Task checklist
-- [ ] `SaveService.save(slot: int) -> Error`, `load(slot: int) -> Error`, `list_slots() -> Array[Dictionary]`, `delete(slot: int)`
-- [ ] File format: `{schema_version, game_version, saved_at, state}` JSON at `user://saves/slot_N.json` + PNG thumbnail
-- [ ] Migrations: `scripts/logic/save_migrations.gd` with `static func migrate(data: Dictionary) -> Dictionary` stepping version→version
-- [ ] Corrupt/missing file handling: returns an error and never crashes; keeps a `.bak` of the previous save
-- [ ] Tests: round-trip equality, migration from a fake v0, corrupt-file error, missing-slot error
-- [ ] Debug save/load buttons in the pause menu (placeholder UI)
-- [ ] `tools/check.sh` green; screenshots checked
-- [ ] Codex review prompt written (`docs/reviews/M04_codex_prompt.md`), review run, findings checked
-- [ ] `docs/PROGRESS.md` updated; commit + push; STOP for Kayed's playtest
+- [x] `SaveService.save(slot: int) -> Error`, `load(slot: int) -> Error`, `list_slots() -> Array[Dictionary]`, `delete(slot: int)`
+- [x] File format: `{schema_version, game_version, saved_at, state}` JSON at `user://saves/slot_N.json` + PNG thumbnail
+- [x] Migrations: `scripts/logic/save_migrations.gd` with `static func migrate(data: Dictionary) -> Dictionary` stepping version→version
+- [x] Corrupt/missing file handling: returns an error and never crashes; keeps a `.bak` of the previous save
+- [x] Tests: round-trip equality, migration from a fake v0, corrupt-file error, missing-slot error
+- [x] Debug save/load buttons in the pause menu (placeholder UI)
+- [x] `tools/check.sh` green; screenshots checked
+- [x] Codex review prompt written (review pending) (`docs/reviews/M04_codex_prompt.md`), review run, findings checked
+- [x] `docs/PROGRESS.md` updated; commit + push; STOP for Kayed's playtest
+
+## Build notes (2026-12-01)
+- `StateSchema` (pure): defaults, JSON-safety check, normalise (integral floats → ints; JSON loses the
+  int/float distinction), validate. `SaveMigrations` (pure): v0 = M01 bare dict with inner
+  schema_version (detected by absence of "state"), v1 = envelope; refuses newer saves.
+- `SaveService`: atomic write (.tmp → rename), previous save kept as .bak, all-or-nothing load
+  (parse → migrate → normalise → validate → swap), quiet JSON parsing (JSON.parse_string prints an
+  engine error on bad input), readable `last_error()`, slot listing, delete, best-effort thumbnail.
+- `GameState.set_flag` returns bool; rejects non-JSON values; deep-copies. `schema_version` removed from
+  the live state (envelope is the single authority).
+- EventBus `before_save` / `state_loaded`; courtyard saves Humaid's position + facing and a crate flag.
+- Pause menu (Esc/Start): Resume · Save slot 1 · Load slot 1 · Back. Replaces "Esc = back" from M03.
+- Built by Opus directly (schema/migrations are design-heavy; the rest was small).
 
 ## Files touched
 - `scripts/autoload/save_service.gd`

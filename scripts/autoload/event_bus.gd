@@ -12,3 +12,7 @@ signal battle_finished(result: Dictionary)
 signal surge_hit(district_id: StringName)
 @warning_ignore("unused_signal")
 signal flag_set(flag: StringName, value: Variant)
+@warning_ignore("unused_signal")
+signal before_save ## scenes write runtime state (e.g. player position) into GameState now
+@warning_ignore("unused_signal")
+signal state_loaded ## GameState.data was replaced by a loaded save; scenes re-apply it
