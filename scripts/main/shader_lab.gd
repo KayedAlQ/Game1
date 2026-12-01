@@ -16,8 +16,9 @@ const SPACING: float = 2.2
 		_apply_outlines()
 @export var light_moving: bool = true
 
-var _materials: Array[ShaderMaterial] = []
-var _outlined: Array[ShaderMaterial] = [] # materials that should carry an outline
+const GROUP: StringName = &"shader_lab"
+
+var _shapes: Array[MeshInstance3D] = [] # outlined shapes; palette index stored as meta
 var _sun_angle: float = 0.6
 
 @onready var _sun: DirectionalLight3D = $Sun
@@ -32,7 +33,7 @@ func _ready() -> void:
 	_withered_slider.value = withered
 	_withered_slider.value_changed.connect(func(v: float) -> void: withered = v)
 	_outline_check.button_pressed = outlines
-	_outline_check.toggled.connect(func(on: bool) -> void: outlines = on)
+	_outline_check.toggled.connect(_on_outline_toggled)
 	_back_button.pressed.connect(func() -> void: SceneRouter.go_to(BOOT_SCENE))
 	_apply_withered()
 	_apply_outlines()
@@ -53,7 +54,12 @@ func _unhandled_input(event: InputEvent) -> void:
 
 
 func mode_text() -> String:
-	return "Outlines %s · Withered %.2f · Light %s  [L]" % ["on" if outlines else "off", withered, "moving" if light_moving else "paused"]
+	return "Outlines %s · Withered %.2f · Light %s  [L]  (pause the light to compare outline cost)" % ["on" if outlines else "off", withered, "moving" if light_moving else "paused"]
+
+
+func _on_outline_toggled(on: bool) -> void:
+	light_moving = false # fair cost comparison: same light pose
+	outlines = on
 
 
 func _update_sun() -> void:
@@ -65,10 +71,8 @@ func _build_ground() -> void:
 	var plane := PlaneMesh.new()
 	plane.size = Vector2(40, 24)
 	ground.mesh = plane
-	var mat: ShaderMaterial = ToonMaterial.make(PALETTE, 0, false) # sand, never outlined
-	ground.material_override = mat
-	_materials.append(mat)
 	add_child(ground)
+	ToonMaterial.apply(ground, PALETTE, 0, false, GROUP) # sand, never outlined
 
 
 func _build_shapes() -> void:
@@ -78,22 +82,20 @@ func _build_shapes() -> void:
 		for row in meshes.size():
 			var mi := MeshInstance3D.new()
 			mi.mesh = meshes[row]
-			var mat: ShaderMaterial = ToonMaterial.make(PALETTE, i, outlines)
-			mi.material_override = mat
 			mi.position = Vector3((i - (count - 1) * 0.5) * SPACING, 1.0, (row - 1) * 3.0)
+			mi.set_meta(&"palette_index", i)
 			add_child(mi)
-			_materials.append(mat)
-			_outlined.append(mat)
+			ToonMaterial.apply(mi, PALETTE, i, outlines, GROUP)
+			_shapes.append(mi)
 
 
 func _apply_withered() -> void:
-	for m in _materials:
-		ToonMaterial.set_withered(m, withered)
+	ToonMaterial.set_group_withered(GROUP, withered)
 
 
 func _apply_outlines() -> void:
-	for m in _outlined:
-		ToonMaterial.set_outline(m, outlines)
+	for mi in _shapes:
+		ToonMaterial.apply(mi, PALETTE, int(mi.get_meta(&"palette_index")), outlines, GROUP)
 
 
 func _sphere() -> Mesh:

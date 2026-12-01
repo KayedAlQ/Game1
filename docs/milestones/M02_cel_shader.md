@@ -18,7 +18,7 @@ Our look in its rawest form: a toon shader with 2–3 hard bands and cool tinted
 - [x] Screenshot pair (restored vs withered) checked against ART_STYLE
 - [x] Perf note in the overlay: outline cost on/off
 - [x] `tools/check.sh` green; screenshots checked
-- [x] Codex review prompt written (review pending) (`docs/reviews/M02_codex_prompt.md`), review run, findings checked
+- [x] Codex review prompt written; review run; 10 findings verified & fixed (`docs/reviews/M02_codex_review.md`) (`docs/reviews/M02_codex_prompt.md`), review run, findings checked
 - [x] `docs/PROGRESS.md` updated; commit + push; STOP for Kayed's playtest
 
 ## Build notes (2026-11-30)
@@ -30,6 +30,7 @@ Our look in its rawest form: a toon shader with 2–3 hard bands and cool tinted
   and near-black, withered too pink. Tuned bands (0.30 / 0.62), ambient 0.3, outlines thicker + coloured
   (ink_mix 0.5). Shadows on warm colours went brown because a multiplicative tint can't add blue to
   yellow → added an **additive cool glaze** (`shadow_glaze`) in shaded bands → violet shadows.
+- **After Codex review:** API is now `ToonMaterial.material/outline_material/apply/set_group_withered`; outlines are shadowless child hulls; key vs fill lighting; render tests in the gate; sun shadow bias 0.15 / normal bias 2.5 (fixes acne).
 - Known limit: inverted hull needs smooth normals; real models (M36) must export smoothed normals
   (or a custom outline-normal attribute) on hard-edged meshes.
 - Outline cost: toggle **Outlines** in the lab and read draw calls/frame time in the overlay.

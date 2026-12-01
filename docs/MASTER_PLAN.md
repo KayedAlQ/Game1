@@ -63,6 +63,10 @@ reaching into each other's nodes.
   Only characters, buildings and large props cast shadows; small clutter and terrain
   details don't. The draw-call budget counts the colour pass; shadow passes add up to
   ~2× on top (M01 baseline: 400 meshes = 1,101 draws with 4 cascades, 770 with 2).
+- **Toon rendering rules (added M02):** outlines are separate shadowless hull nodes (never
+  `next_pass`); materials are shared per palette entry + group (district); the sun uses
+  `shadow_bias 0.15`, `shadow_normal_bias 2.5`; local lights (lanterns) are soft fills that fade
+  to zero; rendered output is asserted in `tools/check.sh` (image checks).
 
 ### 5.2 Code structure
 - **Autoloads (singletons):**
@@ -272,5 +276,6 @@ Big story milestones may be split further in Phase 4.
 ## Changelog
 - 2026-11-30 v0.1: first draft from approved story + GDD.
 - 2026-11-30 v1.0: approved by Kayed.
+- 2026-12-01 v1.3: §5.1 toon rendering rules from the M02 review.
 - 2026-11-30 v1.2: M22 scope adds bond exploration skills + study evenings (GDD v1.1).
 - 2026-11-30 v1.1: §5.1 shadow rule added from the M01 perf baseline (4 cascades nearly tripled draw calls).
