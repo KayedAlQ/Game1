@@ -22,8 +22,24 @@ func _initialize() -> void:
 	}
 	for action: String in map:
 		ProjectSettings.set_setting("input/" + action, {"deadzone": 0.15, "events": map[action]})
+	# Menus & battle use Godot's built-in ui_* actions. Keep their defaults (arrows, Enter/Space,
+	# Esc, D-pad, stick) and ADD WASD so menus work from the movement keys (M05 playtest).
+	var ui_extra: Dictionary = {
+		"ui_up": [_key(KEY_W)], "ui_down": [_key(KEY_S)],
+		"ui_left": [_key(KEY_A)], "ui_right": [_key(KEY_D)],
+	}
+	for action: String in ui_extra:
+		var events: Array = InputMap.action_get_events(action).duplicate()
+		for e: InputEvent in ui_extra[action]:
+			var already: bool = false
+			for have: InputEvent in events:
+				if have is InputEventKey and (have as InputEventKey).physical_keycode == (e as InputEventKey).physical_keycode:
+					already = true
+			if not already:
+				events.append(e)
+		ProjectSettings.set_setting("input/" + action, {"deadzone": 0.5, "events": events})
 	var err: Error = ProjectSettings.save()
-	print("INPUT MAP %s (%d actions)" % [error_string(err), map.size()])
+	print("INPUT MAP %s (%d actions + WASD on ui_*)" % [error_string(err), map.size()])
 	quit(0 if err == OK else 1)
 
 

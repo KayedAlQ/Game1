@@ -73,3 +73,16 @@ func test_skills_submenu_opens_and_closes() -> void:
 	await _press(&"ui_accept") # main menu index reset to Attack → targeting
 	await _press(&"ui_cancel")
 	assert_eq(_hp(0), _max(0), "nothing happened by navigating")
+
+
+func test_wasd_navigates_menus() -> void:
+	# M05 playtest: menus also work with WASD (physical keys), alongside arrows/D-pad/stick.
+	for pair: Array in [[&"ui_up", KEY_W], [&"ui_down", KEY_S], [&"ui_left", KEY_A], [&"ui_right", KEY_D]]:
+		var ev := InputEventKey.new()
+		ev.physical_keycode = pair[1]
+		ev.pressed = true
+		assert_true(ev.is_action(pair[0]), "%s answers to %s" % [pair[0], OS.get_keycode_string(pair[1])])
+	var arrow := InputEventKey.new()
+	arrow.physical_keycode = KEY_UP
+	arrow.keycode = KEY_UP
+	assert_true(arrow.is_action(&"ui_up"), "arrow keys still work")
