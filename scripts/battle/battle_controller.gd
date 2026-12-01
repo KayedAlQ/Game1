@@ -14,7 +14,7 @@ const EVENT_DELAY: float = 0.25 ## M05 playtest: 0.35 felt slow
 const ENEMY_PAUSE: float = 0.4
 ## Third-person battle camera (M05 playtest): behind + above the acting hero, over the shoulder
 ## toward the enemies; pulls back behind the whole party on enemy turns.
-const CAM_BEHIND_HERO: Vector3 = Vector3(-2.6, 3.7, 1.2) ## over the acting hero's right shoulder (+Z is their right), a bit higher
+const CAM_BEHIND_HERO: Vector3 = Vector3(-2.3, 3.2, -1.1) ## over the acting hero's LEFT shoulder (−Z is their left), close
 const CAM_PARTY_VIEW: Vector3 = Vector3(-8.5, 5.4, 0.0) ## enemy turns: pulled further back + up behind the whole party
 const CAM_MOVE_TIME: float = 0.45
 const PARTY_X: float = -4.0
@@ -495,7 +495,7 @@ func _focus_camera(actor: BattleUnit) -> void:
 	if actor != null and actor.side == &"party" and _nodes.has(actor):
 		from = (_nodes[actor] as Node3D).position + CAM_BEHIND_HERO
 		# Aim between the enemies and the hero's shoulder so the hero stays in the foreground.
-		look_at_point = look_at_point.lerp((_nodes[actor] as Node3D).position + Vector3(0, 1.2, 0), 0.35)
+		look_at_point = look_at_point.lerp((_nodes[actor] as Node3D).position + Vector3(0, 1.2, 0), 0.45)
 	else:
 		from = Vector3(PARTY_X, 0.0, 0.0) + CAM_PARTY_VIEW
 	var goal := Transform3D(Basis(), from).looking_at(look_at_point, Vector3.UP)

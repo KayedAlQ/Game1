@@ -14,8 +14,8 @@
 - **Grit doesn't refill during a fight [Kayed, M05 playtest]:** skills are a real choice; Grit starts
   full each battle for now; how it recovers between battles (rest, items) is designed with party
   persistence (M14/M18).
-- **Battle camera [Kayed, M05 playtest]:** third person, behind + above the acting hero, looking over
-  the party toward the enemies; pulls back behind the whole party on enemy turns.
+- **Battle camera [Kayed, M05 playtest]:** close over the acting hero's left shoulder, focused on the
+  attacker, looking toward the enemies; pulls well back behind the whole party on enemy turns.
 - **Turn-based party battles:** **3 fighters** at a time from a roster of 5, plus **Obaid**
   as non-combat support behind them.
 
