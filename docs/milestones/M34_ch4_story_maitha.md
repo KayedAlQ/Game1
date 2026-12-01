@@ -9,6 +9,7 @@
 The truth, the prisoners speak, and the fight to free Maitha.
 
 ## Task checklist
+- [ ] Freed Maitha joins Obaid at the back: Yumma's Watch + Yumma's Voice (GDD §1.2c)
 - [ ] Jaddah Moza's tale decoded; the magic truth; George's silent day
 - [ ] The prisoners speak through Obaid
 - [ ] Maitha boss: freeing mechanics (bonds and Rope links matter, not just damage)

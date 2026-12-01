@@ -9,6 +9,7 @@
 George's water magic, Alyazia and Shaheen as two actors, and Obaid's Tells from the support slot.
 
 ## Task checklist
+- [ ] Remaining pair attacks (George/Alyazia pairs); Obaid callouts raise follow-up chance
 - [ ] George: full water spell kit with Echo costs; combos with Rope links
 - [ ] Alyazia & Shaheen: Shaheen gets its own turn in the queue (mark weak point, scout formation, intercept)
 - [ ] Obaid support slot: not targetable; each turn reveals an enemy's next action (Tells) with UI icons

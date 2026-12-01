@@ -9,6 +9,7 @@
 Tiered personal stories, battle unlocks from bonds, and gifts with likes and dislikes.
 
 ## Task checklist
+- [ ] Pair unlocks + strength by bond tier; romance-tier pairs on romance commitment (GDD §1.2c)
 - [ ] Tier scenes triggered at thresholds (story-scene stubs)
 - [ ] Bond → battle unlocks (signature upgrades, Rope strength, couple moves for Kayed+George)
 - [ ] Gifts: give from inventory; likes/dislikes per character; occasions

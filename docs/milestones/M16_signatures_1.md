@@ -9,6 +9,7 @@
 Humaid builds things mid-battle, Kayed protects and counters, Mahra ropes allies together into linked pairs.
 
 ## Task checklist
+- [ ] Pair gauge + follow-ups (GDD §1.2c) for the pairs available with M16 signatures
 - [ ] Non-magic resource ('Grit' working name) per character; regen per turn
 - [ ] Tinker: battlefield devices (barricade, trap, lantern, lever) with durations and effects
 - [ ] Bulwark: guard an ally, take hits, counter

@@ -1,4 +1,4 @@
-# GAME DESIGN DOCUMENT — v1.2 APPROVED by Kayed (2026-12-01)
+# GAME DESIGN DOCUMENT — v1.3 APPROVED by Kayed (2026-12-01)
 
 > Built system by system with Kayed. **[Kayed]** = Kayed's decision; **[proposal]** = Claude's
 > suggestion. Story source of truth: `docs/story/`. Earlier decisions: `DECISIONS.md`.
@@ -36,6 +36,33 @@
 - **Humaid can learn magic** (from George, through their bond), like his other borrowed skills.
 - All magic draws on Echo (later Obaid's store). Non-magic signatures (Tinker, Rope, Bulwark,
   Mark) use a separate, non-magic resource [proposal].
+
+### 1.2c Pair attacks [Kayed, 2026-12-01]
+- **Pair gauge:** each pair in the battle party shares a gauge that fills when either partner acts or
+  is hit. When full, either partner can launch the **pair attack** on their turn (uses that one turn,
+  empties the gauge).
+- **Follow-ups:** when a partner hits a weakness or crits, the other may **jump in** with a quick
+  follow-up, which also adds to the gauge. **Obaid's callouts raise the follow-up chance.**
+- **Romance tier: the strongest, all three EQUAL**, each completely different:
+  | Pair | Character |
+  |---|---|
+  | **Kayed + George** (married) | **Force**: Kayed braces, George unleashes a crushing tide; raw power, big area |
+  | **Humaid + Mahra** (if romanced) | **Fire**: her rope whips him through the air, a fierce joint flurry while she shouts her verse; hits all enemies hard |
+  | **Humaid + Obaid** (if romanced) | **Precision**: Obaid reads the deepest weakness aloud and pours his own magic into Humaid's hammer; one perfect blow, a huge single hit that always counts as a weakness |
+  Humaid's romance pair unlocks when he **commits** to that romance; only the chosen one exists.
+- **Friend pairs** (strong, below romance tier): **Mahra + Alyazia** (rope + falcon), **Humaid + Mahra**
+  (until romanced), **Humaid + Kayed**, **Humaid + George**, **Humaid + Alyazia**. Humaid pairs with
+  every fighter.
+- **Obaid:** always present, so never a normal pair partner (would always be available). He boosts
+  every pair: hits on enemies he has analysed are stronger; after Ch3 he can pour his magic into a pair
+  attack at a cost to himself; his callouts are strongest for Humaid as their bond grows. Exception:
+  the Humaid + Obaid romance pair, which exists only if chosen.
+- **Maitha (after Ch4):** doesn't fight; joins Obaid at the back. **Yumma's Watch** (passive: party takes
+  a little less damage, pair gauges fill faster) and **Yumma's Voice** once per battle through Obaid
+  (clears stun/fear, small party heal). Humaid's own bond skill of the same name stays separate.
+- **Bonds:** higher bond tiers → faster gauges, stronger pair attacks.
+- **Build:** gauge + follow-ups with signatures (M16–M17); pair unlocks/strength with bonds (M22);
+  Maitha's support with Ch4 (M34). Numbers tuned in M41.
 
 ### 1.3 Magic resource: Echo → Obaid's store [Kayed]
 **Phase 1, Echo (from the start until the magic reveal):**
@@ -238,5 +265,6 @@
 
 ## Changelog
 - 2026-11-30 v1.0: approved.
+- 2026-12-01 v1.3: pair attacks (§1.2c): gauge + follow-ups, romance tier equal (Kayed+George, Humaid+Mahra, Humaid+Obaid), friend pairs, Obaid/Maitha support roles (Kayed).
 - 2026-12-01 v1.2: Grit doesn't refill in battle; third-person battle camera (Kayed, M05 playtest).
 - 2026-11-30 v1.1: bond skills (battle first, then exploration, for backtracking); study evenings with Obaid; Humaid's hammer as permanent main weapon (see DECISIONS.md). All Kayed's decisions.

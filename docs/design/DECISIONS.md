@@ -18,4 +18,4 @@ Decisions made outside the GDD conversation, with dates. The GDD (Phase 2) will 
 | 2026-12-01 | **Rule:** reference material from existing games is studied for technique only; never copied, converted or added to the repo. | Kayed |
 | 2026-12-01 | **Grit doesn't refill during a fight** (balance grit_regen 0); between-battle recovery designed in M14/M18. | Kayed |
 | 2026-12-01 | **Battle camera:** third person, behind + above the acting hero, over the party toward the enemies. | Kayed |
-| 2026-12-01 | **Pair attacks (in design):** when specific pairs (e.g. Kayed + George) are both in the battle party they get a special joint attack. Trigger and pair list being decided with Kayed; build with signatures (M16–M17) + bond unlocks (M22). | Kayed |
+| 2026-12-01 | **Pair attacks:** designed (GDD v1.3 §1.2c). Gauge + follow-ups; romance tier equal (Kayed+George, Humaid+Mahra, Humaid+Obaid); Humaid pairs with every fighter; Mahra+Alyazia; Obaid boosts all pairs; freed Maitha buffs the party through Obaid. | Kayed |
