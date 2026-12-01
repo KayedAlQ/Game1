@@ -1,6 +1,7 @@
 class_name PauseMenu
 extends CanvasLayer
-## Placeholder pause menu (M04): Resume · Save (slot 1) · Load (slot 1) · Back to menu.
+## Placeholder pause menu (M04): Resume · Load (slot 1) · Back to menu.
+## No Save here (M06 playtest, Kayed): saving happens only at safe spots (SafeSpotMenu).
 ## Pauses the tree while open; runs with PROCESS_MODE_ALWAYS. Real save UI comes in M25.
 
 signal back_requested
@@ -8,7 +9,6 @@ signal back_requested
 const DEBUG_SLOT: int = 1
 
 var _mode_token: int = 0 ## InputMode owner token while open (0 = not holding one)
-var _snapshot: Image ## gameplay frame captured BEFORE the menu is drawn (save thumbnail)
 var _panel: PanelContainer
 var _status: Label
 var _resume: Button
@@ -30,7 +30,6 @@ func open() -> void:
 	if is_open():
 		return # idempotent
 	_status.text = ""
-	_snapshot = _capture_gameplay_frame()
 	_panel.visible = true
 	get_tree().paused = true
 	_mode_token = InputMode.push(InputMode.MENU)
@@ -60,22 +59,10 @@ func _release_mode() -> void:
 		_mode_token = 0
 
 
-func _capture_gameplay_frame() -> Image:
-	if DisplayServer.get_name() == "headless":
-		return null
-	var tex: ViewportTexture = get_viewport().get_texture()
-	return tex.get_image() if tex else null
-
-
 func _unhandled_input(event: InputEvent) -> void:
 	if is_open() and (event.is_action_pressed("pause") or event.is_action_pressed("ui_cancel")):
 		get_viewport().set_input_as_handled()
 		close()
-
-
-func _on_save() -> void:
-	var err: Error = SaveService.save(DEBUG_SLOT, _snapshot)
-	_status.text = "Saved to slot %d." % DEBUG_SLOT if err == OK else SaveService.last_error()
 
 
 func _on_load() -> void:
@@ -108,7 +95,6 @@ func _build() -> void:
 	title.add_theme_font_size_override("font_size", 28)
 	box.add_child(title)
 	_resume = _button(box, "Resume", close)
-	_button(box, "Save (slot %d)" % DEBUG_SLOT, _on_save)
 	_button(box, "Load (slot %d)" % DEBUG_SLOT, _on_load)
 	_back = _button(box, "Back to menu", _on_back)
 	_status = Label.new()

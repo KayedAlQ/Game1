@@ -169,3 +169,40 @@ func test_invulnerable_player_does_not_trigger_contact() -> void:
 	watch_signals(e)
 	await wait_physics_frames(6)
 	assert_signal_not_emitted(e, "engaged")
+
+
+func test_outclassed_enemy_runs_away() -> void:
+	var e := _enemy()
+	e.set_party_level(e.level() + LevelGap.OUTCLASS)
+	var p := _player(Vector3(0, 0.05, -4))
+	e.set_target(p)
+	await wait_physics_frames(int(FieldEnemy.ALERT_TIME * 60.0) + 30)
+	assert_eq(e.state_name(), &"flee")
+	assert_gt(e.global_position.z, 0.1, "moves away from him (+Z)")
+
+
+func test_outclassed_enemy_struck_is_routed() -> void:
+	var e := _enemy()
+	e.set_party_level(e.level() + 10)
+	watch_signals(e)
+	e.on_struck(null)
+	assert_signal_emitted_with_parameters(e, "engaged", [e, &"rout"])
+
+
+func test_deadly_enemy_shows_red_alert_and_still_comes() -> void:
+	var e := _enemy()
+	e.level_override = 30
+	e.set_party_level(1)
+	assert_eq(e.threat(), &"deadly")
+	assert_eq(e.alert_color(), FieldEnemy.DEADLY_COLOR)
+	var p := _player(Vector3(0, 0.05, -5))
+	e.set_target(p)
+	await wait_physics_frames(int(FieldEnemy.ALERT_TIME * 60.0) + 10)
+	assert_eq(e.state_name(), &"chase")
+
+
+func test_even_enemy_is_yellow() -> void:
+	var e := _enemy()
+	e.set_party_level(e.level())
+	assert_eq(e.threat(), &"even")
+	assert_eq(e.alert_color(), FieldEnemy.ALERT_COLOR)

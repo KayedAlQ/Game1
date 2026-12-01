@@ -72,8 +72,9 @@ func test_v2_save_migrates_with_empty_vitals() -> void:
 	var v2_state := {"calendar": {"day": 2, "slot": "morning"}, "flags": {}, "party": [], "inventory": {},
 		"town": {}, "bonds": {}, "player": {}, "world": {"defeated": {"res://a.tscn": ["e1"]}}}
 	var out: Dictionary = SaveMigrations.migrate({"schema_version": 2, "state": v2_state})
-	assert_eq(out["schema_version"], 3)
+	assert_eq(out["schema_version"], SaveMigrations.CURRENT)
 	assert_eq(out["state"]["vitals"], {})
+	assert_eq(out["state"]["progress"], {"level": 1, "xp": 0}, "v4 progress added")
 	assert_eq(out["state"]["world"]["defeated"]["res://a.tscn"], ["e1"], "kept")
 
 
@@ -85,3 +86,17 @@ func test_bad_vitals_are_rejected() -> void:
 	assert_ne(StateSchema.validate(s), "")
 	s["vitals"] = {"humaid": {"grit": 5}}
 	assert_eq(StateSchema.validate(s), "")
+
+
+func test_progress_level_and_xp() -> void:
+	assert_eq(Progress.level(), 1)
+	Progress.set_level(0)
+	assert_eq(Progress.level(), 1, "never below 1")
+	Progress.set_level(8)
+	Progress.add_xp(12)
+	Progress.add_xp(-5)
+	assert_eq(Progress.level(), 8)
+	assert_eq(Progress.xp(), 12, "negative XP ignored")
+	var s: Dictionary = StateSchema.defaults()
+	s["progress"] = {"level": 0, "xp": 0}
+	assert_ne(StateSchema.validate(s), "")

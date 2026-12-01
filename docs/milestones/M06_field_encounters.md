@@ -69,3 +69,11 @@ Enemies roam a grey-box dungeon room. Hit one first and you start the battle wit
   (clay water jar on a mat, warm light) near the test room entrance. Battle-test from the boot menu starts full.
 - One action button: Space / E / left click / A. Uses what's in focus, otherwise strikes. F removed; no strike in town.
 - Noted for later: saving only at save points (rest spots, safe spots in town).
+
+## Playtest 3 changes (2026-12-01)
+- Enemy levels (`EnemyDef.level`, crawler = 2; `FieldEnemy.level_override`) vs party level (`Progress`, schema v4).
+- LevelGap: party 5+ above → enemy flees after its "!", a first strike (or touching it mid-swing) routs it: no
+  battle, XP earned, enemy stays gone. 5+ below → red "!!". Otherwise normal. Test room crawler_c is level 8.
+- Saving only at safe spots: SafeSpot (water jar) → Rest · Save · Go back to town · Leave. Pause menu: Resume ·
+  Load · Back. Loading restores the saved scene + position (SceneRouter.resume_saved). Courtyard has a home spot.
+- Dev: PgUp/PgDn in the test room changes the party level (until XP levels in M18).

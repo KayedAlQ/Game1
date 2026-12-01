@@ -1,16 +1,23 @@
-class_name RestSpot
+class_name SafeSpot
 extends Interactable
-## A rest spot in the dungeon (M06 playtest): a clay water jar (jahla) on a palm-frond mat.
-## Resting refills the party's Grit; it is the ONLY place Grit comes back.
+## A safe spot (M06 playtest): a clay water jar (jahla) on a palm-frond mat, warm light.
+## Opens the SafeSpotMenu: Rest (the ONLY way Grit comes back) · Save (the ONLY place to save)
+## · Go back to town · Leave. Safe rooms built around these come with the dungeon layers.
 
 signal rested
+signal town_requested
+
+@export var title: String = "Water jar"
+@export var town_exit: bool = true ## false in town itself
+
+var menu: SafeSpotMenu
 
 const PALETTE: Texture2D = preload("res://assets/textures/palettes/town.png")
 
 
 func _ready() -> void:
 	if prompt_text == "Inspect":
-		prompt_text = "Rest"
+		prompt_text = "Safe spot"
 	if get_node_or_null("CollisionShape3D") == null:
 		var cs := CollisionShape3D.new()
 		cs.name = "CollisionShape3D"
@@ -21,11 +28,16 @@ func _ready() -> void:
 		add_child(cs)
 	super()
 	_build_visual()
+	menu = SafeSpotMenu.new()
+	menu.name = "SafeSpotMenu"
+	add_child(menu)
+	menu.rested.connect(func() -> void: rested.emit())
+	menu.town_requested.connect(func() -> void: town_requested.emit())
 
 
 func interact(by: Node) -> void:
-	PartyVitals.restore_all()
-	rested.emit()
+	Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
+	menu.open(title, town_exit)
 	super(by)
 
 

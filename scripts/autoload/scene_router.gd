@@ -11,6 +11,8 @@ extends Node
 
 const BATTLE_SCENE: String = "res://scenes/battle/battle.tscn"
 const GAME_OVER_SCENE: String = "res://scenes/main/game_over.tscn"
+## Stand-in for Al-Nadra until the town greybox (M10): the M03 courtyard.
+const TOWN_SCENE: String = "res://scenes/main/courtyard_test.tscn"
 const FADE_TIME: float = 0.25
 
 var navigate: bool = true
@@ -84,6 +86,21 @@ func take_pending_battle() -> Dictionary:
 	var out: Dictionary = _pending_battle
 	_pending_battle = {}
 	return out
+
+
+## After a load: go to the saved scene and put Humaid where he saved (via the return hand-off,
+## so the field scene restores him and drops defeated enemies). False if the save has no place.
+func resume_saved() -> bool:
+	var player: Dictionary = GameState.data.get("player", {})
+	var scene: String = str(player.get("scene", ""))
+	var pos: Variant = player.get("position")
+	if scene == "" or typeof(pos) != TYPE_ARRAY or (pos as Array).size() != 3:
+		return false
+	_pending_battle = {}
+	_pending_return = {"scene": scene, "position": Vector3(float(pos[0]), float(pos[1]), float(pos[2])),
+		"yaw": float(player.get("yaw", 0.0)), "enemy_id": &"", "victory": false, "loaded": true}
+	fade_to(scene)
+	return true
 
 
 func pending_return() -> Dictionary:

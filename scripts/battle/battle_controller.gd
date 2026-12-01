@@ -932,6 +932,7 @@ func _on_continue() -> void:
 	if carry_vitals and _result.get("outcome") == &"victory":
 		for u in _engine.state.party():
 			PartyVitals.set_grit(u.def, u.grit)
+		Progress.add_xp(int(_result.get("xp", 0)))
 	EventBus.battle_finished.emit(_result)
 	finished.emit(_result)
 	if _from_field:

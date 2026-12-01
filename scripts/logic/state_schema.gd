@@ -25,6 +25,7 @@ static func defaults() -> Dictionary:
 		"player": {},
 		"world": {"defeated": {}}, ## v2 (M06): scene path → [defeated field-enemy ids]
 		"vitals": {}, ## v3 (M06 playtest): character id → {"grit": n}; missing = full
+		"progress": {"level": 1, "xp": 0}, ## v4 (M06 playtest): party level + XP (curve in M18)
 	}
 
 
@@ -71,6 +72,11 @@ static func validate(state: Variant) -> String:
 		for id: Variant in defeated[scene]:
 			if typeof(id) != TYPE_STRING:
 				return "world.defeated ids must be text"
+	var prog: Dictionary = state["progress"]
+	if typeof(prog.get("level")) != TYPE_INT or int(prog["level"]) < 1:
+		return "progress.level must be a whole number ≥ 1"
+	if typeof(prog.get("xp")) != TYPE_INT or int(prog["xp"]) < 0:
+		return "progress.xp must be a whole number ≥ 0"
 	for id: Variant in state["vitals"]:
 		var v: Variant = state["vitals"][id]
 		if typeof(v) != TYPE_DICTIONARY:

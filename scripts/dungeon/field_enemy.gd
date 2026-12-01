@@ -5,11 +5,13 @@ extends CharacterBody3D
 ## contact (opening from EncounterRules) or when struck first (advantage). Engages only once.
 ## On first sight it stops, shows a "!" and turns to face him (ALERT), then walks toward him.
 ## Chase speed stays below Humaid's walk speed, so walking away always escapes (M06 playtest).
+## Level gap (LevelGap): an OUTCLASSED enemy flees instead and a first strike routs it (no
+## battle); a DEADLY one shows a red "!". Set the party level with set_party_level().
 ## Facing = this body's -Z (yaw 0 faces -Z, like Humaid); the eyes sit on the front.
 
 signal engaged(enemy: FieldEnemy, opening: StringName)
 
-enum State { PATROL, ALERT, CHASE, GIVE_UP }
+enum State { PATROL, ALERT, CHASE, FLEE, GIVE_UP }
 
 const PALETTE: Texture2D = preload("res://assets/textures/palettes/town.png")
 const DEFAULT_ENCOUNTER_PATH: String = "res://data/encounters/crawlers_two.tres"
@@ -20,6 +22,8 @@ const TURN_RATE: float = 8.0
 const CHASE_AWARENESS: float = 1.25 ## chase keeps sight a bit beyond sight_range, no cone needed
 const ARRIVE_DIST: float = 0.5
 const ALERT_TIME: float = 0.6 ## seconds of "!" before it starts walking over
+const ALERT_COLOR: Color = Color(1.0, 0.82, 0.25)
+const DEADLY_COLOR: Color = Color(1.0, 0.18, 0.12)
 
 @export var enemy_id: StringName = &""
 @export var encounter: EncounterDef ## default: crawlers_two (loaded in _ready if unset)
@@ -29,6 +33,8 @@ const ALERT_TIME: float = 0.6 ## seconds of "!" before it starts walking over
 @export var move_speed: float = 2.2
 @export var chase_speed: float = 2.9 ## keep below Locomotion.WALK_SPEED (3.2)
 @export var give_up_time: float = 2.5
+## 0 = the encounter's level. Otherwise overrides it (e.g. an elite in a quiet room).
+@export var level_override: int = 0
 ## Non-zero: deterministic patrol (tests). Zero: random every run.
 @export var rng_seed: int = 0
 
@@ -46,6 +52,7 @@ var _gravity: float = float(ProjectSettings.get_setting("physics/3d/default_grav
 var _bob_time: float = 0.0
 var _alert_left: float = 0.0
 var _alert_label: Label3D
+var _threat: StringName = &"even"
 
 @onready var _visual: Node3D = $Visual
 @onready var _contact: Area3D = $ContactArea
@@ -71,7 +78,7 @@ func _ready() -> void:
 	_alert_label.text = "!"
 	_alert_label.font_size = 96
 	_alert_label.outline_size = 18
-	_alert_label.modulate = Color(1.0, 0.82, 0.25)
+	_alert_label.modulate = ALERT_COLOR
 	_alert_label.outline_modulate = Color(0.12, 0.06, 0.04)
 	_alert_label.billboard = BaseMaterial3D.BILLBOARD_ENABLED
 	_alert_label.no_depth_test = true
@@ -90,6 +97,8 @@ func state_name() -> StringName:
 			return &"alert"
 		State.CHASE:
 			return &"chase"
+		State.FLEE:
+			return &"flee"
 		State.GIVE_UP:
 			return &"give_up"
 	return &"patrol"
@@ -103,6 +112,28 @@ func home() -> Vector3:
 func set_home(p: Vector3) -> void:
 	_home = p
 	_home_set = true
+
+
+func level() -> int:
+	if level_override > 0:
+		return level_override
+	return encounter.level() if encounter else 1
+
+
+## &"outclassed" / &"even" / &"deadly" for the current party level.
+func threat() -> StringName:
+	return _threat
+
+
+func set_party_level(party_level: int) -> void:
+	_threat = LevelGap.classify(party_level, level())
+	if _alert_label:
+		_alert_label.modulate = DEADLY_COLOR if _threat == &"deadly" else ALERT_COLOR
+		_alert_label.text = "!!" if _threat == &"deadly" else "!"
+
+
+func alert_color() -> Color:
+	return _alert_label.modulate if _alert_label else ALERT_COLOR
 
 
 func is_alert_shown() -> bool:
@@ -119,9 +150,9 @@ func facing() -> Vector3:
 	return f.normalized() if f.length_squared() > 1e-6 else Vector3.FORWARD
 
 
-## Humaid's hammer connected: the party gets the first move.
+## Humaid's hammer connected: the party gets the first move (or, if outclassed, wins outright).
 func on_struck(_by: Node) -> void:
-	_engage(&"advantage")
+	_engage(EncounterRules.opening(true, Vector3.FORWARD, Vector3.FORWARD, _threat == &"outclassed"))
 
 
 ## True when the target is in range, inside the sight cone and not hidden behind world geometry.
@@ -190,7 +221,22 @@ func _update_state(delta: float) -> void:
 			_alert_left -= delta
 			if _alert_left <= 0.0:
 				_alert_label.visible = false
-				_enter_chase()
+				if _threat == &"outclassed":
+					_state = State.FLEE
+					_lost_time = 0.0
+				else:
+					_enter_chase()
+		State.FLEE:
+			if _sees(true):
+				_lost_time = 0.0
+			else:
+				_lost_time += delta
+				if _lost_time >= give_up_time:
+					_state = State.GIVE_UP
+			if _state == State.FLEE and _target != null and is_instance_valid(_target):
+				goal = global_position * 2.0 - _target.global_position # straight away from him
+				speed = chase_speed
+				moving = true
 		State.CHASE:
 			if _sees(true):
 				_lost_time = 0.0
@@ -204,7 +250,7 @@ func _update_state(delta: float) -> void:
 				moving = true
 		State.GIVE_UP:
 			if _sees(false):
-				_enter_chase()
+				_enter_alert()
 			elif _flat_dist(_home) < ARRIVE_DIST:
 				_state = State.PATROL
 				_pause_left = 0.5
@@ -263,7 +309,8 @@ func _check_contact() -> void:
 			continue
 		var to_enemy: Vector3 = global_position - player.global_position
 		# Bumping into it mid-swing counts as Humaid striking first.
-		_engage(EncounterRules.opening(player.is_striking(), player.facing(), to_enemy))
+		_engage(EncounterRules.opening(player.is_striking(), player.facing(), to_enemy,
+			_threat == &"outclassed"))
 		return
 
 

@@ -1,0 +1,141 @@
+class_name SafeSpotMenu
+extends CanvasLayer
+## The safe-spot menu (M06 playtest, Kayed): Rest · Save · Go back to town · Leave.
+## Saving happens ONLY here (the pause menu can load but not save). Pauses the tree while open,
+## like PauseMenu; owns an InputMode MENU token.
+
+signal rested
+signal saved
+signal town_requested
+
+const SLOT: int = 1 ## one slot until the real save UI (M25)
+
+var _mode_token: int = 0
+var _snapshot: Image
+var _panel: PanelContainer
+var _title: Label
+var _status: Label
+var _rest: Button
+var _save: Button
+var _town: Button
+var _leave: Button
+
+
+func _ready() -> void:
+	process_mode = Node.PROCESS_MODE_ALWAYS
+	layer = 50
+	_build()
+	_panel.visible = false
+
+
+func is_open() -> bool:
+	return _panel.visible
+
+
+## `title`: e.g. "Water jar". `town_exit`: show "Go back to town" (not when already in town).
+func open(title: String = "Safe spot", town_exit: bool = true) -> void:
+	if is_open():
+		return
+	_title.text = title
+	_town.visible = town_exit
+	_status.text = ""
+	_snapshot = null if DisplayServer.get_name() == "headless" else get_viewport().get_texture().get_image()
+	_panel.visible = true
+	get_tree().paused = true
+	_mode_token = InputMode.push(InputMode.MENU)
+	_rest.grab_focus()
+
+
+func close() -> void:
+	_release_mode()
+	_panel.visible = false
+	get_tree().paused = false
+
+
+func rest_button() -> Button:
+	return _rest
+
+
+func save_button() -> Button:
+	return _save
+
+
+func town_button() -> Button:
+	return _town
+
+
+func leave_button() -> Button:
+	return _leave
+
+
+func status_text() -> String:
+	return _status.text
+
+
+func _exit_tree() -> void:
+	_release_mode()
+	if is_open():
+		get_tree().paused = false
+
+
+func _release_mode() -> void:
+	if _mode_token != 0:
+		InputMode.release(_mode_token)
+		_mode_token = 0
+
+
+func _unhandled_input(event: InputEvent) -> void:
+	if is_open() and (event.is_action_pressed("pause") or event.is_action_pressed("ui_cancel")):
+		get_viewport().set_input_as_handled()
+		close()
+
+
+func _on_rest() -> void:
+	PartyVitals.restore_all()
+	_status.text = "You rest a while. Grit restored."
+	rested.emit()
+
+
+func _on_save() -> void:
+	var err: Error = SaveService.save(SLOT, _snapshot)
+	_status.text = "Saved." if err == OK else SaveService.last_error()
+	if err == OK:
+		saved.emit()
+
+
+func _on_town() -> void:
+	close()
+	town_requested.emit()
+
+
+func _build() -> void:
+	_panel = PanelContainer.new()
+	_panel.set_anchors_preset(Control.PRESET_CENTER)
+	_panel.custom_minimum_size = Vector2(380, 0)
+	_panel.position = Vector2(-190, -170)
+	add_child(_panel)
+	var box := VBoxContainer.new()
+	box.add_theme_constant_override("separation", 10)
+	_panel.add_child(box)
+	_title = Label.new()
+	_title.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	_title.add_theme_font_size_override("font_size", 28)
+	box.add_child(_title)
+	_rest = _button(box, "Rest", _on_rest)
+	_save = _button(box, "Save", _on_save)
+	_town = _button(box, "Go back to town", _on_town)
+	_leave = _button(box, "Leave", close)
+	_status = Label.new()
+	_status.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	_status.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	box.add_child(_status)
+
+
+func _button(parent: Control, text: String, cb: Callable) -> Button:
+	var b := Button.new()
+	b.text = text
+	b.custom_minimum_size = Vector2(320, 48)
+	b.add_theme_font_size_override("font_size", 22)
+	b.pressed.connect(cb)
+	parent.add_child(b)
+	return b

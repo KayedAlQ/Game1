@@ -6,6 +6,8 @@ extends Node3D
 
 signal back_requested
 signal battle_requested(enemy_id: StringName, opening: StringName)
+signal routed(enemy_id: StringName) ## outclassed enemy struck first: won without a battle
+signal town_requested
 
 const BOOT_SCENE: String = "res://scenes/main/boot.tscn"
 const PALETTE: Texture2D = preload("res://assets/textures/palettes/town.png")
@@ -13,14 +15,14 @@ const GROUP: StringName = &"dungeon"
 const HALF: float = 13.0
 const RETURN_INVULNERABLE: float = 2.0
 
-const REST_SPOT_POS: Vector3 = Vector3(-3.5, 0.0, 10.5) ## beside the entrance, where Humaid starts
+const SAFE_SPOT_POS: Vector3 = Vector3(-3.5, 0.0, 10.5) ## beside the entrance, where Humaid starts
 
 ## Tests turn this off and just watch back_requested.
 var auto_route: bool = true
 var pause_menu: PauseMenu
 var _message_tween: Tween
 var _battle_started: bool = false
-var _rest_spot: RestSpot
+var _safe_spot: SafeSpot
 
 @onready var _humaid: HumaidController = %Humaid
 @onready var _message: Label = %MessageLabel
@@ -31,11 +33,13 @@ func _ready() -> void:
 	# (ART_STYLE: dungeons dark and desaturated, one accent: the crawlers' pale eyes).
 	ToonMaterial.set_group_withered(GROUP, 0.55)
 	_build_world()
-	_rest_spot = RestSpot.new()
-	_rest_spot.name = "RestSpot"
-	_rest_spot.position = REST_SPOT_POS
-	add_child(_rest_spot)
-	_rest_spot.rested.connect(func() -> void: show_message("You rest by the water jar. Grit restored."))
+	_safe_spot = SafeSpot.new()
+	_safe_spot.name = "SafeSpot"
+	_safe_spot.position = SAFE_SPOT_POS
+	add_child(_safe_spot)
+	_safe_spot.town_requested.connect(_go_to_town)
+	EventBus.before_save.connect(_on_before_save)
+	EventBus.state_loaded.connect(_on_state_loaded)
 	_message.modulate.a = 0.0
 	pause_menu = PauseMenu.new()
 	add_child(pause_menu)
@@ -46,6 +50,7 @@ func _ready() -> void:
 			enemy.free()
 			continue
 		enemy.set_target(_humaid)
+		enemy.set_party_level(Progress.level())
 		enemy.engaged.connect(_on_engaged)
 	var ret: Dictionary = SceneRouter.take_return(scene_file_path)
 	if not ret.is_empty():
@@ -58,10 +63,20 @@ func _ready() -> void:
 		_humaid.set_invulnerable(RETURN_INVULNERABLE)
 		if ret.get("victory", false):
 			show_message("Victory!")
+		elif ret.get("loaded", false):
+			show_message("Loaded.")
 
 
-func rest_spot() -> RestSpot:
-	return _rest_spot
+func safe_spot() -> SafeSpot:
+	return _safe_spot
+
+
+## DEV (until XP levels in M18): change the party level to try the level-gap behaviours.
+func set_party_level(level: int) -> void:
+	Progress.set_level(level)
+	for e: FieldEnemy in enemies():
+		e.set_party_level(Progress.level())
+	show_message("Party level %d" % Progress.level())
 
 
 func enemies() -> Array[FieldEnemy]:
@@ -84,8 +99,14 @@ func humaid() -> HumaidController:
 
 
 func _unhandled_input(event: InputEvent) -> void:
-	if pause_menu.is_open():
+	if pause_menu.is_open() or (_safe_spot and _safe_spot.menu.is_open()):
 		return
+	if event is InputEventKey and event.pressed and not event.echo and InputMode.is_explore():
+		var key: Key = (event as InputEventKey).physical_keycode
+		if key == KEY_PAGEUP or key == KEY_PAGEDOWN:
+			get_viewport().set_input_as_handled()
+			set_party_level(Progress.level() + (1 if key == KEY_PAGEUP else -1))
+			return
 	if event.is_action_pressed("pause") or event.is_action_pressed("ui_cancel"):
 		get_viewport().set_input_as_handled()
 		Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
@@ -98,8 +119,33 @@ func _go_back() -> void:
 		SceneRouter.go_to(BOOT_SCENE)
 
 
+func _go_to_town() -> void:
+	town_requested.emit()
+	if auto_route:
+		SceneRouter.fade_to(SceneRouter.TOWN_SCENE)
+
+
+func _on_before_save() -> void:
+	var p: Vector3 = _humaid.global_position
+	GameState.data["player"] = {
+		"scene": scene_file_path,
+		"position": [p.x, p.y, p.z],
+		"yaw": (_humaid.get_node("Visual") as Node3D).rotation.y,
+	}
+
+
+## A load (pause menu) rebuilds the saved scene with Humaid where he saved; defeated enemies
+## stay gone because the scene is rebuilt from the loaded WorldState.
+func _on_state_loaded() -> void:
+	if auto_route:
+		SceneRouter.resume_saved()
+
+
 func _on_engaged(foe: FieldEnemy, opening: StringName) -> void:
 	if _battle_started:
+		return
+	if opening == &"rout":
+		_rout(foe)
 		return
 	_battle_started = true
 	_humaid.input_enabled = false
@@ -108,6 +154,20 @@ func _on_engaged(foe: FieldEnemy, opening: StringName) -> void:
 	var yaw: float = (_humaid.get_node("Visual") as Node3D).rotation.y
 	SceneRouter.start_battle(foe.encounter, opening, foe.enemy_id, scene_file_path,
 		_humaid.global_position, yaw)
+
+
+## Outclassed and struck first: no battle. The enemy is beaten, XP is earned, play goes on.
+func _rout(foe: FieldEnemy) -> void:
+	var xp: int = foe.encounter.total_xp() if foe.encounter else 0
+	Progress.add_xp(xp)
+	WorldState.mark_defeated(scene_file_path, foe.enemy_id)
+	routed.emit(foe.enemy_id)
+	show_message("Routed! +%d XP" % xp)
+	foe.set_physics_process(false)
+	foe.set_target(null)
+	var tw := foe.create_tween()
+	tw.tween_property(foe.get_node("Visual"), "scale", Vector3(1.4, 0.05, 1.4), 0.18)
+	tw.tween_callback(foe.queue_free)
 
 
 func show_message(text: String) -> void:

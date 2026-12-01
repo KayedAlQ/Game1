@@ -98,6 +98,7 @@ func test_field_battle_uses_and_keeps_carried_grit() -> void:
 	await wait_for_signal(b.finished, 30.0)
 	assert_lte(PartyVitals.grit(humaid), 3, "never refilled by a fight")
 	assert_true((GameState.data["vitals"] as Dictionary).has("humaid"), "written back")
+	assert_gt(Progress.xp(), 0, "field victory earns XP")
 	b.free()
 	GameState.reset()
 

@@ -19,6 +19,7 @@ var auto_route: bool = true
 var pause_menu: PauseMenu
 var _message_tween: Tween
 var _crate: Interactable
+const HOME_SAFE_SPOT: Vector3 = Vector3(4.0, 0.0, 4.0) ## stand-in for Humaid's home
 
 @onready var _message: Label = %MessageLabel
 
@@ -26,6 +27,12 @@ var _crate: Interactable
 func _ready() -> void:
 	(%Humaid as HumaidController).strike_enabled = false # no hammer swings in town
 	_build_world()
+	var home := SafeSpot.new()
+	home.name = "SafeSpot"
+	home.title = "Home"
+	home.town_exit = false
+	home.position = HOME_SAFE_SPOT
+	add_child(home)
 	_message.modulate.a = 0.0
 	pause_menu = PauseMenu.new()
 	add_child(pause_menu)
@@ -81,6 +88,11 @@ func _on_before_save() -> void:
 
 func _on_state_loaded() -> void:
 	var player: Dictionary = GameState.data.get("player", {})
+	var saved_scene: String = str(player.get("scene", ""))
+	if saved_scene != "" and saved_scene != scene_file_path:
+		if auto_route:
+			SceneRouter.resume_saved() # saved somewhere else (e.g. a dungeon safe spot)
+		return
 	if str(player.get("scene", "")) == scene_file_path and player.get("position") is Array:
 		var pos: Array = player["position"]
 		if pos.size() == 3:

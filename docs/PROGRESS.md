@@ -51,6 +51,10 @@
   Playtest 2 (Kayed): Grit kept between fights and refilled only at rest spots (new water-jar rest spot; save
   schema v3 "vitals" + migration); one action button Space/E/click/A (use, else strike), F removed. Wants saving
   only at save points later (recorded in DECISIONS). 184 tests.
+  Playtest 3 (Kayed): level gaps (outclassed enemies flee, first strike = instant rout + XP; red "!!" for enemies
+  5+ levels above), party level/XP in save schema v4 (curve in M18; PgUp/PgDn dev keys in the test room). Saving
+  ONLY at safe spots: water-jar menu Rest · Save · Go back to town · Leave; pause menu lost Save; Load returns
+  you to the saved spot. Town (courtyard) got a home safe spot. 193 tests.
 
 ## Next
 - Kayed: follow docs/TOOLING.md §2 on the PC and confirm the Blender/Godot MCP tests pass.

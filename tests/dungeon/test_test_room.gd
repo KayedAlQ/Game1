@@ -68,22 +68,59 @@ func test_return_from_victory_places_humaid_invulnerable_and_removes_enemy() -> 
 	assert_true(SceneRouter.pending_return().is_empty(), "return point consumed")
 
 
-func test_rest_spot_refills_grit() -> void:
+func test_safe_spot_menu_rests_saves_and_goes_to_town() -> void:
 	GameState.reset()
+	SaveService.save_dir = "user://test_saves_safe_spot"
 	var room := _room()
 	var humaid: CharacterDef = load("res://data/characters/humaid.tres")
 	PartyVitals.set_grit(humaid, 1)
-	var spot: RestSpot = room.rest_spot()
-	assert_not_null(spot)
+	var spot: SafeSpot = room.safe_spot()
 	spot.interact(room.humaid())
-	assert_eq(PartyVitals.grit(humaid), humaid.max_grit)
+	assert_true(spot.menu.is_open())
+	assert_true(spot.menu.town_button().visible, "dungeon spot offers the way home")
+	spot.menu.rest_button().pressed.emit()
+	assert_eq(PartyVitals.grit(humaid), humaid.max_grit, "rest refills Grit")
+	spot.menu.save_button().pressed.emit()
+	assert_eq(spot.menu.status_text(), "Saved.")
+	assert_eq(GameState.data["player"]["scene"], ROOM_PATH, "saved where he stands")
+	watch_signals(room)
+	spot.menu.town_button().pressed.emit()
+	assert_signal_emitted(room, "town_requested")
+	assert_false(spot.menu.is_open())
+	assert_false(get_tree().paused)
+	for f in DirAccess.get_files_at(SaveService.save_dir):
+		DirAccess.remove_absolute(SaveService.save_dir + "/" + f)
+	DirAccess.remove_absolute(SaveService.save_dir)
+	SaveService.save_dir = SaveService.DEFAULT_DIR
+	GameState.reset()
+
+
+func test_outclassed_enemy_struck_first_is_routed_without_battle() -> void:
+	GameState.reset()
+	var room := _room()
+	room.set_party_level(20)
+	var h: HumaidController = room.humaid()
+	var e: FieldEnemy = room.enemy(&"crawler_a")
+	assert_eq(e.threat(), &"outclassed")
+	e.set_target(null)
+	e.global_position = h.global_position + h.facing() * 1.6
+	e.set_home(e.global_position)
+	watch_signals(room)
+	await wait_physics_frames(3)
+	h.strike()
+	await wait_physics_frames(3)
+	assert_signal_emitted_with_parameters(room, "routed", [&"crawler_a"])
+	assert_signal_not_emitted(room, "battle_requested")
+	assert_true(WorldState.is_defeated(ROOM_PATH, &"crawler_a"))
+	assert_gt(Progress.xp(), 0, "XP earned")
+	assert_true(h.input_enabled, "play goes on")
 	GameState.reset()
 
 
 func test_action_button_uses_focus_else_strikes() -> void:
 	var room := _room()
 	var h: HumaidController = room.humaid()
-	var spot: RestSpot = room.rest_spot()
+	var spot: SafeSpot = room.safe_spot()
 	h.global_position = spot.global_position + Vector3(1.2, 0.05, 0)
 	await wait_physics_frames(4)
 	assert_eq(h.focused_interactable(), spot, "the jar is in focus")
@@ -91,6 +128,7 @@ func test_action_button_uses_focus_else_strikes() -> void:
 	h.do_action()
 	assert_signal_emitted(h, "interacted_with")
 	assert_false(h.is_dashing(), "using the jar is not a swing")
+	spot.menu.close()
 	h.global_position = Vector3(6, 0.05, 9)
 	await wait_physics_frames(4)
 	assert_null(h.focused_interactable())

@@ -11,6 +11,7 @@ ai_weights = {
 &"gnaw": 3.0,
 &"spit_rot": 1.0
 }
+level = 2
 xp = 12
 loot = {
 "coral_stone": 1

@@ -55,3 +55,23 @@ func test_freeing_the_scene_while_paused_unpauses() -> void:
 	assert_true(get_tree().paused)
 	scene.free()
 	assert_false(get_tree().paused, "next scene won't start frozen")
+
+
+func _buttons(n: Node, out: Array[String]) -> void:
+	if n is Button:
+		out.append((n as Button).text)
+	for c in n.get_children():
+		_buttons(c, out)
+
+
+func test_pause_menu_cannot_save_but_home_safe_spot_can() -> void:
+	var scene: Node = COURTYARD.instantiate()
+	scene.set(&"auto_route", false)
+	add_child_autofree(scene)
+	var labels: Array[String] = []
+	_buttons(scene.get(&"pause_menu"), labels)
+	assert_false(labels.any(func(t: String) -> bool: return t.begins_with("Save")), "saving only at safe spots")
+	assert_true(labels.any(func(t: String) -> bool: return t.begins_with("Load")))
+	var home := scene.get_node("SafeSpot") as SafeSpot
+	assert_not_null(home, "town has a safe spot (Humaid's home stand-in)")
+	assert_false(home.town_exit, "already in town")

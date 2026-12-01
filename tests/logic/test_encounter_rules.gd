@@ -29,3 +29,17 @@ func test_rear_arc_boundary() -> void:
 func test_degenerate_vectors_are_normal() -> void:
 	assert_eq(EncounterRules.opening(false, Vector3.ZERO, Vector3(0, 0, 2)), &"normal")
 	assert_eq(EncounterRules.opening(false, Vector3.FORWARD, Vector3.ZERO), &"normal")
+
+
+func test_outclassed_strike_is_a_rout() -> void:
+	assert_eq(EncounterRules.opening(true, Vector3.FORWARD, Vector3(0, 0, -1), true), &"rout")
+	assert_eq(EncounterRules.opening(false, Vector3.FORWARD, Vector3(0, 0, -1), true), &"normal",
+		"plain contact is still a normal fight")
+
+
+func test_level_gap_classes() -> void:
+	assert_eq(LevelGap.classify(7, 2), &"outclassed", "5 above")
+	assert_eq(LevelGap.classify(6, 2), &"even", "4 above")
+	assert_eq(LevelGap.classify(2, 2), &"even")
+	assert_eq(LevelGap.classify(1, 5), &"even", "4 below")
+	assert_eq(LevelGap.classify(1, 6), &"deadly", "5 below")

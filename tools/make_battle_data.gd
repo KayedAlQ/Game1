@@ -48,6 +48,7 @@ func _initialize() -> void:
 	crawler.abilities = [gnaw, spit]
 	crawler.ai_weights = {&"gnaw": 3.0, &"spit_rot": 1.0}
 	crawler.weak = [&"water"]
+	crawler.level = 2
 	crawler.xp = 12
 	crawler.loot = {"coral_stone": 1}
 	crawler.palette_index = 10
