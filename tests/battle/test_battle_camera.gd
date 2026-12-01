@@ -7,6 +7,7 @@ const BATTLE := preload("res://scenes/battle/battle.tscn")
 func test_camera_sits_behind_and_above_the_party_facing_enemies() -> void:
 	var b := BATTLE.instantiate() as BattleController
 	b.auto_route = false
+	b.randomize_seed = false
 	b.rng_seed = 5
 	b.anim_speed = 12.0
 	add_child_autofree(b)

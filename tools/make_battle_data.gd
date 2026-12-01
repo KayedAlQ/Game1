@@ -57,7 +57,20 @@ func _initialize() -> void:
 	enc.id = &"crawlers_two"
 	enc.enemies = [crawler, crawler]
 	_save(enc, "res://data/encounters/crawlers_two.tres")
-	_save(BattleBalance.new(), "res://data/balance/battle.tres")
+	var bal := BattleBalance.new()
+	bal.variance = 0.1
+	bal.crit_chance = 0.05
+	bal.crit_mult = 1.5
+	bal.weak_mult = 1.5
+	bal.resist_mult = 0.5
+	bal.guard_mult = 0.5
+	bal.grit_regen = 0 # Kayed: Grit doesn't refill in a fight (0 = script default, so also written below)
+	bal.stun_turns = 1
+	bal.heal_magic_scale = 0.1
+	_save(bal, "res://data/balance/battle.tres")
+	if _failed:
+		quit(1)
+		return
 	print("BATTLE DATA OK")
 	quit(0)
 
@@ -98,8 +111,14 @@ func _ld(rel: String) -> Resource:
 	return ResourceLoader.load("res://data/%s.tres" % rel, "", ResourceLoader.CACHE_MODE_REPLACE)
 
 
+var _failed: bool = false
+
+
+## Saves `r`; after the first failure every later save is skipped and the run exits 1 (review #6).
 func _save(r: Resource, path: String) -> void:
+	if _failed:
+		return
 	var err: Error = ResourceSaver.save(r, path)
 	if err != OK:
 		push_error("save %s: %s" % [path, error_string(err)])
-		quit(1)
+		_failed = true

@@ -23,3 +23,23 @@ extends Resource
 ## For items: the inventory id consumed per use.
 @export var item_id: StringName
 @export var tags: Array[StringName] = []
+
+
+const TARGETS: Array[StringName] = [&"single_enemy", &"all_enemies", &"single_ally", &"all_allies", &"self"]
+const EFFECTS: Array[StringName] = [&"damage", &"heal", &"guard", &"stun"]
+const RESOURCES: Array[StringName] = [&"grit"] ## &"echo" joins in M15
+
+
+## "" if this ability can be resolved by the engine, else the reason (M05 review #2).
+func validate() -> String:
+	if not TARGETS.has(target):
+		return "unknown target '%s'" % target
+	if not EFFECTS.has(effect):
+		return "unknown effect '%s'" % effect
+	if cost < 0:
+		return "negative cost"
+	if cost > 0 and not RESOURCES.has(cost_resource):
+		return "unknown cost resource '%s'" % cost_resource
+	if power < 0:
+		return "negative power"
+	return ""

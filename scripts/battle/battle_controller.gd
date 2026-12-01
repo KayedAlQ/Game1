@@ -28,7 +28,10 @@ enum Phase { ANIMATING, MENU, SUBMENU, TARGET, END }
 	"res://data/characters/humaid.tres", "res://data/characters/mahra.tres", "res://data/characters/kayed.tres"]
 @export var encounter: EncounterDef = preload("res://data/encounters/crawlers_two.tres")
 @export var opening: StringName = &"normal"
+## Fixed seed for replays/tests (any int, 0 included) when randomize_seed is false (M05 review #3).
 @export var rng_seed: int = 0
+## true: pick a fresh random seed per battle (recorded in seed_used() for replay).
+@export var randomize_seed: bool = true
 @export var items: Dictionary = {"date_cake": 3}
 @export var auto_route: bool = true
 ## When non-empty, replaces party_paths (tests).
@@ -42,7 +45,9 @@ var _engine: BattleEngine
 var _party_defs: Array[CharacterDef] = []
 var _phase: Phase = Phase.ANIMATING
 var _auto: bool = false
-var _input_pushed: bool = false
+var _mode_token: int = 0 ## InputMode owner token (M05 review #7)
+var _seed_used: int = -1
+var _action_counts: Dictionary = {} ## BattleUnit → actions performed (test hook)
 var _finished_emitted: bool = false
 var _result: Dictionary = {}
 
@@ -78,16 +83,15 @@ var _ui_built: bool = false
 
 
 func _ready() -> void:
-	InputMode.push(InputMode.BATTLE)
-	_input_pushed = true
+	_mode_token = InputMode.push(InputMode.BATTLE)
 	_build_ui()
 	_start_battle()
 
 
 func _exit_tree() -> void:
-	if _input_pushed:
-		_input_pushed = false
-		InputMode.pop(InputMode.BATTLE)
+	if _mode_token != 0:
+		InputMode.release(_mode_token) # releases exactly our entry, even under a menu
+		_mode_token = 0
 
 
 # ---------------------------------------------------------------- public hooks
@@ -98,6 +102,16 @@ func engine() -> BattleEngine:
 
 func is_animating() -> bool:
 	return _phase == Phase.ANIMATING
+
+
+## Seed this battle actually used (for replaying a bug report).
+func seed_used() -> int:
+	return _seed_used
+
+
+## How many actions `unit` has performed this battle (test hook).
+func action_count(unit: BattleUnit) -> int:
+	return int(_action_counts.get(unit, 0))
 
 
 func auto_play_party(on: bool) -> void:
@@ -172,6 +186,17 @@ func press_continue() -> void:
 # ---------------------------------------------------------------- setup
 
 func _start_battle() -> void:
+	# Reset ALL flow state before building the new engine (M05 review #5): a retry must never
+	# inherit Phase.END, timers or a half-made selection.
+	_phase = Phase.ANIMATING
+	_timer = 0.0
+	_menu_kind = &"main"
+	_menu_index = 0
+	_menu_actor = null
+	_pending_ability = null
+	_target_list.clear()
+	_target_index = 0
+	_action_counts.clear()
 	if _arena:
 		_arena.queue_free()
 	_queue.clear()
@@ -192,8 +217,11 @@ func _start_battle() -> void:
 	else:
 		_party_defs.append_array(party_override)
 	var bal: BattleBalance = load(BALANCE_PATH) as BattleBalance
-	var seed_value: int = rng_seed if rng_seed != 0 else randi()
-	_engine = BattleEngine.new(_party_defs, encounter, opening, seed_value, bal, items)
+	if _party_defs.is_empty():
+		push_warning("BattleController: no party members; using Humaid")
+		_party_defs.append(load("res://data/characters/humaid.tres") as CharacterDef)
+	_seed_used = randi() if randomize_seed else rng_seed
+	_engine = BattleEngine.new(_party_defs, encounter, opening, _seed_used, bal, items)
 	_build_arena()
 	_rebuild_party_rows()
 	_victory_panel.hide()
@@ -476,6 +504,13 @@ func _start_next_turn() -> void:
 		_timer = ENEMY_PAUSE
 		_queue = [{"type": &"_enemy_turn"}]
 		return
+	if not _engine.can_act(actor):
+		# Nothing usable (M05 review #1): pass automatically instead of showing a dead menu.
+		_phase = Phase.ANIMATING
+		_queue.clear()
+		_queue.append_array(_engine.pass_turn(actor))
+		_timer = 0.0
+		return
 	if _auto:
 		_phase = Phase.ANIMATING
 		_timer = 0.1
@@ -541,6 +576,8 @@ func _render_menu() -> void:
 
 
 func _unhandled_input(event: InputEvent) -> void:
+	if InputMode.current() != InputMode.BATTLE:
+		return # an overlay (pause menu) owns input
 	if _phase == Phase.MENU or _phase == Phase.SUBMENU:
 		var entries: Array[Dictionary] = menu_entries(_menu_kind)
 		if event.is_action_pressed("ui_down"):
@@ -578,7 +615,11 @@ func _unhandled_input(event: InputEvent) -> void:
 
 func _confirm_menu() -> void:
 	var entries: Array[Dictionary] = menu_entries(_menu_kind)
-	if _menu_index < 0 or _menu_index >= entries.size() or not bool(entries[_menu_index]["enabled"]):
+	if _menu_index < 0 or _menu_index >= entries.size():
+		return
+	if not bool(entries[_menu_index]["enabled"]):
+		_set_message("Can't use that right now.") # explain instead of silently ignoring
+		_render_menu()
 		return
 	var e: Dictionary = entries[_menu_index]
 	if e.has("submenu"):
@@ -629,6 +670,13 @@ func _clear_markers() -> void:
 func _execute(ability: AbilityDef, targets: Array[BattleUnit]) -> void:
 	var is_all: bool = ability.target in [&"all_enemies", &"all_allies"]
 	var events: Array[Dictionary] = _engine.act(_menu_actor, ability, targets)
+	if events.is_empty():
+		# The engine rejected it (M05 review #4): stay in the menu, rebuilt from current state.
+		_clear_markers()
+		_set_message("Can't do that right now.")
+		_open_main_menu(_menu_actor)
+		return
+	_action_counts[_menu_actor] = action_count(_menu_actor) + 1
 	_menu_panel.hide()
 	_phase = Phase.ANIMATING
 	_queue.clear()
@@ -720,8 +768,12 @@ func _play_event(ev: Dictionary) -> float:
 			return EVENT_DELAY
 		&"skip":
 			var a: BattleUnit = ev["actor"]
-			_popup(a, "Stunned!", Color(1.0, 0.85, 0.3), 1.0)
-			_set_message("%s is stunned and loses the turn!" % a.def.display_name)
+			if ev.get("reason", &"") == &"stun":
+				_popup(a, "Stunned!", Color(1.0, 0.85, 0.3), 1.0)
+				_set_message("%s is stunned and loses the turn!" % a.def.display_name)
+			else:
+				_popup(a, "...", Color(0.8, 0.8, 0.85), 0.9)
+				_set_message("%s has nothing to do and waits." % a.def.display_name)
 			return EVENT_DELAY
 		&"round":
 			_turn_label.text = "Round %d" % int(ev["round"])
@@ -846,7 +898,8 @@ func _enter_end(outcome: StringName) -> void:
 		_victory_panel.show()
 		_continue_buttons[0].grab_focus()
 	else:
-		(_defeat_panel.get_child(0).get_node("Title") as Label).text = "%s falls..." % _party_defs[0].display_name
+		var title: String = "%s falls..." % _party_defs[0].display_name if not _party_defs.is_empty() else "The party falls..."
+		(_defeat_panel.get_child(0).get_node("Title") as Label).text = title
 		(_defeat_panel.get_child(0).get_node("Body") as Label).text = "The echoes close in."
 		_defeat_panel.show()
 		_continue_buttons[1].grab_focus()
@@ -868,9 +921,10 @@ func _on_continue() -> void:
 func _on_retry() -> void:
 	if _phase != Phase.END:
 		return
-	if rng_seed != 0:
-		rng_seed += 1
+	if not randomize_seed:
+		rng_seed += 1 # a different but reproducible retry
 	_auto_continue_timer = -1.0
+	_ended_outcome = &""
 	_start_battle()
 
 

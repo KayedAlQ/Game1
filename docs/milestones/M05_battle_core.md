@@ -21,7 +21,7 @@ A working turn-based battle: party vs enemies, turn order by speed, Attack / Ski
 - [x] Seeded RNG so tests are deterministic
 - [x] Test data: Humaid + 2 placeholder allies vs 2 'rot-crawler' enemies
 - [x] `tools/check.sh` green; screenshots checked
-- [x] Codex review prompt written (review pending) (`docs/reviews/M05_codex_prompt.md`), review run, findings checked
+- [x] Codex review prompt written; review run; 8 findings verified & fixed (`docs/reviews/M05_codex_review.md`) (`docs/reviews/M05_codex_prompt.md`), review run, findings checked
 - [x] `docs/PROGRESS.md` updated; commit + push; STOP for Kayed's playtest
 
 ## Build notes (2026-12-01)

@@ -4,3 +4,11 @@
 
 [resource]
 script = ExtResource("1_eamh7")
+variance = 0.1
+crit_chance = 0.05
+crit_mult = 1.5
+weak_mult = 1.5
+resist_mult = 0.5
+guard_mult = 0.5
+stun_turns = 1
+heal_magic_scale = 0.1

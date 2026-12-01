@@ -10,6 +10,7 @@ var battle: BattleController
 func before_each() -> void:
 	battle = BATTLE.instantiate() as BattleController
 	battle.auto_route = false
+	battle.randomize_seed = false
 	battle.rng_seed = 5
 	battle.anim_speed = 12.0
 	add_child_autofree(battle)

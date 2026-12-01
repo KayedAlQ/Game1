@@ -24,6 +24,7 @@ func after_each() -> void:
 func _make(seed_value: int = 5) -> BattleController:
 	var b: BattleController = BATTLE.instantiate()
 	b.auto_route = false
+	b.randomize_seed = false
 	b.rng_seed = seed_value
 	b.anim_speed = 12.0
 	return b

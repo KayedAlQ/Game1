@@ -7,6 +7,7 @@ signal back_requested
 
 const DEBUG_SLOT: int = 1
 
+var _mode_token: int = 0 ## InputMode owner token while open (0 = not holding one)
 var _snapshot: Image ## gameplay frame captured BEFORE the menu is drawn (save thumbnail)
 var _panel: PanelContainer
 var _status: Label
@@ -26,17 +27,18 @@ func is_open() -> bool:
 
 
 func open() -> void:
+	if is_open():
+		return # idempotent
 	_status.text = ""
 	_snapshot = _capture_gameplay_frame()
 	_panel.visible = true
 	get_tree().paused = true
-	InputMode.push(InputMode.MENU)
+	_mode_token = InputMode.push(InputMode.MENU)
 	_resume.grab_focus()
 
 
 func close() -> void:
-	if _panel.visible:
-		InputMode.pop(InputMode.MENU)
+	_release_mode()
 	_panel.visible = false
 	get_tree().paused = false
 
@@ -47,9 +49,15 @@ func back_button() -> Button:
 
 ## Pause ownership ends with the menu (M04 review #8): never leave the next scene frozen.
 func _exit_tree() -> void:
+	_release_mode()
 	if is_open():
-		InputMode.pop(InputMode.MENU)
 		get_tree().paused = false
+
+
+func _release_mode() -> void:
+	if _mode_token != 0:
+		InputMode.release(_mode_token)
+		_mode_token = 0
 
 
 func _capture_gameplay_frame() -> Image:

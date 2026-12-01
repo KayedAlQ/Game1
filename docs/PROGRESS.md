@@ -36,7 +36,9 @@
 - **M05 · Battle core (2026-12-01):** Persona-style turn-based battles: speed order, advantage/ambush,
   Attack/Skills/Items/Guard, Grit costs, stun, weak/resist, crits, seeded RNG, enemy AI, victory (XP+loot)
   and defeat screens; shipped data (Humaid, Mahra, Kayed vs 2 Rot-crawlers); InputMode scoping.
-  Playtest changes: tougher crawlers, faster pacing, third-person battle camera, no Grit refill. 130 tests.
+  Playtest changes: tougher crawlers, faster pacing, over-the-shoulder camera, no Grit refill, WASD menus.
+  Codex review: 8 findings fixed (InputMode owner tokens, auto-pass, data validation, explicit balance file,
+  safe retry). 143 tests.
 
 ## Next
 - Kayed: follow docs/TOOLING.md §2 on the PC and confirm the Blender/Godot MCP tests pass.
@@ -45,7 +47,7 @@
 - Kayed: playtest M02 (Shader lab), Codex review done ✅.
 - M03 playtest ✅ (Kayed, 2026-12-01: camera speed and stairs fixed, "all is good"). Codex review done ✅.
 - Kayed: playtest M04 (pause menu save/load in the courtyard). Codex review done ✅.
-- Kayed: playtest M05 (Battle test) + run `docs/reviews/M05_codex_prompt.md`.
+- M05 playtest ✅ + Codex review ✅.
 - Then **M06 · Field encounters** on "next".
 
 ## Known issues

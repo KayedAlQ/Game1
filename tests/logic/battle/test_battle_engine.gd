@@ -136,3 +136,65 @@ func test_knocked_out_target_is_not_valid() -> void:
 	e.state.enemies()[0].hp = 0
 	var humaid: BattleUnit = e.current_actor()
 	assert_eq(e.valid_targets(humaid, hit).size(), 1)
+
+
+# --- M05 Codex review regressions ---
+
+func test_multi_target_finisher_ends_cleanly() -> void:
+	# Review #8: a final all-enemies hit that KOs both queued enemies.
+	var sweep: AbilityDef = F.ability("sweep", &"skill", 999, &"all_enemies")
+	var party: Array[CharacterDef] = [F.character("humaid", 60, 12, 6, 9, [sweep])]
+	var foes: Array[EnemyDef] = [F.enemy("a", 5, 1, 1, 1, [hit]), F.enemy("b", 5, 1, 1, 1, [hit])]
+	var e := BattleEngine.new(party, F.encounter(foes), &"normal", 1, F.flat_balance(), {})
+	var events: Array[Dictionary] = e.act(e.current_actor(), sweep, [])
+	var kos: int = events.filter(func(ev: Dictionary) -> bool: return ev["type"] == &"ko").size()
+	var ends: int = events.filter(func(ev: Dictionary) -> bool: return ev["type"] == &"end").size()
+	var rounds: int = events.filter(func(ev: Dictionary) -> bool: return ev["type"] == &"round").size()
+	assert_eq(kos, 2)
+	assert_eq(ends, 1)
+	assert_eq(rounds, 0, "no new round after the battle ended")
+	assert_eq(e.outcome(), &"victory")
+
+
+func test_party_member_with_no_legal_action_can_pass() -> void:
+	# Review #1: a party member with nothing affordable used to stall the fight.
+	var party: Array[CharacterDef] = [F.character("humaid", 60, 12, 6, 9, [bash])]
+	var foes: Array[EnemyDef] = [F.enemy("crawler", 500, 1, 6, 5, [hit])]
+	var e := BattleEngine.new(party, F.encounter(foes), &"normal", 1, F.flat_balance(), {})
+	var humaid: BattleUnit = e.current_actor()
+	humaid.grit = 0
+	assert_false(e.can_act(humaid))
+	var events: Array[Dictionary] = e.pass_turn(humaid)
+	assert_true(events.any(func(ev: Dictionary) -> bool: return ev["type"] == &"skip" and ev["reason"] == &"no_action"))
+	assert_ne(e.current_actor(), humaid, "the turn moved on")
+
+
+func test_enemy_with_no_legal_action_skips_with_reason() -> void:
+	var pricey: AbilityDef = F.ability("pricey", &"skill", 10, &"single_enemy", 99)
+	var party: Array[CharacterDef] = [F.character("humaid", 60, 12, 6, 1, [hit])]
+	var foes: Array[EnemyDef] = [F.enemy("crawler", 500, 1, 6, 9, [pricey])]
+	var e := BattleEngine.new(party, F.encounter(foes), &"normal", 1, F.flat_balance(), {})
+	var events: Array[Dictionary] = e.enemy_turn()
+	assert_true(events.any(func(ev: Dictionary) -> bool: return ev["type"] == &"skip" and ev["reason"] == &"no_action"))
+
+
+func test_invalid_ability_data_is_never_offered() -> void:
+	# Review #2.
+	var bogus_target: AbilityDef = F.ability("bt", &"skill", 10, &"bogus")
+	var bogus_effect: AbilityDef = F.ability("be", &"skill", 10)
+	bogus_effect.effect = &"teleport"
+	var negative: AbilityDef = F.ability("neg", &"skill", 10, &"single_enemy", -3)
+	for a: AbilityDef in [bogus_target, bogus_effect, negative]:
+		assert_ne(a.validate(), "", "%s is invalid" % a.id)
+	assert_eq(hit.validate(), "", "a normal ability is valid")
+	var party: Array[CharacterDef] = [F.character("humaid", 60, 12, 6, 9, [bogus_target, bogus_effect, negative, hit])]
+	var foes: Array[EnemyDef] = [F.enemy("crawler", 500, 1, 6, 5, [hit])]
+	var e := BattleEngine.new(party, F.encounter(foes), &"normal", 1, F.flat_balance(), {})
+	assert_eq(e.available_abilities(e.current_actor()), [hit] as Array[AbilityDef])
+
+
+func test_shipped_balance_stores_its_numbers() -> void:
+	# Review #6: battle.tres used to inherit every value from script defaults.
+	var text: String = FileAccess.get_file_as_string("res://data/balance/battle.tres")
+	for key in ["variance", "crit_chance", "crit_mult", "weak_mult", "resist_mult", "guard_mult", "stun_turns", "heal_magic_scale"]:
+		assert_string_contains(text, key + " =", "%s is written in the shipped file" % key)

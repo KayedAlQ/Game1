@@ -20,7 +20,8 @@ var _pending: Array[Dictionary] = [] ## events produced while advancing (skips, 
 
 func _init(party: Array[CharacterDef], encounter: EncounterDef, opening: StringName = &"normal",
 		seed: int = 0, bal: BattleBalance = null, items: Dictionary = {}) -> void:
-	balance = bal if bal else BattleBalance.new()
+	# Gameplay uses the shipped file; custom balances are for tests (M05 review #6).
+	balance = bal if bal else load(BattleBalance.SHIPPED_PATH) as BattleBalance
 	state.opening = opening
 	state.items = items.duplicate()
 	state.rng.seed = seed
@@ -58,16 +59,35 @@ func result() -> Dictionary:
 	return {"outcome": outcome(), "xp": xp, "loot": loot, "rounds": state.round}
 
 
-## Abilities `unit` can use right now (affordable, items in stock).
+## Abilities `unit` can use right now: valid data, affordable, in stock, with a legal target.
 func available_abilities(unit: BattleUnit) -> Array[AbilityDef]:
 	var out: Array[AbilityDef] = []
 	for a in unit.def.abilities:
+		if a == null or a.validate() != "":
+			continue
 		if a.cost_resource == &"grit" and a.cost > unit.grit:
 			continue
 		if a.item_id != &"" and int(state.items.get(String(a.item_id), state.items.get(a.item_id, 0))) <= 0:
 			continue
+		if valid_targets(unit, a).is_empty():
+			continue
 		out.append(a)
 	return out
+
+
+## True if `unit` has at least one legal action.
+func can_act(unit: BattleUnit) -> bool:
+	return not available_abilities(unit).is_empty()
+
+
+## The current actor gives up its turn because it has no legal action (M05 review #1).
+func pass_turn(unit: BattleUnit) -> Array[Dictionary]:
+	if outcome() != &"ongoing" or unit != current_actor() or can_act(unit):
+		return []
+	_advance()
+	var events: Array[Dictionary] = [{"type": &"skip", "actor": unit, "reason": &"no_action"}]
+	events.append_array(_take_pending())
+	return events
 
 
 func valid_targets(unit: BattleUnit, ability: AbilityDef) -> Array[BattleUnit]:
@@ -116,8 +136,7 @@ func enemy_turn() -> Array[Dictionary]:
 		return []
 	var ability: AbilityDef = BattleAI.choose(unit, self)
 	if ability == null:
-		_advance()
-		return [{"type": &"skip", "actor": unit, "reason": &"no_action"}] + _take_pending()
+		return pass_turn(unit)
 	var targets: Array[BattleUnit] = valid_targets(unit, ability)
 	var pick: Array[BattleUnit] = targets
 	if not (ability.target in [&"all_enemies", &"all_allies"]):

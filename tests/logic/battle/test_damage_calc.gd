@@ -43,7 +43,7 @@ func test_minimum_one_damage() -> void:
 
 
 func test_same_seed_same_result_and_variance_bounded() -> void:
-	var b := BattleBalance.new() # default variance + crits
+	var b: BattleBalance = load("res://data/balance/battle.tres") # shipped variance + crits
 	var hit: AbilityDef = F.ability("hit", &"attack", 20)
 	var a := _unit(F.character("a", 50, 12, 5, 5, [hit]), &"party")
 	var d := _unit(F.enemy("d", 50, 5, 8, 5, [hit]), &"enemy")

@@ -60,9 +60,17 @@ static func encounter(enemies: Array[EnemyDef]) -> EncounterDef:
 	return enc
 
 
-## Balance with no randomness: variance 0, no crits.
+## Balance with no randomness: variance 0, no crits, standard multipliers. Explicit, so tests
+## don't depend on BattleBalance's (neutral) script defaults.
 static func flat_balance() -> BattleBalance:
 	var b := BattleBalance.new()
 	b.variance = 0.0
 	b.crit_chance = 0.0
+	b.crit_mult = 1.5
+	b.weak_mult = 1.5
+	b.resist_mult = 0.5
+	b.guard_mult = 0.5
+	b.grit_regen = 0
+	b.stun_turns = 1
+	b.heal_magic_scale = 0.1
 	return b
