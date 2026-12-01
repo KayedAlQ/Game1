@@ -30,5 +30,5 @@ void fragment() {
 	float u = palette_index >= 0 ? (float(palette_index) + 0.5) / float(palette_size) : UV.x;
 	vec3 base = texture(palette, vec2(u, 0.5)).rgb;
 	vec3 col = mix(base * 0.45, ink, ink_mix);
-	ALBEDO = mix(col, vec3(0.32, 0.31, 0.33), withered * 0.6);
+	ALBEDO = mix(col, vec3(0.08, 0.06, 0.09), withered * 0.6); // withered outlines go near-charcoal
 }

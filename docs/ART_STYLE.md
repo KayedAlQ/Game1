@@ -10,7 +10,9 @@
 - Emirati heritage details: *al sadu* weave patterns, *talli* embroidery, falconry gear,
   the *battoola* on older women, dallah coffee pots, Al Ain-style aflaj.
 - Town palette: warm sand, terracotta, palm green, turquoise/teal tile, indigo, brass/gold.
-- Withered: bone-white, ash grey, bruised violet fog.
+- Withered [Kayed, M02 playtest]: **darker and higher-contrast, not washed out**: ash and charcoal,
+  deepened shadows (gaunt, hollow shapes), ~25% of the original hue survives as a sickly tint,
+  near-charcoal outlines; bruised-violet fog.
 
 ## Mood
 Cosy-but-adventurous. Warm, saturated, hand-crafted. A world that feels lived-in

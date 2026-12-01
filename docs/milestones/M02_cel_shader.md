@@ -31,6 +31,7 @@ Our look in its rawest form: a toon shader with 2–3 hard bands and cool tinted
   (ink_mix 0.5). Shadows on warm colours went brown because a multiplicative tint can't add blue to
   yellow → added an **additive cool glaze** (`shadow_glaze`) in shaded bands → violet shadows.
 - **After Codex review:** API is now `ToonMaterial.material/outline_material/apply/set_group_withered`; outlines are shadowless child hulls; key vs fill lighting; render tests in the gate; sun shadow bias 0.15 / normal bias 2.5 (fixes acne).
+- **Kayed playtest note:** withered was too desaturated/washed out → now darker ash + charcoal, deepened shadow bands (contrast up), 25% hue survives, near-charcoal outlines.
 - Known limit: inverted hull needs smooth normals; real models (M36) must export smoothed normals
   (or a custom outline-normal attribute) on hard-edged meshes.
 - Outline cost: toggle **Outlines** in the lab and read draw calls/frame time in the overlay.
