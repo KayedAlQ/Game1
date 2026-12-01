@@ -57,6 +57,8 @@
   you to the saved spot. Town (courtyard) got a home safe spot. 193 tests.
   Playtest 4 (Kayed): HP carries too; D&D-style rests — short rest at dungeon safe spots (3 per delve, +50% HP and
   Grit), long rest = back to town or sleep at home (full, next day). Save schema v5 (delve). 196 tests.
+  Playtest 5 (Kayed): rests confirmed working. Ally targeting (Date Cake) was unreadable → camera turns to face the
+  party, prompt line "Date Cake → Mahra (HP x/y)", target's panel outlined green with ». 197 tests.
 
 ## Next
 - Kayed: follow docs/TOOLING.md §2 on the PC and confirm the Blender/Godot MCP tests pass.

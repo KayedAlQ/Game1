@@ -87,3 +87,23 @@ func test_wasd_navigates_menus() -> void:
 	arrow.physical_keycode = KEY_UP
 	arrow.keycode = KEY_UP
 	assert_true(arrow.is_action(&"ui_up"), "arrow keys still work")
+
+
+func test_item_target_shows_who_gets_it() -> void:
+	await _press(&"ui_down") # Skills
+	await _press(&"ui_down") # Items
+	await _press(&"ui_accept") # open Items
+	await _press(&"ui_accept") # Date Cake → choose an ally
+	var t: BattleUnit = battle.targeted()
+	assert_not_null(t, "choosing a target")
+	assert_eq(t.side, &"party", "date cake targets allies")
+	assert_string_contains(battle.message_text(), t.def.display_name, "the target is named on screen")
+	assert_string_contains(battle.party_row_name(t), "»", "the ally's panel is marked")
+	await _press(&"ui_right")
+	var t2: BattleUnit = battle.targeted()
+	assert_ne(t2, t, "cursor moves to the next ally")
+	assert_string_contains(battle.message_text(), t2.def.display_name)
+	assert_false(battle.party_row_name(t).contains("»"), "old mark cleared")
+	await _press(&"ui_cancel")
+	assert_null(battle.targeted())
+	assert_eq(battle.message_text(), "", "prompt cleared on cancel")

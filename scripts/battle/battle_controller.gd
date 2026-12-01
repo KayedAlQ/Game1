@@ -70,6 +70,7 @@ var _menu_actor: BattleUnit
 var _pending_ability: AbilityDef
 var _target_list: Array[BattleUnit] = []
 var _target_index: int = 0
+var _target_focus: BattleUnit ## highlighted in the party panel while choosing an ally
 
 var _ui: CanvasLayer
 var _party_rows: Dictionary = {} ## BattleUnit → {panel, hp, grit, hp_label, grit_label}
@@ -146,6 +147,20 @@ func retry_button() -> Button:
 	return _retry_button
 
 
+func _target_panel_style() -> StyleBoxFlat:
+	var sb := StyleBoxFlat.new()
+	sb.bg_color = Color(0.12, 0.32, 0.18, 0.95)
+	sb.border_color = Color(0.5, 1.0, 0.6)
+	sb.set_border_width_all(4)
+	sb.set_corner_radius_all(4)
+	return sb
+
+
+## The name label of `u`'s party panel (tests).
+func party_row_name(u: BattleUnit) -> String:
+	return (_party_rows[u]["name"] as Label).text if _party_rows.has(u) else ""
+
+
 func message_text() -> String:
 	return _message.text
 
@@ -203,6 +218,7 @@ func _start_battle() -> void:
 	_menu_actor = null
 	_pending_ability = null
 	_target_list.clear()
+	_target_focus = null
 	_target_index = 0
 	_action_counts.clear()
 	if _arena:
@@ -497,8 +513,15 @@ func _refresh_party_panel() -> void:
 		(r["grit_label"] as Label).text = "Grit %d/%d" % [u.grit, u.def.max_grit]
 		var panel := r["panel"] as PanelContainer
 		var current: bool = u == actor and _phase != Phase.END
-		panel.self_modulate = Color(1.0, 0.9, 0.4) if current else (Color(1, 1, 1) if u.alive() else Color(0.5, 0.5, 0.5))
-		(r["name"] as Label).text = ("▶ " if current else "") + u.def.display_name
+		var targeted_ally: bool = u == _target_focus
+		if targeted_ally:
+			panel.add_theme_stylebox_override("panel", _target_panel_style()) # green: receiving it
+			panel.self_modulate = Color(1, 1, 1)
+		else:
+			panel.remove_theme_stylebox_override("panel")
+			panel.self_modulate = Color(1.0, 0.9, 0.4) if current else (Color(1, 1, 1) if u.alive() else Color(0.5, 0.5, 0.5))
+		var prefix: String = "» " if targeted_ally else ("▶ " if current else "")
+		(r["name"] as Label).text = prefix + u.def.display_name
 
 
 func _set_message(text: String) -> void:
@@ -620,7 +643,10 @@ func _unhandled_input(event: InputEvent) -> void:
 		elif event.is_action_pressed("ui_accept"):
 			_confirm_target()
 		elif event.is_action_pressed("ui_cancel"):
-			_clear_markers()
+			var was_ally: bool = _target_focus != null
+			_end_targeting()
+			if was_ally:
+				_focus_camera(_menu_actor)
 			_phase = Phase.SUBMENU if _menu_kind != &"main" else Phase.MENU
 			_menu_panel.show()
 			_render_menu()
@@ -668,13 +694,51 @@ func _move_target(dir: int) -> void:
 	_show_target_marker()
 
 
+## Shows who is targeted: 3D marker, a text line (name + HP) and, for allies, a highlighted
+## party panel with the camera turned to face the party (M06 playtest: "no way to tell who I'm
+## giving the date cake to").
 func _show_target_marker() -> void:
 	_clear_markers()
-	(_markers[_target_list[_target_index]] as Label3D).visible = true
+	var t: BattleUnit = _target_list[_target_index]
+	(_markers[t] as Label3D).visible = true
+	var on_ally: bool = t.side == &"party"
+	_target_focus = t if on_ally else null
+	_set_message("%s → %s  (HP %d/%d)      ←/→ choose · Enter confirm · Esc back"
+		% [_pending_ability.display_name, t.def.display_name, t.hp, t.def.max_hp])
+	_refresh_party_panel()
+	if on_ally:
+		_focus_camera_on_party()
+
+
+## The unit currently under the target cursor (null when not choosing a target).
+func targeted() -> BattleUnit:
+	return _target_list[_target_index] if _phase == Phase.TARGET and not _target_list.is_empty() else null
+
+
+func _end_targeting() -> void:
+	_clear_markers()
+	_target_focus = null
+	_set_message("")
+	_refresh_party_panel()
+
+
+## Faces the party from the enemy side so ally targets are visible.
+func _focus_camera_on_party() -> void:
+	var cam := get_node_or_null("Camera3D") as Camera3D
+	if cam == null:
+		return
+	var centre := Vector3(PARTY_X, 1.1, 0.0)
+	var from := centre + Vector3(7.0, 2.2, 0.0)
+	var goal := Transform3D(Basis(), from).looking_at(centre, Vector3.UP)
+	if _cam_tween:
+		_cam_tween.kill()
+	_cam_tween = create_tween()
+	_cam_tween.tween_property(cam, "global_transform", goal, CAM_MOVE_TIME / maxf(anim_speed, 0.1)) \
+		.set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
 
 
 func _confirm_target() -> void:
-	_clear_markers()
+	_end_targeting()
 	_execute(_pending_ability, [_target_list[_target_index]] as Array[BattleUnit])
 
 
