@@ -63,3 +63,9 @@ Enemies roam a grey-box dungeon room. Hit one first and you start the battle wit
 - Enemies that spot Humaid stop, show a "!" for 0.6 s, turn to face him, then walk over.
 - Strike = 2.2 m forward lunge (0.16 s) with a stretch/lean; hit check live for the whole lunge.
   Touching an enemy mid-swing counts as striking first (advantage).
+
+## Playtest 2 changes (2026-12-01)
+- Grit carries over between field battles (GameState `vitals`, save schema v3) and refills only at a rest spot
+  (clay water jar on a mat, warm light) near the test room entrance. Battle-test from the boot menu starts full.
+- One action button: Space / E / left click / A. Uses what's in focus, otherwise strikes. F removed; no strike in town.
+- Noted for later: saving only at save points (rest spots, safe spots in town).

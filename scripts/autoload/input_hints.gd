@@ -9,8 +9,8 @@ const STICK_THRESHOLD: float = 0.4
 
 ## action → [keyboard hint, gamepad hint] (Xbox layout)
 const HINTS: Dictionary = {
-	&"interact": ["[E]", "(A)"],
-	&"strike": ["[LMB/F]", "(X)"],
+	&"interact": ["[Space]", "(A)"],
+	&"strike": ["[Space/Click]", "(A)"], ## same button as interact when nothing is in focus
 	&"run": ["[Shift]", "(RB)"],
 	&"pause": ["[Esc]", "(Start)"],
 	&"cam_recenter": ["[R]", "(R3)"],

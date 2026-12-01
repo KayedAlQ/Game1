@@ -60,7 +60,7 @@ offset_top = -40.0
 offset_right = 1400.0
 offset_bottom = -14.0
 grow_vertical = 0
-text = "WASD/stick move · Shift/RB run · LMB/F/X strike · mouse/right stick camera · R/R3 recenter · Esc pause"
+text = "WASD/stick move · Shift/RB run · Space/Click/A strike or use · mouse/right stick camera · R/R3 recenter · Esc pause"
 
 [node name="MessageLabel" type="Label" parent="UI"]
 unique_name_in_owner = true

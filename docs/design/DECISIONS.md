@@ -19,3 +19,6 @@ Decisions made outside the GDD conversation, with dates. The GDD (Phase 2) will 
 | 2026-12-01 | **Grit doesn't refill during a fight** (balance grit_regen 0); between-battle recovery designed in M14/M18. | Kayed |
 | 2026-12-01 | **Battle camera:** third person, behind + above the acting hero, over the party toward the enemies. | Kayed |
 | 2026-12-01 | **Pair attacks:** designed (GDD v1.3 §1.2c). Gauge + follow-ups; romance tier equal (Kayed+George, Humaid+Mahra, Humaid+Obaid); Humaid pairs with every fighter; Mahra+Alyazia; Obaid boosts all pairs; freed Maitha buffs the party through Obaid. | Kayed |
+| 2026-12-01 | **Grit carries between field battles** and refills only at rest spots (water jars in the dungeon). Saved in `vitals` (save schema v3). HP still starts full each fight for now. | Kayed |
+| 2026-12-01 | **Saving only at save points** (like safe rooms): rest spots in the dungeon + fixed spots in town (e.g. Humaid's home). The pause-menu save is a dev convenience until the save-point milestone; then it becomes read-only (load/quit). | Kayed |
+| 2026-12-01 | **One action button** (Space / E / left click / A): interacts with what's in focus, otherwise swings the hammer (dungeon only). F removed. | Kayed |

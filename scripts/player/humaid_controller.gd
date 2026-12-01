@@ -21,6 +21,8 @@ const STRIKE_RADIUS: float = 0.9
 const ENEMY_MASK: int = 4
 
 @export var camera_rig: CameraRig
+## The action button swings the hammer when nothing is in focus (off in town).
+@export var strike_enabled: bool = true
 
 ## Gameplay input on/off (e.g. while a menu or dialogue is open). Turning it off clears focus.
 var input_enabled: bool = true:
@@ -203,19 +205,25 @@ func _physics_process(delta: float) -> void:
 	_update_focus()
 
 
+## One action button (M06 playtest): interact with what's in focus, otherwise strike.
 func _unhandled_input(event: InputEvent) -> void:
-	if input_enabled and InputMode.is_explore() and event.is_action_pressed("strike"):
-		get_viewport().set_input_as_handled()
-		strike()
-		return
 	if not (input_enabled and InputMode.is_explore() and event.is_action_pressed("interact")):
 		return
-	if _focused == null or not is_instance_valid(_focused) or not _can_see(_focused):
+	# A click that only grabs the mouse for the camera is not an action.
+	if event is InputEventMouseButton and Input.mouse_mode != Input.MOUSE_MODE_CAPTURED:
 		return
 	get_viewport().set_input_as_handled() # one press, one activation
-	var target: Interactable = _focused
-	target.interact(self)
-	interacted_with.emit(target)
+	do_action()
+
+
+## What the action button does right now (also the test hook).
+func do_action() -> void:
+	if _focused != null and is_instance_valid(_focused) and _can_see(_focused):
+		var target: Interactable = _focused
+		target.interact(self)
+		interacted_with.emit(target)
+	elif strike_enabled:
+		strike()
 
 
 ## Step-up assist (M03 playtest fix). When a short riser blocks horizontal motion, a ray cast

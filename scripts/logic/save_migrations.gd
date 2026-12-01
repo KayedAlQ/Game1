@@ -8,10 +8,11 @@ extends RefCounted
 ##   v1: envelope {schema_version, game_version, saved_at, state}; no inner version key;
 ##       state has "player".
 ##   v2 (M06): state has "world": {"defeated": {}}.
+##   v3 (M06 playtest): state has "vitals": {} (Grit carried between battles).
 ## Anything else is UNKNOWN (damaged or foreign) and is refused, never treated as legacy
 ## (M04 review #6: "{}" used to load as v0 and wipe progress).
 
-const CURRENT: int = 2
+const CURRENT: int = 3
 const UNKNOWN: int = -1
 
 
@@ -51,6 +52,8 @@ static func migrate(data: Dictionary) -> Dictionary:
 				env = _v0_to_v1(env)
 			1:
 				env = _v1_to_v2(env)
+			2:
+				env = _v2_to_v3(env)
 			_:
 				return {} # no path from this version
 		version += 1
@@ -72,5 +75,13 @@ static func _v1_to_v2(env: Dictionary) -> Dictionary:
 	var state: Dictionary = env["state"]
 	if not state.has("world"):
 		state["world"] = {"defeated": {}}
+	env["state"] = state
+	return env
+
+
+static func _v2_to_v3(env: Dictionary) -> Dictionary:
+	var state: Dictionary = env["state"]
+	if not state.has("vitals"):
+		state["vitals"] = {}
 	env["state"] = state
 	return env

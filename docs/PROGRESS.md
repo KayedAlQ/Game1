@@ -48,6 +48,9 @@
   faster than Humaid walks, wide rear arc, no strike reach). Fixed: chase 3.6 → 2.9 m/s (below walk 3.2), rear
   arc 120° → 135°, "!" alert (0.6 s, turns to face, then walks over), 2.2 m strike lunge with stretch, contact
   mid-swing = advantage. 173 tests.
+  Playtest 2 (Kayed): Grit kept between fights and refilled only at rest spots (new water-jar rest spot; save
+  schema v3 "vitals" + migration); one action button Space/E/click/A (use, else strike), F removed. Wants saving
+  only at save points later (recorded in DECISIONS). 184 tests.
 
 ## Next
 - Kayed: follow docs/TOOLING.md §2 on the PC and confirm the Blender/Godot MCP tests pass.

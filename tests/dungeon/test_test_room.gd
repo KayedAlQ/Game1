@@ -66,3 +66,33 @@ func test_return_from_victory_places_humaid_invulnerable_and_removes_enemy() -> 
 	assert_true(h.is_invulnerable())
 	assert_null(room.enemy(&"crawler_b"))
 	assert_true(SceneRouter.pending_return().is_empty(), "return point consumed")
+
+
+func test_rest_spot_refills_grit() -> void:
+	GameState.reset()
+	var room := _room()
+	var humaid: CharacterDef = load("res://data/characters/humaid.tres")
+	PartyVitals.set_grit(humaid, 1)
+	var spot: RestSpot = room.rest_spot()
+	assert_not_null(spot)
+	spot.interact(room.humaid())
+	assert_eq(PartyVitals.grit(humaid), humaid.max_grit)
+	GameState.reset()
+
+
+func test_action_button_uses_focus_else_strikes() -> void:
+	var room := _room()
+	var h: HumaidController = room.humaid()
+	var spot: RestSpot = room.rest_spot()
+	h.global_position = spot.global_position + Vector3(1.2, 0.05, 0)
+	await wait_physics_frames(4)
+	assert_eq(h.focused_interactable(), spot, "the jar is in focus")
+	watch_signals(h)
+	h.do_action()
+	assert_signal_emitted(h, "interacted_with")
+	assert_false(h.is_dashing(), "using the jar is not a swing")
+	h.global_position = Vector3(6, 0.05, 9)
+	await wait_physics_frames(4)
+	assert_null(h.focused_interactable())
+	h.do_action()
+	assert_true(h.is_dashing(), "nothing in focus: swing")

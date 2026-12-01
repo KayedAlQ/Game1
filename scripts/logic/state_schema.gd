@@ -24,6 +24,7 @@ static func defaults() -> Dictionary:
 		"bonds": {},
 		"player": {},
 		"world": {"defeated": {}}, ## v2 (M06): scene path → [defeated field-enemy ids]
+		"vitals": {}, ## v3 (M06 playtest): character id → {"grit": n}; missing = full
 	}
 
 
@@ -70,6 +71,12 @@ static func validate(state: Variant) -> String:
 		for id: Variant in defeated[scene]:
 			if typeof(id) != TYPE_STRING:
 				return "world.defeated ids must be text"
+	for id: Variant in state["vitals"]:
+		var v: Variant = state["vitals"][id]
+		if typeof(v) != TYPE_DICTIONARY:
+			return "vitals entries must be objects"
+		if (v as Dictionary).has("grit") and (typeof(v["grit"]) != TYPE_INT or int(v["grit"]) < 0):
+			return "vitals grit must be a whole number ≥ 0"
 	return ""
 
 

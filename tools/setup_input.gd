@@ -10,8 +10,8 @@ func _initialize() -> void:
 		"move_left": [_key(KEY_A), _key(KEY_LEFT), _axis(JOY_AXIS_LEFT_X, -1.0)],
 		"move_right": [_key(KEY_D), _key(KEY_RIGHT), _axis(JOY_AXIS_LEFT_X, 1.0)],
 		"run": [_key(KEY_SHIFT), _button(JOY_BUTTON_LEFT_STICK), _button(JOY_BUTTON_RIGHT_SHOULDER)],
-		"interact": [_key(KEY_E), _button(JOY_BUTTON_A)],
-		"strike": [_mouse(MOUSE_BUTTON_LEFT), _key(KEY_F), _button(JOY_BUTTON_X)],
+		# One action button (M06 playtest): uses what Humaid faces, otherwise swings the hammer.
+		"interact": [_key(KEY_SPACE), _key(KEY_E), _mouse(MOUSE_BUTTON_LEFT), _button(JOY_BUTTON_A)],
 		"cam_left": [_axis(JOY_AXIS_RIGHT_X, -1.0)],
 		"cam_right": [_axis(JOY_AXIS_RIGHT_X, 1.0)],
 		"cam_up": [_axis(JOY_AXIS_RIGHT_Y, -1.0)],
@@ -23,6 +23,9 @@ func _initialize() -> void:
 	}
 	for action: String in map:
 		ProjectSettings.set_setting("input/" + action, {"deadzone": 0.15, "events": map[action]})
+	for retired: String in ["strike"]: # merged into "interact" (M06 playtest)
+		if ProjectSettings.has_setting("input/" + retired):
+			ProjectSettings.set_setting("input/" + retired, null)
 	# Menus & battle use Godot's built-in ui_* actions. Keep their defaults (arrows, Enter/Space,
 	# Esc, D-pad, stick) and ADD WASD so menus work from the movement keys (M05 playtest).
 	var ui_extra: Dictionary = {

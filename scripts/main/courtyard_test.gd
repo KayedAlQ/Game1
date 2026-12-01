@@ -24,6 +24,7 @@ var _crate: Interactable
 
 
 func _ready() -> void:
+	(%Humaid as HumaidController).strike_enabled = false # no hammer swings in town
 	_build_world()
 	_message.modulate.a = 0.0
 	pause_menu = PauseMenu.new()

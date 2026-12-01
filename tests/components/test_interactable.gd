@@ -25,7 +25,7 @@ func test_focus_toggles_label() -> void:
 func test_label_text() -> void:
 	var it := _make()
 	it.prompt_text = "Open it"
-	assert_eq((it.get_node("Label3D") as Label3D).text, "[E] Open it")
+	assert_eq((it.get_node("Label3D") as Label3D).text, "[Space] Open it")
 
 
 func test_interact_emits_with_caller() -> void:
@@ -117,4 +117,4 @@ func test_prompt_shows_active_device_binding() -> void:
 	InputHints.set_device(InputHints.GAMEPAD)
 	assert_string_starts_with(it.prompt_label().text, "(A)")
 	InputHints.set_device(InputHints.KEYBOARD)
-	assert_string_starts_with(it.prompt_label().text, "[E]")
+	assert_string_starts_with(it.prompt_label().text, "[Space]")

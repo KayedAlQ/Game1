@@ -47,6 +47,8 @@ var _phase: Phase = Phase.ANIMATING
 var _auto: bool = false
 var _mode_token: int = 0 ## InputMode owner token (M05 review #7)
 var _from_field: bool = false ## launched by SceneRouter.start_battle (M06)
+## Grit comes from / goes back to PartyVitals (true for field battles; tests may set it).
+var carry_vitals: bool = false
 var _seed_used: int = -1
 var _action_counts: Dictionary = {} ## BattleUnit → actions performed (test hook)
 var _finished_emitted: bool = false
@@ -88,6 +90,7 @@ func _ready() -> void:
 	var setup: Dictionary = SceneRouter.take_pending_battle()
 	if not setup.is_empty():
 		_from_field = true
+		carry_vitals = true
 		encounter = setup["encounter"]
 		opening = setup["opening"]
 	_build_ui()
@@ -227,7 +230,10 @@ func _start_battle() -> void:
 		push_warning("BattleController: no party members; using Humaid")
 		_party_defs.append(load("res://data/characters/humaid.tres") as CharacterDef)
 	_seed_used = randi() if randomize_seed else rng_seed
-	_engine = BattleEngine.new(_party_defs, encounter, opening, _seed_used, bal, items)
+	# From the field, Grit carries over between fights and only refills at rest spots (M06
+	# playtest). A retry re-reads the same saved value, so it starts exactly like the first try.
+	var start_grit: Dictionary = PartyVitals.start_grit(_party_defs) if carry_vitals else {}
+	_engine = BattleEngine.new(_party_defs, encounter, opening, _seed_used, bal, items, start_grit)
 	_build_arena()
 	_rebuild_party_rows()
 	_victory_panel.hide()
@@ -923,6 +929,9 @@ func _on_continue() -> void:
 		return
 	_finished_emitted = true
 	_auto_continue_timer = -1.0
+	if carry_vitals and _result.get("outcome") == &"victory":
+		for u in _engine.state.party():
+			PartyVitals.set_grit(u.def, u.grit)
 	EventBus.battle_finished.emit(_result)
 	finished.emit(_result)
 	if _from_field:

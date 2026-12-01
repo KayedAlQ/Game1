@@ -84,3 +84,30 @@ func test_defeat_shows_game_over_panel() -> void:
 	assert_eq(_results[0]["outcome"], &"defeat")
 	assert_true(b.defeat_panel().visible, "defeat panel shown")
 	assert_false(b.victory_panel().visible)
+
+
+func test_field_battle_uses_and_keeps_carried_grit() -> void:
+	GameState.reset()
+	var humaid: CharacterDef = load("res://data/characters/humaid.tres")
+	PartyVitals.set_grit(humaid, 3)
+	var b := _make()
+	b.carry_vitals = true
+	add_child(b)
+	assert_eq(b.engine().state.party()[0].grit, 3, "starts with what he walked in with")
+	b.auto_play_party(true)
+	await wait_for_signal(b.finished, 30.0)
+	assert_lte(PartyVitals.grit(humaid), 3, "never refilled by a fight")
+	assert_true((GameState.data["vitals"] as Dictionary).has("humaid"), "written back")
+	b.free()
+	GameState.reset()
+
+
+func test_test_battle_from_menu_starts_full() -> void:
+	GameState.reset()
+	var humaid: CharacterDef = load("res://data/characters/humaid.tres")
+	PartyVitals.set_grit(humaid, 3)
+	var b := _make()
+	add_child(b)
+	assert_eq(b.engine().state.party()[0].grit, humaid.max_grit)
+	b.free()
+	GameState.reset()

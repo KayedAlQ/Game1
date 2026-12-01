@@ -13,11 +13,14 @@ const GROUP: StringName = &"dungeon"
 const HALF: float = 13.0
 const RETURN_INVULNERABLE: float = 2.0
 
+const REST_SPOT_POS: Vector3 = Vector3(-3.5, 0.0, 10.5) ## beside the entrance, where Humaid starts
+
 ## Tests turn this off and just watch back_requested.
 var auto_route: bool = true
 var pause_menu: PauseMenu
 var _message_tween: Tween
 var _battle_started: bool = false
+var _rest_spot: RestSpot
 
 @onready var _humaid: HumaidController = %Humaid
 @onready var _message: Label = %MessageLabel
@@ -28,6 +31,11 @@ func _ready() -> void:
 	# (ART_STYLE: dungeons dark and desaturated, one accent: the crawlers' pale eyes).
 	ToonMaterial.set_group_withered(GROUP, 0.55)
 	_build_world()
+	_rest_spot = RestSpot.new()
+	_rest_spot.name = "RestSpot"
+	_rest_spot.position = REST_SPOT_POS
+	add_child(_rest_spot)
+	_rest_spot.rested.connect(func() -> void: show_message("You rest by the water jar. Grit restored."))
 	_message.modulate.a = 0.0
 	pause_menu = PauseMenu.new()
 	add_child(pause_menu)
@@ -50,6 +58,10 @@ func _ready() -> void:
 		_humaid.set_invulnerable(RETURN_INVULNERABLE)
 		if ret.get("victory", false):
 			show_message("Victory!")
+
+
+func rest_spot() -> RestSpot:
+	return _rest_spot
 
 
 func enemies() -> Array[FieldEnemy]:
