@@ -45,6 +45,8 @@ A working turn-based battle: party vs enemies, turn order by speed, Attack / Ski
 - Camera: third person behind + above the acting hero, over the heads toward the enemies; glides per turn;
   party-wide view on enemy turns. Iterated from screenshots (first pass too low: heroes blocked the enemies).
 - Grit doesn't refill during a fight (grit_regen 0).
+- Kayed follow-up: camera a little higher and **over the right shoulder** of the acting hero
+  (offset −2.6, 3.7, +1.2; aim 35% toward the hero's shoulder); enemy turns pull further back (−8.5, 5.4).
 - Tests: Grit stays spent; starter fight is dangerous (median party HP after winning < 75%); camera behind/
   above/facing enemies.
 
