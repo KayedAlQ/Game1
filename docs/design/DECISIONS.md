@@ -16,3 +16,5 @@ Decisions made outside the GDD conversation, with dates. The GDD (Phase 2) will 
 | 2026-11-30 | **Bond skills:** each bond unlocks a unique Humaid battle skill first, then an exploration/town skill at a later tier → backtracking into earlier layers for replay value. In GDD v1.1 §3.1. | Kayed |
 | 2026-12-01 | **Character art technique:** hand-painted 128–256 px textures with painted-in shading under our toon shading; painted faces with texture-swap expressions; ~3–5k tris per character; environments keep palette strips. Toon shader gets a texture mode in M36. | Kayed |
 | 2026-12-01 | **Rule:** reference material from existing games is studied for technique only; never copied, converted or added to the repo. | Kayed |
+| 2026-12-01 | **Grit doesn't refill during a fight** (balance grit_regen 0); between-battle recovery designed in M14/M18. | Kayed |
+| 2026-12-01 | **Battle camera:** third person, behind + above the acting hero, over the party toward the enemies. | Kayed |

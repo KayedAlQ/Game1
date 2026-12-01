@@ -46,3 +46,54 @@ func test_basic_play_wins_but_takes_a_few_rounds() -> void:
 	assert_eq(wins, 20, "the starter fight is always winnable with basic attacks")
 	var avg: float = rounds.reduce(func(a: int, b: int) -> int: return a + b, 0) / float(rounds.size())
 	assert_between(avg, 2.0, 6.0, "not a one-turn stomp, not a slog")
+
+
+func test_grit_does_not_refill_during_a_fight() -> void:
+	# Kayed, M05 playtest: Grit shouldn't refresh in a fight.
+	var bal := load("res://data/balance/battle.tres") as BattleBalance
+	assert_eq(bal.grit_regen, 0)
+	var e := BattleEngine.new(_party(), load("res://data/encounters/crawlers_two.tres"), &"normal", 3, bal, {})
+	var spent: Dictionary = {}
+	for i in 12:
+		if e.outcome() != &"ongoing":
+			break
+		var u: BattleUnit = e.current_actor()
+		if u.side == &"enemy":
+			e.enemy_turn()
+			continue
+		if not spent.has(u):
+			var skill: AbilityDef = u.def.abilities[1]
+			var targets: Array[BattleUnit] = []
+			if skill.target == &"single_enemy":
+				targets.append(e.valid_targets(u, skill)[0])
+			e.act(u, skill, targets)
+			spent[u] = u.grit
+		else:
+			assert_eq(u.grit, spent[u], "%s's Grit stayed spent on a later turn" % u.def.display_name)
+			var strike: AbilityDef = u.def.abilities[0]
+			e.act(u, strike, [e.valid_targets(u, strike)[0]])
+
+
+func test_starter_fight_is_dangerous() -> void:
+	# Kayed, M05 playtest: fights were too gentle. Basic play still wins, but costs real HP.
+	var left: Array[float] = []
+	for seed in 20:
+		var e := BattleEngine.new(_party(), load("res://data/encounters/crawlers_two.tres"), &"normal", seed,
+			load("res://data/balance/battle.tres"), {})
+		for i in 300:
+			if e.outcome() != &"ongoing":
+				break
+			var u: BattleUnit = e.current_actor()
+			if u.side == &"enemy":
+				e.enemy_turn()
+			else:
+				var strike: AbilityDef = u.def.abilities[0]
+				e.act(u, strike, [e.valid_targets(u, strike)[0]])
+		var hp: int = 0
+		var mx: int = 0
+		for u in e.state.party():
+			hp += u.hp
+			mx += u.def.max_hp
+		left.append(float(hp) / mx)
+	left.sort()
+	assert_lt(left[10], 0.75, "median party HP after winning is under 75%")

@@ -1,4 +1,4 @@
-# GAME DESIGN DOCUMENT — v1.1 APPROVED by Kayed (2026-11-30)
+# GAME DESIGN DOCUMENT — v1.2 APPROVED by Kayed (2026-12-01)
 
 > Built system by system with Kayed. **[Kayed]** = Kayed's decision; **[proposal]** = Claude's
 > suggestion. Story source of truth: `docs/story/`. Earlier decisions: `DECISIONS.md`.
@@ -11,6 +11,11 @@
 - **Explore in real time** (third person) through dungeon layers with **visible enemies**.
 - **Field strike:** hit an enemy first on the field → advantage (e.g. a free first turn).
   Get hit first → ambush (enemies act first).
+- **Grit doesn't refill during a fight [Kayed, M05 playtest]:** skills are a real choice; Grit starts
+  full each battle for now; how it recovers between battles (rest, items) is designed with party
+  persistence (M14/M18).
+- **Battle camera [Kayed, M05 playtest]:** third person, behind + above the acting hero, looking over
+  the party toward the enemies; pulls back behind the whole party on enemy turns.
 - **Turn-based party battles:** **3 fighters** at a time from a roster of 5, plus **Obaid**
   as non-combat support behind them.
 
@@ -233,4 +238,5 @@
 
 ## Changelog
 - 2026-11-30 v1.0: approved.
+- 2026-12-01 v1.2: Grit doesn't refill in battle; third-person battle camera (Kayed, M05 playtest).
 - 2026-11-30 v1.1: bond skills (battle first, then exploration, for backtracking); study evenings with Obaid; Humaid's hammer as permanent main weapon (see DECISIONS.md). All Kayed's decisions.

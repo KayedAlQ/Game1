@@ -10,8 +10,13 @@ const PALETTE: Texture2D = preload("res://assets/textures/palettes/town.png")
 const BOOT_SCENE: String = "res://scenes/main/boot.tscn"
 const BALANCE_PATH: String = "res://data/balance/battle.tres"
 const GROUP: StringName = &"battle"
-const EVENT_DELAY: float = 0.35
-const ENEMY_PAUSE: float = 0.6
+const EVENT_DELAY: float = 0.25 ## M05 playtest: 0.35 felt slow
+const ENEMY_PAUSE: float = 0.4
+## Third-person battle camera (M05 playtest): behind + above the acting hero, over the shoulder
+## toward the enemies; pulls back behind the whole party on enemy turns.
+const CAM_BEHIND_HERO: Vector3 = Vector3(-3.8, 3.3, 0.0) ## offset from the acting hero (behind + above, over the heads)
+const CAM_PARTY_VIEW: Vector3 = Vector3(-6.0, 3.6, 0.0) ## offset from the party line centre
+const CAM_MOVE_TIME: float = 0.45
 const PARTY_X: float = -4.0
 const ENEMY_X: float = 4.0
 const COL_BAR_HP := Color(0.35, 0.78, 0.4)
@@ -30,6 +35,8 @@ enum Phase { ANIMATING, MENU, SUBMENU, TARGET, END }
 @export var party_override: Array[CharacterDef] = []
 ## Playback speed multiplier (tests use a high value).
 @export var anim_speed: float = 1.0
+
+var _cam_tween: Tween
 
 var _engine: BattleEngine
 var _party_defs: Array[CharacterDef] = []
@@ -463,6 +470,7 @@ func _start_next_turn() -> void:
 		return
 	var actor: BattleUnit = _engine.current_actor()
 	_turn_label.text = "Round %d  -  %s" % [_engine.state.round, actor.def.display_name]
+	_focus_camera(actor)
 	if actor.side == &"enemy":
 		_phase = Phase.ANIMATING
 		_timer = ENEMY_PAUSE
@@ -474,6 +482,27 @@ func _start_next_turn() -> void:
 		_queue = [{"type": &"_auto_turn"}]
 		return
 	_open_main_menu(actor)
+
+
+## Glides the camera behind + above `actor` (party) or behind the whole party (enemy turn),
+## always looking toward the enemy group.
+func _focus_camera(actor: BattleUnit) -> void:
+	var cam := get_node_or_null("Camera3D") as Camera3D
+	if cam == null:
+		return
+	var look_at_point := Vector3(ENEMY_X, 0.9, 0.0)
+	var from: Vector3
+	if actor != null and actor.side == &"party" and _nodes.has(actor):
+		from = (_nodes[actor] as Node3D).position + CAM_BEHIND_HERO
+		look_at_point = look_at_point.lerp((_nodes[actor] as Node3D).position + Vector3(0, 1.0, 0), 0.25)
+	else:
+		from = Vector3(PARTY_X, 0.0, 0.0) + CAM_PARTY_VIEW
+	var goal := Transform3D(Basis(), from).looking_at(look_at_point, Vector3.UP)
+	if _cam_tween:
+		_cam_tween.kill()
+	_cam_tween = create_tween()
+	_cam_tween.tween_property(cam, "global_transform", goal, CAM_MOVE_TIME / maxf(anim_speed, 0.1)) \
+		.set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
 
 
 func _open_main_menu(actor: BattleUnit) -> void:

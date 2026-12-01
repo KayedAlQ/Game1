@@ -8,6 +8,6 @@ extends Resource
 @export var weak_mult: float = 1.5
 @export var resist_mult: float = 0.5
 @export var guard_mult: float = 0.5
-@export var grit_regen: int = 2 ## Grit regained at the start of each own turn
+@export var grit_regen: int = 0 ## Grit regained per own turn. 0 [Kayed, M05 playtest]: Grit doesn't refill in a fight
 @export var stun_turns: int = 1
 @export var heal_magic_scale: float = 0.1 ## skill heals: power × magic × scale (items heal = power)

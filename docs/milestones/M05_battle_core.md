@@ -36,6 +36,18 @@ A working turn-based battle: party vs enemies, turn order by speed, Attack / Ski
 - Damage: power × atk ÷ (atk + def), ±10%, 5% crit ×1.5, weak ×1.5, resist ×0.5, guard ×0.5; all in
   data/balance/battle.tres.
 
+## Kayed playtest (2026-12-01)
+- "Trying to lose takes forever": **measured** first: guard-only party lost after ~26 rounds; basic attacks
+  won in ~3 rounds with almost no damage taken. Rot-crawler retuned (HP 38→64, attack 10→28, Gnaw 16→30,
+  Spit Rot 14→26): basic play still wins 30/30 seeded fights in ~4 rounds but ends at ~50% party HP;
+  guard-only loses in ~11 rounds. Animations ~30% faster (event 0.35→0.25 s, enemy pause 0.6→0.4 s).
+  (The "just Guard to lose" instruction was itself the slowest possible way to lose.)
+- Camera: third person behind + above the acting hero, over the heads toward the enemies; glides per turn;
+  party-wide view on enemy turns. Iterated from screenshots (first pass too low: heroes blocked the enemies).
+- Grit doesn't refill during a fight (grit_regen 0).
+- Tests: Grit stays spent; starter fight is dangerous (median party HP after winning < 75%); camera behind/
+  above/facing enemies.
+
 ## Files touched
 - `scripts/data/*.gd (defs)`
 - `data/characters/*.tres`

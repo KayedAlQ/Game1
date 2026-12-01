@@ -6,4 +6,4 @@
 script = ExtResource("1_gtgya")
 id = &"gnaw"
 display_name = "Gnaw"
-power = 16
+power = 30

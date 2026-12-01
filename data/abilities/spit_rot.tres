@@ -7,5 +7,5 @@ script = ExtResource("1_et46e")
 id = &"spit_rot"
 display_name = "Spit Rot"
 kind = &"skill"
-power = 14
+power = 26
 stat = &"magic"

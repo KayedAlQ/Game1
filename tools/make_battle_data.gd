@@ -17,8 +17,8 @@ func _initialize() -> void:
 	var cake := _ability("date_cake", "Date Cake", &"item", &"single_ally", &"heal", 30, &"physical",
 		"Sticky, sweet, restores 30 HP.")
 	cake.item_id = &"date_cake"
-	var gnaw := _ability("gnaw", "Gnaw", &"attack", &"single_enemy", &"damage", 16, &"physical", "")
-	var spit := _ability("spit_rot", "Spit Rot", &"skill", &"single_enemy", &"damage", 14, &"magic", "")
+	var gnaw := _ability("gnaw", "Gnaw", &"attack", &"single_enemy", &"damage", 30, &"physical", "")
+	var spit := _ability("spit_rot", "Spit Rot", &"skill", &"single_enemy", &"damage", 26, &"magic", "")
 	for a: AbilityDef in [strike, guard, hammer, lash, charge, cake, gnaw, spit]:
 		_save(a, "res://data/abilities/%s.tres" % a.id)
 	# Reload from disk so characters/enemies REFERENCE the ability files instead of embedding copies.
@@ -38,9 +38,9 @@ func _initialize() -> void:
 	var crawler := EnemyDef.new()
 	crawler.id = &"rot_crawler"
 	crawler.display_name = "Rot-crawler"
-	crawler.max_hp = 38
+	crawler.max_hp = 64
 	crawler.max_grit = 0
-	crawler.attack = 10
+	crawler.attack = 28
 	crawler.defense = 6
 	crawler.magic = 8
 	crawler.resistance = 6

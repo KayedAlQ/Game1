@@ -35,7 +35,8 @@
 
 - **M05 · Battle core (2026-12-01):** Persona-style turn-based battles: speed order, advantage/ambush,
   Attack/Skills/Items/Guard, Grit costs, stun, weak/resist, crits, seeded RNG, enemy AI, victory (XP+loot)
-  and defeat screens; shipped data (Humaid, Mahra, Kayed vs 2 Rot-crawlers); InputMode scoping. 127 tests.
+  and defeat screens; shipped data (Humaid, Mahra, Kayed vs 2 Rot-crawlers); InputMode scoping.
+  Playtest changes: tougher crawlers, faster pacing, third-person battle camera, no Grit refill. 130 tests.
 
 ## Next
 - Kayed: follow docs/TOOLING.md §2 on the PC and confirm the Blender/Godot MCP tests pass.

@@ -37,6 +37,10 @@ func _hp(i: int) -> int:
 	return battle.engine().state.enemies()[i].hp
 
 
+func _max(i: int) -> int:
+	return battle.engine().state.enemies()[i].def.max_hp
+
+
 func test_attack_second_enemy_with_cursor() -> void:
 	var before := [_hp(0), _hp(1)]
 	await _press(&"ui_accept") # Attack
@@ -56,8 +60,8 @@ func test_cancel_from_targeting_spends_nothing() -> void:
 	await _press(&"ui_cancel") # back out
 	await wait_process_frames(5)
 	assert_eq(battle.engine().current_actor(), actor, "still the same actor's turn")
-	assert_eq(_hp(0), 38)
-	assert_eq(_hp(1), 38)
+	assert_eq(_hp(0), _max(0))
+	assert_eq(_hp(1), _max(1))
 
 
 func test_skills_submenu_opens_and_closes() -> void:
@@ -68,4 +72,4 @@ func test_skills_submenu_opens_and_closes() -> void:
 	await _press(&"ui_cancel") # back to main
 	await _press(&"ui_accept") # main menu index reset to Attack → targeting
 	await _press(&"ui_cancel")
-	assert_eq(_hp(0), 38, "nothing happened by navigating")
+	assert_eq(_hp(0), _max(0), "nothing happened by navigating")

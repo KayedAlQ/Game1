@@ -17,8 +17,9 @@ loot = {
 }
 id = &"rot_crawler"
 display_name = "Rot-crawler"
-max_hp = 38
+max_hp = 64
 max_grit = 0
+attack = 28
 defense = 6
 magic = 8
 resistance = 6
