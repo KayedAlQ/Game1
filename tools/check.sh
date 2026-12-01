@@ -22,7 +22,7 @@ EXTRA_SHOTS=(
 )
 # Render assertions on those shots: "mode|a|b|arg"  (see tools/image_compare.gd)
 IMAGE_CHECKS=(
-  "less_saturated|shader_lab_restored|shader_lab_withered|0.15"
+  "drained|shader_lab_restored|shader_lab_withered|0.08"
   "same_dark_area|outline_shadow_off|outline_shadow_on|0.005"
   "same_outside|lantern_off|lantern_on|0.42"
 )

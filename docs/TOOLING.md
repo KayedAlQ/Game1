@@ -39,6 +39,9 @@ ln -sf /opt/tools/blender-5.3.0-linux-x64/blender /usr/local/bin/blender
 smoke test of main scenes → screenshots (if Xvfb exists) and ends with `CHECK OK`.
 On Windows run it from **Git Bash** with `GODOT="C:/Tools/Godot/Godot_v4.7.2-stable_win64_console.exe" bash tools/check.sh`.
 
+**Rule:** commit only on a green gate: `bash tools/check.sh && git commit …`. Never pipe the gate into
+`grep`/`tail` in the same command as a commit (a pipe hides the exit code). This happened once (M02, 2026-12-01).
+
 **Testing:** GUT v9.7.1 is vendored in `addons/gut/` (config `.gutconfig.json`, tests in `tests/`).
 
 Useful commands:

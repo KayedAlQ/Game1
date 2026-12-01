@@ -3,6 +3,7 @@ extends SceneTree
 ## Usage: godot --headless -s tools/image_compare.gd -- <mode> <a.png> <b.png> [arg]
 ##   same_dark_area  a b [tolerance=0.02]  dark-pixel (luma<0.55) share differs by <= tolerance
 ##   less_saturated  a b [margin=0.15]     mean saturation of b <= mean of a - margin
+##   drained         a b [margin=0.08]     b is BOTH less saturated and darker than a by >= margin (withered look)
 ##   different       a b [min=0.02]        mean abs RGB difference >= min
 ##   same            a b [max=0.004]       mean abs RGB difference <= max
 ##   same_outside    a b [r=0.42]          pixels farther than r*height from the centre are identical (mean diff <= 0.004)
@@ -30,6 +31,13 @@ func _initialize() -> void:
 			var sb: float = _mean_sat(b)
 			var margin: float = arg if arg >= 0.0 else 0.15
 			_done(sb <= sa - margin, "saturation %.3f -> %.3f (margin %.2f)" % [sa, sb, margin])
+		"drained":
+			var m: float = arg if arg >= 0.0 else 0.08
+			var s_a: float = _mean_sat(a)
+			var s_b: float = _mean_sat(b)
+			var l_a: float = _mean_luma(a)
+			var l_b: float = _mean_luma(b)
+			_done(s_b <= s_a - m and l_b <= l_a - m, "saturation %.3f -> %.3f, luminance %.3f -> %.3f (margin %.2f)" % [s_a, s_b, l_a, l_b, m])
 		"different":
 			var d: float = _mean_diff(a, b)
 			var mn: float = arg if arg >= 0.0 else 0.02
@@ -63,6 +71,16 @@ func _mean_sat(img: Image) -> float:
 	for y in range(0, img.get_height(), 4):
 		for x in range(0, img.get_width(), 4):
 			total += img.get_pixel(x, y).s
+			n += 1
+	return total / n
+
+
+func _mean_luma(img: Image) -> float:
+	var total: float = 0.0
+	var n: int = 0
+	for y in range(0, img.get_height(), 4):
+		for x in range(0, img.get_width(), 4):
+			total += img.get_pixel(x, y).get_luminance()
 			n += 1
 	return total / n
 
