@@ -84,10 +84,14 @@ func _on_state_loaded() -> void:
 		var pos: Array = player["position"]
 		if pos.size() == 3:
 			var h: HumaidController = %Humaid
+			# Apply position AND facing first, then reset interpolation, then snap the camera
+			# (M04 review #9) so nothing blends from the pre-load pose.
 			h.global_position = Vector3(float(pos[0]), float(pos[1]), float(pos[2]))
 			h.velocity = Vector3.ZERO
-			h.reset_physics_interpolation()
 			(h.get_node("Visual") as Node3D).rotation.y = float(player.get("yaw", 0.0))
+			h.reset_physics_interpolation()
+			if h.camera_rig:
+				h.camera_rig.snap_to_target()
 	_refresh_crate()
 
 

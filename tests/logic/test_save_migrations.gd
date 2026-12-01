@@ -31,3 +31,17 @@ func test_migrate_does_not_mutate_input() -> void:
 	var copy: Dictionary = v0.duplicate(true)
 	SaveMigrations.migrate(v0)
 	assert_eq(v0, copy)
+
+
+
+func test_unknown_shapes_are_refused() -> void:
+	assert_true(SaveMigrations.migrate({}).is_empty(), "empty object isn't a legacy save")
+	assert_true(SaveMigrations.migrate({"calendar": {"day": 1}}).is_empty(), "no v0 marker")
+	assert_true(SaveMigrations.migrate({"schema_version": 1, "state": "nope"}).is_empty(), "state must be an object")
+	assert_true(SaveMigrations.migrate({"schema_version": -1, "state": {}}).is_empty())
+	assert_true(SaveMigrations.migrate({"schema_version": 0.5, "state": {}}).is_empty())
+
+
+func test_unknown_payload_fields_are_preserved() -> void:
+	var v0 := {"schema_version": 1, "calendar": {"day": 2, "slot": "morning"}, "flags": {}, "extra": {"k": 1}}
+	assert_eq(SaveMigrations.migrate(v0)["state"]["extra"], {"k": 1})

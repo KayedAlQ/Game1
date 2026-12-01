@@ -1,11 +1,17 @@
 class_name StateSchema
 extends RefCounted
 ## The shape of GameState.data and the rules for what may be persisted. Pure, no nodes.
+##
 ## Persisted values must be JSON shapes: null, bool, int, float, String, Array, Dictionary
-## (with String keys). JSON turns ints into floats, so normalize() turns integral floats back
-## into ints after loading (consequence: a float flag like 2.0 comes back as int 2).
+## with text keys. Rules (M04 review #4–#5):
+## - ints must fit exactly in a JSON double: |i| <= 2^53 − 1 (bigger ones would silently round);
+## - floats must be finite; StringName keys/values become Strings;
+## - one bounded traversal validates AND copies (depth limit rejects cycles/absurd nesting).
+## JSON turns ints into floats, so after parsing, integral floats become ints again
+## (consequence: a float flag like 2.0 comes back as int 2).
 
-const MAX_SAFE_INT: float = 9007199254740991.0 # 2^53 - 1
+const MAX_SAFE_INT: int = 9007199254740991 # 2^53 - 1
+const MAX_DEPTH: int = 32
 
 
 static func defaults() -> Dictionary:
@@ -20,54 +26,23 @@ static func defaults() -> Dictionary:
 	}
 
 
-## True if `v` (recursively) is made only of JSON-safe values.
+## Validates and deep-copies `v` in one bounded pass.
+## Returns {"ok": true, "value": copy} or {"ok": false, "reason": text}.
+## `from_json`: integral floats become ints (use on parsed JSON only).
+static func sanitize(v: Variant, from_json: bool = false) -> Dictionary:
+	var reason: Array[String] = [""]
+	var out: Variant = _walk(v, 0, from_json, reason)
+	if reason[0] != "":
+		return {"ok": false, "reason": reason[0]}
+	return {"ok": true, "value": out}
+
+
 static func is_json_value(v: Variant) -> bool:
-	match typeof(v):
-		TYPE_NIL, TYPE_BOOL, TYPE_INT, TYPE_STRING:
-			return true
-		TYPE_FLOAT:
-			return is_finite(v)
-		TYPE_STRING_NAME:
-			return true # stored as String
-		TYPE_ARRAY:
-			for e: Variant in v:
-				if not is_json_value(e):
-					return false
-			return true
-		TYPE_DICTIONARY:
-			for k: Variant in v:
-				if typeof(k) != TYPE_STRING and typeof(k) != TYPE_STRING_NAME:
-					return false
-				if not is_json_value(v[k]):
-					return false
-			return true
-	return false
-
-
-## Deep copy with integral floats turned back into ints and StringNames into Strings.
-static func normalize(v: Variant) -> Variant:
-	match typeof(v):
-		TYPE_FLOAT:
-			var f: float = v
-			if is_finite(f) and f == floorf(f) and absf(f) <= MAX_SAFE_INT:
-				return int(f)
-			return f
-		TYPE_STRING_NAME:
-			return String(v)
-		TYPE_ARRAY:
-			var out: Array = []
-			for e: Variant in v:
-				out.append(normalize(e))
-			return out
-		TYPE_DICTIONARY:
-			var d: Dictionary = {}
-			for k: Variant in v:
-				d[String(k)] = normalize(v[k])
-			return d
-	return v
+	return sanitize(v)["ok"]
 
 
 ## "" if `state` is a valid GameState payload, else a human-readable reason.
+## Expects an already-sanitised copy.
 static func validate(state: Variant) -> String:
 	if typeof(state) != TYPE_DICTIONARY:
 		return "state is not an object"
@@ -82,6 +57,73 @@ static func validate(state: Variant) -> String:
 		return "calendar.day must be a whole number ≥ 1"
 	if typeof(cal.get("slot")) != TYPE_STRING:
 		return "calendar.slot must be text"
-	if not is_json_value(state):
-		return "state contains values that can't be saved"
+	var player_problem: String = _validate_player(state["player"])
+	if player_problem != "":
+		return player_problem
 	return ""
+
+
+## Empty player = no saved position. Otherwise: scene text, 3 finite numbers, finite yaw.
+static func _validate_player(p: Dictionary) -> String:
+	if p.is_empty():
+		return ""
+	if typeof(p.get("scene")) != TYPE_STRING:
+		return "player.scene must be text"
+	var pos: Variant = p.get("position")
+	if typeof(pos) != TYPE_ARRAY or (pos as Array).size() != 3:
+		return "player.position must be 3 numbers"
+	for c: Variant in pos:
+		if not _is_finite_number(c):
+			return "player.position must be 3 numbers"
+	if not _is_finite_number(p.get("yaw")):
+		return "player.yaw must be a number"
+	return ""
+
+
+static func _is_finite_number(v: Variant) -> bool:
+	return typeof(v) == TYPE_INT or (typeof(v) == TYPE_FLOAT and is_finite(v))
+
+
+static func _walk(v: Variant, depth: int, from_json: bool, reason: Array[String]) -> Variant:
+	if reason[0] != "":
+		return null
+	if depth > MAX_DEPTH:
+		reason[0] = "data is nested too deeply (or refers to itself)"
+		return null
+	match typeof(v):
+		TYPE_NIL, TYPE_BOOL, TYPE_STRING:
+			return v
+		TYPE_STRING_NAME:
+			return String(v)
+		TYPE_INT:
+			if absi(v) > MAX_SAFE_INT:
+				reason[0] = "a whole number is too large to save exactly"
+				return null
+			return v
+		TYPE_FLOAT:
+			var f: float = v
+			if not is_finite(f):
+				reason[0] = "a number is not finite (NaN/infinity)"
+				return null
+			if from_json and f == floorf(f) and absf(f) <= float(MAX_SAFE_INT):
+				return int(f)
+			return f
+		TYPE_ARRAY:
+			var out: Array = []
+			for e: Variant in v:
+				out.append(_walk(e, depth + 1, from_json, reason))
+				if reason[0] != "":
+					return null
+			return out
+		TYPE_DICTIONARY:
+			var d: Dictionary = {}
+			for k: Variant in v:
+				if typeof(k) != TYPE_STRING and typeof(k) != TYPE_STRING_NAME:
+					reason[0] = "dictionary keys must be text"
+					return null
+				d[String(k)] = _walk(v[k], depth + 1, from_json, reason)
+				if reason[0] != "":
+					return null
+			return d
+	reason[0] = "a value of type %s can't be saved" % type_string(typeof(v))
+	return null

@@ -30,7 +30,8 @@
 
 - **M04 · Save/load (2026-12-01):** versioned JSON envelopes, atomic writes + .bak, all-or-nothing loading
   with migrations (v0→v1) and validation, int-faithful JSON, safe flag values, pause menu with Save/Load,
-  courtyard remembers position + crate. 81 tests; CHECK OK.
+  courtyard remembers position + crate. Codex review: 11 findings fixed (verified staging + auto-recovery,
+  strict format detection, exact numbers, bounded validation). 97 tests; CHECK OK.
 
 ## Next
 - Kayed: follow docs/TOOLING.md §2 on the PC and confirm the Blender/Godot MCP tests pass.
@@ -38,10 +39,11 @@
 - M01 complete ✅ (playtest + Codex review). Re-check done ✅.
 - Kayed: playtest M02 (Shader lab), Codex review done ✅.
 - M03 playtest ✅ (Kayed, 2026-12-01: camera speed and stairs fixed, "all is good"). Codex review done ✅.
-- Kayed: playtest M04 (pause menu save/load in the courtyard) + run `docs/reviews/M04_codex_prompt.md`.
+- Kayed: playtest M04 (pause menu save/load in the courtyard). Codex review done ✅.
 - Then **M05 · Battle core** on "next".
 
 ## Known issues
+- Save safety under a *real* Windows file lock (antivirus/OneDrive) is modelled by fault injection, not tested on Windows.
 - Cloud FPS numbers are meaningless (software rendering); GTX 980 numbers come from Kayed (baseline above).
 - Codex runs only on the PC; reviews go through docs/reviews/ (see TOOLING.md §2.4).
 - Image generation is not set up yet.

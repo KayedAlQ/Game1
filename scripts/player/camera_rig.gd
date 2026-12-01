@@ -140,6 +140,13 @@ func current_distance() -> float:
 	return _distance
 
 
+## Teleport support: jump straight to the target (no follow lag) with a collision-safe boom.
+func snap_to_target() -> void:
+	if target:
+		global_position = _target_pivot()
+	_update_boom()
+
+
 ## Swings the view behind the target's facing. Manual look cancels it.
 func recenter() -> void:
 	if target == null:

@@ -44,3 +44,14 @@ func test_pause_again_resumes() -> void:
 	await wait_process_frames(3)
 	assert_false(menu.is_open())
 	assert_false(get_tree().paused)
+
+
+func test_freeing_the_scene_while_paused_unpauses() -> void:
+	# Review #8: pause ownership ends with the menu.
+	var scene: Node = COURTYARD.instantiate()
+	scene.set(&"auto_route", false)
+	add_child(scene)
+	(scene.get(&"pause_menu") as PauseMenu).open()
+	assert_true(get_tree().paused)
+	scene.free()
+	assert_false(get_tree().paused, "next scene won't start frozen")

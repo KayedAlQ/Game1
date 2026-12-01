@@ -1,29 +1,55 @@
 class_name SaveMigrations
 extends RefCounted
-## Upgrades save envelopes step by step to CURRENT. Pure, no nodes; never mutates its input.
+## Recognises save formats and upgrades them step by step to CURRENT. Pure; never mutates input.
 ##
 ## Versions:
-##   v0: M01-era, a BARE GameState dict (no envelope) with an inner "schema_version" key.
-##       Detected by the absence of a "state" key, not by its number (M01's inner number was 1).
+##   v0: M01-era BARE GameState dict (no envelope) recognised by its known shape: an inner
+##       "schema_version" == 1 marker plus "calendar" and "flags" objects.
 ##   v1: envelope {schema_version, game_version, saved_at, state}; no inner version key;
 ##       state has "player".
+## Anything else is UNKNOWN (damaged or foreign) and is refused, never treated as legacy
+## (M04 review #6: "{}" used to load as v0 and wipe progress).
 
 const CURRENT: int = 1
+const UNKNOWN: int = -1
 
 
-## Returns an envelope at CURRENT, or {} if the save is from a newer game version.
+## Version of `data`, or UNKNOWN. May exceed CURRENT (a save from a newer game).
+static func detect_version(data: Variant) -> int:
+	if typeof(data) != TYPE_DICTIONARY:
+		return UNKNOWN
+	var d: Dictionary = data
+	if d.has("state"):
+		if typeof(d["state"]) != TYPE_DICTIONARY:
+			return UNKNOWN
+		var v: Variant = d.get("schema_version")
+		if typeof(v) == TYPE_INT and v >= 0:
+			return v
+		if typeof(v) == TYPE_FLOAT and is_finite(v) and v >= 0.0 and v == floorf(v):
+			return int(v)
+		return UNKNOWN
+	var marker: Variant = d.get("schema_version")
+	var is_v0_marker: bool = (typeof(marker) == TYPE_INT and marker == 1) or (typeof(marker) == TYPE_FLOAT and marker == 1.0)
+	if is_v0_marker and typeof(d.get("calendar")) == TYPE_DICTIONARY and typeof(d.get("flags")) == TYPE_DICTIONARY:
+		return 0
+	return UNKNOWN
+
+
+## An envelope at CURRENT, or {} if the format is unknown or newer than this game.
+## Unknown payload fields are preserved.
 static func migrate(data: Dictionary) -> Dictionary:
-	var env: Dictionary = data.duplicate(true)
-	if not env.has("state"):
-		var bare: Dictionary = env
-		env = {"schema_version": 0, "state": bare}
-	var version: int = int(env.get("schema_version", 0))
-	if version > CURRENT:
+	var version: int = detect_version(data)
+	if version == UNKNOWN or version > CURRENT:
 		return {}
+	var env: Dictionary = data.duplicate(true)
+	if version == 0:
+		env = {"schema_version": 0, "state": env}
 	while version < CURRENT:
 		match version:
 			0:
 				env = _v0_to_v1(env)
+			_:
+				return {} # no path from this version
 		version += 1
 		env["schema_version"] = version
 	return env

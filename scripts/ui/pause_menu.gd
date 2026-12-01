@@ -7,6 +7,7 @@ signal back_requested
 
 const DEBUG_SLOT: int = 1
 
+var _snapshot: Image ## gameplay frame captured BEFORE the menu is drawn (save thumbnail)
 var _panel: PanelContainer
 var _status: Label
 var _resume: Button
@@ -26,6 +27,7 @@ func is_open() -> bool:
 
 func open() -> void:
 	_status.text = ""
+	_snapshot = _capture_gameplay_frame()
 	_panel.visible = true
 	get_tree().paused = true
 	_resume.grab_focus()
@@ -40,6 +42,19 @@ func back_button() -> Button:
 	return _back
 
 
+## Pause ownership ends with the menu (M04 review #8): never leave the next scene frozen.
+func _exit_tree() -> void:
+	if is_open():
+		get_tree().paused = false
+
+
+func _capture_gameplay_frame() -> Image:
+	if DisplayServer.get_name() == "headless":
+		return null
+	var tex: ViewportTexture = get_viewport().get_texture()
+	return tex.get_image() if tex else null
+
+
 func _unhandled_input(event: InputEvent) -> void:
 	if is_open() and (event.is_action_pressed("pause") or event.is_action_pressed("ui_cancel")):
 		get_viewport().set_input_as_handled()
@@ -47,14 +62,16 @@ func _unhandled_input(event: InputEvent) -> void:
 
 
 func _on_save() -> void:
-	var err: Error = SaveService.save(DEBUG_SLOT)
+	var err: Error = SaveService.save(DEBUG_SLOT, _snapshot)
 	_status.text = "Saved to slot %d." % DEBUG_SLOT if err == OK else SaveService.last_error()
 
 
 func _on_load() -> void:
 	var err: Error = SaveService.load(DEBUG_SLOT)
-	if err == OK:
+	if err == OK and SaveService.last_warning() == "":
 		close()
+	elif err == OK:
+		_status.text = SaveService.last_warning() # loaded, but say it was recovered
 	else:
 		_status.text = SaveService.last_error()
 

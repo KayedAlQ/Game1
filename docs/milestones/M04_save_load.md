@@ -26,7 +26,7 @@ Everything the game remembers lives in `GameState` and survives save â†’ quit â†
 - [x] Tests: round-trip equality, migration from a fake v0, corrupt-file error, missing-slot error
 - [x] Debug save/load buttons in the pause menu (placeholder UI)
 - [x] `tools/check.sh` green; screenshots checked
-- [x] Codex review prompt written (review pending) (`docs/reviews/M04_codex_prompt.md`), review run, findings checked
+- [x] Codex review prompt written; review run; 11 findings verified & fixed (`docs/reviews/M04_codex_review.md`) (`docs/reviews/M04_codex_prompt.md`), review run, findings checked
 - [x] `docs/PROGRESS.md` updated; commit + push; STOP for Kayed's playtest
 
 ## Build notes (2026-12-01)
