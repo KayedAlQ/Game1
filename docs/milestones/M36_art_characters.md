@@ -8,6 +8,13 @@
 ## Goal
 Real 3D characters replace the capsules: modelled, rigged on one shared rig, animated.
 
+## Approach (Kayed, 2026-12-01; see ART_STYLE "Character technique")
+- Toon shader gets a **texture mode** (albedo from a painted texture instead of the palette strip),
+  keeping bands, glaze, rim, withered and outline hulls.
+- Characters: ~3–5k tris, 128–256 px hand-painted sheets with painted-in shading, split by region.
+- **Face texture swaps** for expressions via a small `FaceExpressions` component
+  (`set_expression(&"smile")`), driven by dialogue/cutscenes (M23).
+
 ## Task checklist
 - [ ] Shared humanoid rig + base animation set (idle, walk, run, attack_1, cast, hit, ko, victory, talk)
 - [ ] Humaid, Maitha, Mahra, Kayed, George (from Kayed's reference art), Alyazia + Shaheen, Obaid

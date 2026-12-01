@@ -9,16 +9,26 @@
 Humaid (a capsule placeholder) walks and runs around a grey-box courtyard with a third-person camera that never clips through walls, and can interact with objects.
 
 ## Task checklist
-- [ ] `CharacterBody3D` controller: walk/run (Shift), smooth acceleration/turning, gravity, slopes, steps
-- [ ] Input map: WASD + left stick, mouse/right-stick camera, E/A-button interact, Esc pause
-- [ ] Camera rig: `SpringArm3D` with collision, orbit, zoom limits, soft follow, re-centre button
-- [ ] `Interactable` component (`scripts/components/interactable.gd`): prompt label + `signal interacted(by)`
-- [ ] Grey-box courtyard `scenes/main/courtyard_test.tscn` with walls, steps, a well primitive and 2 interactables
-- [ ] Pure logic tests: movement-speed curve and input-to-direction mapping in `scripts/logic/locomotion.gd`
+- [x] `CharacterBody3D` controller: walk/run (Shift), smooth acceleration/turning, gravity, slopes, steps
+- [x] Input map: WASD + left stick, mouse/right-stick camera, E/A-button interact, Esc pause
+- [x] Camera rig: `SpringArm3D` with collision, orbit, zoom limits, soft follow, re-centre button
+- [x] `Interactable` component (`scripts/components/interactable.gd`): prompt label + `signal interacted(by)`
+- [x] Grey-box courtyard `scenes/main/courtyard_test.tscn` with walls, steps, a well primitive and 2 interactables
+- [x] Pure logic tests: movement-speed curve and input-to-direction mapping in `scripts/logic/locomotion.gd`
 - [ ] Controller support check (Xbox layout)
-- [ ] `tools/check.sh` green; screenshots checked
-- [ ] Codex review prompt written (`docs/reviews/M03_codex_prompt.md`), review run, findings checked
-- [ ] `docs/PROGRESS.md` updated; commit + push; STOP for Kayed's playtest
+- [x] `tools/check.sh` green; screenshots checked
+- [x] Codex review prompt written (review pending) (`docs/reviews/M03_codex_prompt.md`), review run, findings checked
+- [x] `docs/PROGRESS.md` updated; commit + push; STOP for Kayed's playtest
+
+## Build notes (2026-12-01)
+- Opus: `Locomotion` (11 tests) + input map (`tools/setup_input.gd`, physical keys + Xbox pad).
+- Sonnet subagent: Humaid controller, camera rig, Interactable, courtyard, 16 tests. Reviewed by Opus
+  (gate re-run independently, screenshot checked, code read).
+- Deviations accepted: step-up assist (`_try_step_up`, ≤0.3 m) since the capsule can't slide up 0.2 m
+  risers; `set_move_input(v, run)` test hook; camera releases the mouse on Esc before Esc means "back".
+- Opus fix: **physics interpolation on** + camera follows `get_global_transform_interpolated()`
+  (body moves at 60 Hz, Kayed's monitor renders at 120 Hz → would stutter).
+- Controller support: mapped (Xbox layout) but **not yet tested on a real pad** (Kayed's playtest).
 
 ## Files touched
 - `scenes/player/humaid.tscn`

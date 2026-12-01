@@ -23,12 +23,17 @@
   Codex review: 10 findings, all valid, all fixed (2 reproduced with new render tests); shadow acne found
   and fixed. Shared materials, shadowless outline hulls, key/fill lighting. 21 tests + 3 render checks.
 
+- **M03 · Player & camera (2026-12-01):** Humaid capsule walks/runs (camera-relative, smooth accel/turn,
+  slopes, 0.2 m steps), third-person orbit camera (spring-arm collision, zoom, recentre, mouse + pad),
+  Interactables with prompts, grey-box courtyard. Physics interpolation for 120 Hz. 48 tests; CHECK OK.
+
 ## Next
 - Kayed: follow docs/TOOLING.md §2 on the PC and confirm the Blender/Godot MCP tests pass.
 - Decide on image generation (provider + key), see TOOLING.md §3.
 - M01 complete ✅ (playtest + Codex review). Re-check done ✅.
 - Kayed: playtest M02 (Shader lab), Codex review done ✅.
-- Then **M03 · Player controller & camera** on "next".
+- Kayed: playtest M03 (Courtyard) incl. a controller if available + run `docs/reviews/M03_codex_prompt.md`.
+- Then **M04 · Game state & save/load** on "next".
 
 ## Known issues
 - Cloud FPS numbers are meaningless (software rendering); GTX 980 numbers come from Kayed (baseline above).

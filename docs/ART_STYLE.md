@@ -37,6 +37,21 @@ and worth rebuilding. Dungeons are moodier but never grim-dark.
 - Palette per area, 8–12 colours, stored as a 1-px-tall palette strip texture.
 - Warm key light (golden afternoon) / cool shadows by default.
 
+## Character technique [Kayed, 2026-12-01]
+Principles learned from studying classic PS2-era cel-shaded JRPG characters (technique only;
+no shapes, textures or designs are copied; our characters come from CHARACTER_DESIGN.md).
+- **Low poly, silhouette first:** ~3–5k triangles per main character; spend triangles on
+  hair, hands and silhouette, not on faces or flat clothing.
+- **Small hand-painted textures with the shading painted in:** 128–256 px per sheet; soft
+  gradients on skin, painted highlights on leather/metal/gold, darker creases and folds,
+  cheek blush. Our toon bands, violet glaze and outlines sit **on top** of the painted texture.
+- **Faces are painted textures; expressions are texture swaps** (no facial rig): neutral,
+  smile, worried, angry, crying, eyes-closed, and **blank/controlled** (Maitha, Ch4).
+  Eyes, brows and mouth live on the face texture.
+- **A few texture sheets per character, split by region** (e.g. body/clothes, hair+hands,
+  boots/props, face), one material each.
+- **Environments/props keep palette strips** (cheap, consistent, re-colourable per area).
+
 ## Texture rules
 - 256–512 px atlases, palette strips or simple painted gradients.
 - Painted (image model) art only for: skies/backdrops, UI frames & icons,
