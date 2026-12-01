@@ -24,8 +24,7 @@ const COL_BAR_GRIT := Color(0.9, 0.7, 0.25)
 
 enum Phase { ANIMATING, MENU, SUBMENU, TARGET, END }
 
-@export var party_paths: PackedStringArray = [
-	"res://data/characters/humaid.tres", "res://data/characters/mahra.tres", "res://data/characters/kayed.tres"]
+@export var party_paths: PackedStringArray = PartyVitals.DEFAULT_PARTY
 @export var encounter: EncounterDef = preload("res://data/encounters/crawlers_two.tres")
 @export var opening: StringName = &"normal"
 ## Fixed seed for replays/tests (any int, 0 included) when randomize_seed is false (M05 review #3).
@@ -230,10 +229,10 @@ func _start_battle() -> void:
 		push_warning("BattleController: no party members; using Humaid")
 		_party_defs.append(load("res://data/characters/humaid.tres") as CharacterDef)
 	_seed_used = randi() if randomize_seed else rng_seed
-	# From the field, Grit carries over between fights and only refills at rest spots (M06
-	# playtest). A retry re-reads the same saved value, so it starts exactly like the first try.
-	var start_grit: Dictionary = PartyVitals.start_grit(_party_defs) if carry_vitals else {}
-	_engine = BattleEngine.new(_party_defs, encounter, opening, _seed_used, bal, items, start_grit)
+	# From the field, HP and Grit carry over between fights and only come back by resting (M06
+	# playtest). A retry re-reads the same saved values, so it starts exactly like the first try.
+	var start: Dictionary = PartyVitals.start_vitals(_party_defs) if carry_vitals else {}
+	_engine = BattleEngine.new(_party_defs, encounter, opening, _seed_used, bal, items, start)
 	_build_arena()
 	_rebuild_party_rows()
 	_victory_panel.hide()
@@ -930,8 +929,7 @@ func _on_continue() -> void:
 	_finished_emitted = true
 	_auto_continue_timer = -1.0
 	if carry_vitals and _result.get("outcome") == &"victory":
-		for u in _engine.state.party():
-			PartyVitals.set_grit(u.def, u.grit)
+		PartyVitals.store_after_battle(_engine.state.party())
 		Progress.add_xp(int(_result.get("xp", 0)))
 	EventBus.battle_finished.emit(_result)
 	finished.emit(_result)

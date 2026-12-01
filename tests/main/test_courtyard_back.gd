@@ -75,3 +75,21 @@ func test_pause_menu_cannot_save_but_home_safe_spot_can() -> void:
 	var home := scene.get_node("SafeSpot") as SafeSpot
 	assert_not_null(home, "town has a safe spot (Humaid's home stand-in)")
 	assert_false(home.town_exit, "already in town")
+
+
+func test_sleeping_at_home_is_a_long_rest() -> void:
+	GameState.reset()
+	var scene: Node = COURTYARD.instantiate()
+	scene.set(&"auto_route", false)
+	add_child_autofree(scene)
+	var humaid: CharacterDef = load("res://data/characters/humaid.tres")
+	PartyVitals.set_hp(humaid, 5)
+	var home := scene.get_node("SafeSpot") as SafeSpot
+	home.menu.open(home.title, home.town_exit)
+	assert_eq(home.menu.rest_button().text, "Sleep until tomorrow")
+	assert_false(home.menu.town_button().visible)
+	home.menu.rest_button().pressed.emit()
+	assert_eq(PartyVitals.hp(humaid), humaid.max_hp)
+	assert_eq(GameState.data["calendar"]["day"], 2)
+	home.menu.close()
+	GameState.reset()

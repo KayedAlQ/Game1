@@ -26,6 +26,7 @@ static func defaults() -> Dictionary:
 		"world": {"defeated": {}}, ## v2 (M06): scene path → [defeated field-enemy ids]
 		"vitals": {}, ## v3 (M06 playtest): character id → {"grit": n}; missing = full
 		"progress": {"level": 1, "xp": 0}, ## v4 (M06 playtest): party level + XP (curve in M18)
+		"delve": {"short_rests_left": 3}, ## v5 (M06 playtest): short rests left this trip down
 	}
 
 
@@ -81,8 +82,12 @@ static func validate(state: Variant) -> String:
 		var v: Variant = state["vitals"][id]
 		if typeof(v) != TYPE_DICTIONARY:
 			return "vitals entries must be objects"
-		if (v as Dictionary).has("grit") and (typeof(v["grit"]) != TYPE_INT or int(v["grit"]) < 0):
-			return "vitals grit must be a whole number ≥ 0"
+		for k: String in ["hp", "grit"]:
+			if (v as Dictionary).has(k) and (typeof(v[k]) != TYPE_INT or int(v[k]) < 0):
+				return "vitals %s must be a whole number ≥ 0" % k
+	var rests: Variant = (state["delve"] as Dictionary).get("short_rests_left")
+	if typeof(rests) != TYPE_INT or int(rests) < 0:
+		return "delve.short_rests_left must be a whole number ≥ 0"
 	return ""
 
 

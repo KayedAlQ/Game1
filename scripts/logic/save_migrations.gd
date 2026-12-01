@@ -10,10 +10,11 @@ extends RefCounted
 ##   v2 (M06): state has "world": {"defeated": {}}.
 ##   v3 (M06 playtest): state has "vitals": {} (Grit carried between battles).
 ##   v4 (M06 playtest): state has "progress": {"level": 1, "xp": 0}.
+##   v5 (M06 playtest): state has "delve": {"short_rests_left": 3}; vitals may hold "hp".
 ## Anything else is UNKNOWN (damaged or foreign) and is refused, never treated as legacy
 ## (M04 review #6: "{}" used to load as v0 and wipe progress).
 
-const CURRENT: int = 4
+const CURRENT: int = 5
 const UNKNOWN: int = -1
 
 
@@ -57,6 +58,8 @@ static func migrate(data: Dictionary) -> Dictionary:
 				env = _v2_to_v3(env)
 			3:
 				env = _v3_to_v4(env)
+			4:
+				env = _v4_to_v5(env)
 			_:
 				return {} # no path from this version
 		version += 1
@@ -94,5 +97,13 @@ static func _v3_to_v4(env: Dictionary) -> Dictionary:
 	var state: Dictionary = env["state"]
 	if not state.has("progress"):
 		state["progress"] = {"level": 1, "xp": 0}
+	env["state"] = state
+	return env
+
+
+static func _v4_to_v5(env: Dictionary) -> Dictionary:
+	var state: Dictionary = env["state"]
+	if not state.has("delve"):
+		state["delve"] = {"short_rests_left": 3}
 	env["state"] = state
 	return env

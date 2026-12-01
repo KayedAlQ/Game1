@@ -39,11 +39,45 @@ func test_set_is_clamped_and_read_back() -> void:
 	assert_eq(PartyVitals.grit(h), 0)
 
 
-func test_restore_all_refills() -> void:
+func test_long_rest_refills_resets_short_rests_and_passes_a_day() -> void:
 	var h := _humaid()
 	PartyVitals.set_grit(h, 2)
-	PartyVitals.restore_all()
+	PartyVitals.set_hp(h, 5)
+	assert_true(PartyVitals.short_rest([h]))
+	watch_signals(EventBus)
+	PartyVitals.long_rest()
 	assert_eq(PartyVitals.grit(h), 12)
+	assert_eq(PartyVitals.hp(h), 60)
+	assert_eq(PartyVitals.short_rests_left(), PartyVitals.SHORT_RESTS_PER_DELVE)
+	assert_eq(GameState.data["calendar"]["day"], 2)
+	assert_signal_emitted_with_parameters(EventBus, "day_advanced", [2])
+
+
+func test_short_rest_restores_half_and_is_limited() -> void:
+	var h := _humaid(12) # 60 HP, 12 Grit
+	PartyVitals.set_hp(h, 10)
+	PartyVitals.set_grit(h, 1)
+	assert_true(PartyVitals.short_rest([h]))
+	assert_eq(PartyVitals.hp(h), 40, "+50% of 60")
+	assert_eq(PartyVitals.grit(h), 7, "+50% of 12")
+	assert_true(PartyVitals.short_rest([h]))
+	assert_eq(PartyVitals.hp(h), 60, "capped at max")
+	assert_eq(PartyVitals.grit(h), 12)
+	assert_true(PartyVitals.short_rest([h]))
+	assert_eq(PartyVitals.short_rests_left(), 0)
+	PartyVitals.set_hp(h, 10)
+	assert_false(PartyVitals.short_rest([h]), "none left this delve")
+	assert_eq(PartyVitals.hp(h), 10, "nothing changed")
+
+
+func test_knocked_out_member_gets_up_with_1_hp() -> void:
+	var h := _humaid()
+	var u := BattleUnit.new(h, &"party", 0)
+	u.hp = 0
+	u.grit = 3
+	PartyVitals.store_after_battle([u])
+	assert_eq(PartyVitals.hp(h), 1)
+	assert_eq(PartyVitals.grit(h), 3)
 
 
 func test_engine_starts_with_carried_grit() -> void:
@@ -53,9 +87,12 @@ func test_engine_starts_with_carried_grit() -> void:
 	m.max_grit = 10
 	var party: Array[CharacterDef] = [h, m]
 	var foes: Array[EnemyDef] = [F.enemy("crawler", 30, 10, 6, 5, [hit])]
-	var e := BattleEngine.new(party, F.encounter(foes), &"normal", 1, F.flat_balance(), {}, {&"humaid": 4})
+	var e := BattleEngine.new(party, F.encounter(foes), &"normal", 1, F.flat_balance(), {},
+		{&"humaid": {"hp": 25, "grit": 4}})
 	assert_eq(e.state.party()[0].grit, 4, "carried")
+	assert_eq(e.state.party()[0].hp, 25, "HP carried too")
 	assert_eq(e.state.party()[1].grit, 10, "no entry: full")
+	assert_eq(e.state.party()[1].hp, 60)
 
 
 func test_vitals_survive_save_and_load() -> void:
@@ -75,6 +112,7 @@ func test_v2_save_migrates_with_empty_vitals() -> void:
 	assert_eq(out["schema_version"], SaveMigrations.CURRENT)
 	assert_eq(out["state"]["vitals"], {})
 	assert_eq(out["state"]["progress"], {"level": 1, "xp": 0}, "v4 progress added")
+	assert_eq(out["state"]["delve"], {"short_rests_left": 3}, "v5 delve added")
 	assert_eq(out["state"]["world"]["defeated"]["res://a.tscn"], ["e1"], "kept")
 
 
@@ -84,8 +122,12 @@ func test_bad_vitals_are_rejected() -> void:
 	assert_ne(StateSchema.validate(s), "")
 	s["vitals"] = {"humaid": 5}
 	assert_ne(StateSchema.validate(s), "")
-	s["vitals"] = {"humaid": {"grit": 5}}
+	s["vitals"] = {"humaid": {"grit": 5, "hp": -2}}
+	assert_ne(StateSchema.validate(s), "")
+	s["vitals"] = {"humaid": {"grit": 5, "hp": 30}}
 	assert_eq(StateSchema.validate(s), "")
+	s["delve"] = {"short_rests_left": -1}
+	assert_ne(StateSchema.validate(s), "")
 
 
 func test_progress_level_and_xp() -> void:

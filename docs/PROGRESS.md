@@ -55,6 +55,8 @@
   5+ levels above), party level/XP in save schema v4 (curve in M18; PgUp/PgDn dev keys in the test room). Saving
   ONLY at safe spots: water-jar menu Rest · Save · Go back to town · Leave; pause menu lost Save; Load returns
   you to the saved spot. Town (courtyard) got a home safe spot. 193 tests.
+  Playtest 4 (Kayed): HP carries too; D&D-style rests — short rest at dungeon safe spots (3 per delve, +50% HP and
+  Grit), long rest = back to town or sleep at home (full, next day). Save schema v5 (delve). 196 tests.
 
 ## Next
 - Kayed: follow docs/TOOLING.md §2 on the PC and confirm the Blender/Godot MCP tests pass.

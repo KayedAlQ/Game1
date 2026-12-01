@@ -1,10 +1,12 @@
 class_name SafeSpotMenu
 extends CanvasLayer
-## The safe-spot menu (M06 playtest, Kayed): Rest · Save · Go back to town · Leave.
+## The safe-spot menu (M06 playtest, Kayed).
+##   In the dungeon: Short rest (N left) · Save · Go back to town (long rest, next day) · Leave.
+##   In town:        Sleep until tomorrow (long rest) · Save · Leave.
 ## Saving happens ONLY here (the pause menu can load but not save). Pauses the tree while open,
 ## like PauseMenu; owns an InputMode MENU token.
 
-signal rested
+signal rested ## short rest or sleep
 signal saved
 signal town_requested
 
@@ -19,6 +21,7 @@ var _rest: Button
 var _save: Button
 var _town: Button
 var _leave: Button
+var _in_town: bool = false
 
 
 func _ready() -> void:
@@ -32,13 +35,16 @@ func is_open() -> bool:
 	return _panel.visible
 
 
-## `title`: e.g. "Water jar". `town_exit`: show "Go back to town" (not when already in town).
+## `title`: e.g. "Water jar". `town_exit`: true in the dungeon (short rests + way home),
+## false in town (sleep = long rest).
 func open(title: String = "Safe spot", town_exit: bool = true) -> void:
 	if is_open():
 		return
 	_title.text = title
+	_in_town = not town_exit
 	_town.visible = town_exit
 	_status.text = ""
+	_refresh_rest()
 	_snapshot = null if DisplayServer.get_name() == "headless" else get_viewport().get_texture().get_image()
 	_panel.visible = true
 	get_tree().paused = true
@@ -90,9 +96,26 @@ func _unhandled_input(event: InputEvent) -> void:
 		close()
 
 
+func _refresh_rest() -> void:
+	if _in_town:
+		_rest.text = "Sleep until tomorrow"
+		_rest.disabled = false
+	else:
+		var left: int = PartyVitals.short_rests_left()
+		_rest.text = "Short rest (%d left)" % left
+		_rest.disabled = left <= 0
+
+
 func _on_rest() -> void:
-	PartyVitals.restore_all()
-	_status.text = "You rest a while. Grit restored."
+	if _in_town:
+		PartyVitals.long_rest()
+		_status.text = "You sleep at home. Day %d. Everyone is fully rested." % int(GameState.data["calendar"]["day"])
+	elif PartyVitals.short_rest():
+		_status.text = "You catch your breath. Half your HP and Grit come back."
+	else:
+		_status.text = "No short rests left on this trip. Go back to town to rest properly."
+		return
+	_refresh_rest()
 	rested.emit()
 
 
@@ -103,7 +126,9 @@ func _on_save() -> void:
 		saved.emit()
 
 
+## The way home is a long rest: a day passes.
 func _on_town() -> void:
+	PartyVitals.long_rest()
 	close()
 	town_requested.emit()
 
@@ -123,7 +148,7 @@ func _build() -> void:
 	box.add_child(_title)
 	_rest = _button(box, "Rest", _on_rest)
 	_save = _button(box, "Save", _on_save)
-	_town = _button(box, "Go back to town", _on_town)
+	_town = _button(box, "Go back to town (next day)", _on_town)
 	_leave = _button(box, "Leave", close)
 	_status = Label.new()
 	_status.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER

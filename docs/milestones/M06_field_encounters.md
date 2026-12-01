@@ -77,3 +77,8 @@ Enemies roam a grey-box dungeon room. Hit one first and you start the battle wit
 - Saving only at safe spots: SafeSpot (water jar) → Rest · Save · Go back to town · Leave. Pause menu: Resume ·
   Load · Back. Loading restores the saved scene + position (SceneRouter.resume_saved). Courtyard has a home spot.
 - Dev: PgUp/PgDn in the test room changes the party level (until XP levels in M18).
+
+## Playtest 4 changes (2026-12-01)
+- HP carries between field fights like Grit (KO'd members get up with 1 HP after a win).
+- Short rest (dungeon safe spot): 3 per delve, +50% of max HP and Grit. Long rest: "Go back to town (next day)" or
+  "Sleep until tomorrow" at home: everyone full, short rests reset, day +1 (EventBus.day_advanced). Schema v5.

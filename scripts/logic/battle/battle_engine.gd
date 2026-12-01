@@ -8,7 +8,7 @@ extends RefCounted
 ##   resisted, guarded, missed} · {type: &"heal", target, amount} · {type: &"status", target,
 ##   status} · {type: &"ko", target} · {type: &"skip", actor, reason} · {type: &"round", round}
 ##   · {type: &"end", outcome}. Units in events are BattleUnit references.
-## start_grit: {character id → Grit} carried in from the field; missing ids start full.
+## start_vitals: {character id → {"hp", "grit"}} carried in from the field; missing = full.
 ## Turn start (when a unit becomes the actor): its guard expires, it regains Grit, and if
 ## stunned it loses that turn.
 
@@ -21,7 +21,7 @@ var _pending: Array[Dictionary] = [] ## events produced while advancing (skips, 
 
 func _init(party: Array[CharacterDef], encounter: EncounterDef, opening: StringName = &"normal",
 		seed: int = 0, bal: BattleBalance = null, items: Dictionary = {},
-		start_grit: Dictionary = {}) -> void:
+		start_vitals: Dictionary = {}) -> void:
 	# Gameplay uses the shipped file; custom balances are for tests (M05 review #6).
 	balance = bal if bal else load(BattleBalance.SHIPPED_PATH) as BattleBalance
 	state.opening = opening
@@ -29,8 +29,12 @@ func _init(party: Array[CharacterDef], encounter: EncounterDef, opening: StringN
 	state.rng.seed = seed
 	for i in party.size():
 		var unit := BattleUnit.new(party[i], &"party", i)
-		if start_grit.has(party[i].id): # carried over from the field (PartyVitals)
-			unit.grit = clampi(int(start_grit[party[i].id]), 0, party[i].max_grit)
+		var carried: Variant = start_vitals.get(party[i].id) # from the field (PartyVitals)
+		if typeof(carried) == TYPE_DICTIONARY:
+			if (carried as Dictionary).has("grit"):
+				unit.grit = clampi(int(carried["grit"]), 0, party[i].max_grit)
+			if (carried as Dictionary).has("hp"):
+				unit.hp = clampi(int(carried["hp"]), 1, party[i].max_hp)
 		state.units.append(unit)
 	for i in encounter.enemies.size():
 		state.units.append(BattleUnit.new(encounter.enemies[i], &"enemy", i))
