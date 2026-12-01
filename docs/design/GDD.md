@@ -50,8 +50,8 @@
   | **Humaid + Mahra** (if romanced) | **Fire**: her rope whips him through the air, a fierce joint flurry while she shouts her verse; hits all enemies hard |
   | **Humaid + Obaid** (if romanced) | **Precision**: Obaid reads the deepest weakness aloud and pours his own magic into Humaid's hammer; one perfect blow, a huge single hit that always counts as a weakness |
   Humaid's romance pair unlocks when he **commits** to that romance; only the chosen one exists.
-- **Friend pairs** (strong, below romance tier): **Mahra + Alyazia** (rope + falcon), **Humaid + Mahra**
-  (until romanced), **Humaid + Kayed**, **Humaid + George**, **Humaid + Alyazia**. Humaid pairs with
+- **Friend pairs** (strong, below romance tier): **Mahra + Alyazia** (rope + falcon), **Humaid + Mahra
+  (friendship)**: kept all game if she isn't romanced, upgraded to the romance-tier attack if she is, **Humaid + Kayed**, **Humaid + George**, **Humaid + Alyazia**. Humaid pairs with
   every fighter.
 - **Obaid:** always present, so never a normal pair partner (would always be available). He boosts
   every pair: hits on enemies he has analysed are stronger; after Ch3 he can pour his magic into a pair
