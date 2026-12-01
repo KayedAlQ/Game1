@@ -13,7 +13,9 @@ const STEP_AHEAD: float = 0.12 ## ray distance past the capsule's edge to find t
 const EYE_HEIGHT: float = 1.5 ## line-of-sight origin for interaction
 const FOCUS_SWITCH_MARGIN: float = 0.25 ## metres closer a new target must be to steal focus
 const STRIKE_COOLDOWN: float = 0.45
-const STRIKE_WINDOW: float = 0.15 ## how long the hit check stays live after a swing starts
+const STRIKE_WINDOW: float = 0.22 ## how long the hit check stays live (covers the dash)
+const DASH_DISTANCE: float = 2.2 ## the swing lunges this far forward (M06 playtest)
+const DASH_TIME: float = 0.16
 const STRIKE_REACH: float = 1.5 ## centre of the hit sphere, metres ahead
 const STRIKE_RADIUS: float = 0.9
 const ENEMY_MASK: int = 4
@@ -26,6 +28,9 @@ var input_enabled: bool = true:
 		input_enabled = v
 		if not v:
 			_set_focus(null)
+			_dash_left = 0.0 # a hand-off (battle, menu) freezes him where he is
+			velocity.x = 0.0
+			velocity.z = 0.0
 
 var _gravity: float = float(ProjectSettings.get_setting("physics/3d/default_gravity", 9.8))
 var _override_input: Vector2 = Vector2.ZERO
@@ -38,6 +43,9 @@ var _strike_window: float = 0.0
 var _strike_hit: bool = false
 var _swing_tween: Tween
 var _invulnerable_left: float = 0.0
+var _dash_left: float = 0.0
+var _dash_dir: Vector3 = Vector3.FORWARD
+var _dash_tween: Tween
 
 @onready var _visual: Node3D = $Visual
 @onready var _interaction: Area3D = $InteractionArea
@@ -76,14 +84,25 @@ func facing() -> Vector3:
 	return f.normalized() if f.length_squared() > 1e-6 else Vector3.FORWARD
 
 
-## Hammer swing + a short hit check against enemies (layer 4). Also the test hook.
+## Hammer swing: a short forward lunge with a live hit check against enemies (layer 4).
+## Also the test hook.
 func strike() -> void:
 	if _strike_cooldown > 0.0:
 		return
 	_strike_cooldown = STRIKE_COOLDOWN
 	_strike_window = STRIKE_WINDOW
 	_strike_hit = false
+	_dash_left = DASH_TIME
+	_dash_dir = facing()
 	struck.emit()
+	if _dash_tween:
+		_dash_tween.kill()
+	_visual.scale = Vector3(0.85, 0.95, 1.35) # stretched along the lunge (Visual's local -Z)
+	_visual.rotation.x = -0.25 # lean in
+	_dash_tween = create_tween().set_parallel(true)
+	_dash_tween.tween_property(_visual, "scale", Vector3.ONE, 0.22).set_delay(DASH_TIME * 0.6) \
+		.set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
+	_dash_tween.tween_property(_visual, "rotation:x", 0.0, 0.2).set_delay(DASH_TIME * 0.6)
 	var hammer := %Hammer as Node3D
 	if _swing_tween:
 		_swing_tween.kill()
@@ -96,6 +115,15 @@ func strike() -> void:
 	_swing_tween.tween_property(hammer, "rotation:x", 0.0, 0.1)
 	_swing_tween.tween_property(hammer, "position", Vector3(0.33, 0.7, 0.0), 0.1)
 	_check_strike_hit()
+
+
+## True while the swing's hit window is live: contact now counts as Humaid striking first.
+func is_striking() -> bool:
+	return _strike_window > 0.0
+
+
+func is_dashing() -> bool:
+	return _dash_left > 0.0
 
 
 func set_invulnerable(seconds: float) -> void:
@@ -150,15 +178,27 @@ func _physics_process(delta: float) -> void:
 	var running: bool = controls_live and (_override_run if _use_override else Input.is_action_pressed("run"))
 	var target_vel: Vector3 = dir.normalized() * Locomotion.target_speed(dir.length(), running)
 	var horizontal: Vector3 = Locomotion.step_velocity(velocity, target_vel, delta)
+	var dash_finished: bool = false
+	if _dash_left > 0.0:
+		var step: float = minf(delta, _dash_left)
+		_dash_left -= delta
+		# Exact distance: DASH_DISTANCE spread over DASH_TIME, last partial frame scaled.
+		horizontal = _dash_dir * (DASH_DISTANCE / DASH_TIME) * (step / delta)
+		if _dash_left <= 0.0:
+			_dash_left = 0.0
+			dash_finished = true
 	velocity.x = horizontal.x
 	velocity.z = horizontal.z
 	if is_on_floor():
 		velocity.y = 0.0
 	else:
 		velocity.y -= _gravity * delta
-	if is_on_floor() and horizontal.length_squared() > 0.01:
+	if is_on_floor() and horizontal.length_squared() > 0.01 and _dash_left <= 0.0 and not dash_finished:
 		_try_step_up(horizontal.normalized() * STEP_PROBE)
 	move_and_slide()
+	if dash_finished: # plant the feet: no skid after the lunge
+		velocity.x = 0.0
+		velocity.z = 0.0
 	_visual.rotation.y = Locomotion.turn_toward(_visual.rotation.y, dir, delta)
 	_update_focus()
 

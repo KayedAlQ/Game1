@@ -15,15 +15,15 @@ func test_contact_from_the_front_is_normal() -> void:
 
 func test_contact_from_behind_is_ambush() -> void:
 	assert_eq(EncounterRules.opening(false, Vector3.FORWARD, Vector3(0, 0, 2)), &"ambush")
-	assert_eq(EncounterRules.opening(false, Vector3.FORWARD, Vector3(0.8, 0, 2)), &"ambush", "inside the rear third")
+	assert_eq(EncounterRules.opening(false, Vector3.FORWARD, Vector3(0.8, 0, 2)), &"ambush", "inside the rear arc")
 
 
 func test_rear_arc_boundary() -> void:
-	# Rear arc = the back 120° (angle from facing > 120°).
-	var at_119 := Vector3.FORWARD.rotated(Vector3.UP, deg_to_rad(119.0))
-	var at_121 := Vector3.FORWARD.rotated(Vector3.UP, deg_to_rad(121.0))
-	assert_eq(EncounterRules.opening(false, Vector3.FORWARD, at_119), &"normal")
-	assert_eq(EncounterRules.opening(false, Vector3.FORWARD, at_121), &"ambush")
+	# Rear arc: angle from facing > 135° (M06 playtest: narrowed from 120°).
+	var at_134 := Vector3.FORWARD.rotated(Vector3.UP, deg_to_rad(134.0))
+	var at_136 := Vector3.FORWARD.rotated(Vector3.UP, deg_to_rad(136.0))
+	assert_eq(EncounterRules.opening(false, Vector3.FORWARD, at_134), &"normal")
+	assert_eq(EncounterRules.opening(false, Vector3.FORWARD, at_136), &"ambush")
 
 
 func test_degenerate_vectors_are_normal() -> void:

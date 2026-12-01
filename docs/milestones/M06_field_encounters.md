@@ -57,3 +57,9 @@ Enemies roam a grey-box dungeon room. Hit one first and you start the battle wit
 1. Boot → **Dungeon test room**.
 2. Sneak up and strike an enemy (should say 'Advantage!'). Then let one catch you ('Ambush!').
 3. Win, check you're back where you were. Tell me if the strike feels fair.
+
+## Playtest 1 changes (2026-12-01)
+- Chase speed 2.9 m/s < walk 3.2: walking away always escapes. Rear (ambush) arc narrowed to 135°.
+- Enemies that spot Humaid stop, show a "!" for 0.6 s, turn to face him, then walk over.
+- Strike = 2.2 m forward lunge (0.16 s) with a stretch/lean; hit check live for the whole lunge.
+  Touching an enemy mid-swing counts as striking first (advantage).

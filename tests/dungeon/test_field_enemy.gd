@@ -39,12 +39,48 @@ func _player(pos: Vector3) -> HumaidController:
 	return h
 
 
-func test_chases_player_in_front_with_clear_line_of_sight() -> void:
+func test_spots_player_then_walks_toward_him() -> void:
 	var e := _enemy()
 	var p := _player(Vector3(0, 0.05, -5))
 	e.set_target(p)
 	await wait_physics_frames(5)
+	assert_eq(e.state_name(), &"alert", "first it notices him")
+	assert_true(e.is_alert_shown(), "the ! pops up")
+	assert_almost_eq(e.global_position.z, 0.0, 0.02, "stands still while noticing")
+	await wait_physics_frames(int(FieldEnemy.ALERT_TIME * 60.0) + 10)
 	assert_eq(e.state_name(), &"chase")
+	assert_false(e.is_alert_shown())
+	assert_lt(e.global_position.z, -0.1, "then comes toward him")
+
+
+func test_chase_is_slower_than_walking() -> void:
+	var e := _enemy()
+	assert_lt(e.chase_speed, Locomotion.WALK_SPEED, "walking away must be able to escape")
+
+
+func test_walking_away_escapes_a_chase() -> void:
+	var e := _enemy()
+	e.give_up_time = 2.5
+	var p := _player(Vector3(0, 0.05, -4))
+	e.set_target(p)
+	await wait_physics_frames(int(FieldEnemy.ALERT_TIME * 60.0) + 10)
+	assert_eq(e.state_name(), &"chase")
+	watch_signals(e)
+	var gap_before: float = p.global_position.distance_to(e.global_position)
+	p.set_move_input(Vector2(0, 1)) # walk forward = -Z, away from the enemy
+	await wait_physics_frames(180)
+	assert_signal_not_emitted(e, "engaged")
+	assert_gt(p.global_position.distance_to(e.global_position), gap_before)
+
+
+func test_contact_while_striking_is_advantage() -> void:
+	var e := _enemy()
+	var p := _player(Vector3(0, 0.05, -0.6)) # enemy behind him: would be an ambush
+	p.strike()
+	watch_signals(e)
+	await wait_physics_frames(3)
+	assert_signal_emit_count(e, "engaged", 1)
+	assert_signal_emitted_with_parameters(e, "engaged", [e, &"advantage"])
 
 
 func test_ignores_player_behind_it() -> void:
@@ -84,7 +120,7 @@ func test_gives_up_then_returns_to_patrol_at_home() -> void:
 	var e := _enemy()
 	var p := _player(Vector3(0, 0.05, -5))
 	e.set_target(p)
-	await wait_physics_frames(5)
+	await wait_physics_frames(int(FieldEnemy.ALERT_TIME * 60.0) + 5)
 	assert_eq(e.state_name(), &"chase")
 	p.global_position = Vector3(0, 0.05, -60) # far out of range
 	await wait_physics_frames(10) # < give_up_time (0.3 s = 18 frames): still chasing

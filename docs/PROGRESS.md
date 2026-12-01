@@ -43,6 +43,11 @@
 - **M06 · Field encounters (2026-12-01):** roaming Rot-crawlers (patrol/chase/give-up), Humaid's hammer strike
   (advantage), rear-contact ambush, fade to battle and back to the same spot with invulnerability, defeated
   enemies saved (save schema v2 + migration), placeholder game over. 167 tests.
+  Playtest 1 (Kayed): "ambush felt like 0 chance; enemies should walk to you when they see you; attack needs a
+  dash". Battle sim showed the ambush *battle* is fair (38/40 wins); the cause was in the field (crawlers chased
+  faster than Humaid walks, wide rear arc, no strike reach). Fixed: chase 3.6 → 2.9 m/s (below walk 3.2), rear
+  arc 120° → 135°, "!" alert (0.6 s, turns to face, then walks over), 2.2 m strike lunge with stretch, contact
+  mid-swing = advantage. 173 tests.
 
 ## Next
 - Kayed: follow docs/TOOLING.md §2 on the PC and confirm the Blender/Godot MCP tests pass.
@@ -52,7 +57,7 @@
 - M03 playtest ✅ (Kayed, 2026-12-01: camera speed and stairs fixed, "all is good"). Codex review done ✅.
 - Kayed: playtest M04 (pause menu save/load in the courtyard). Codex review done ✅.
 - M05 playtest ✅ + Codex review ✅.
-- Kayed: playtest M06 (Dungeon test room) + run `docs/reviews/M06_codex_prompt.md`.
+- Kayed: re-playtest M06 (Dungeon test room) after the ambush/alert/dash fixes + run `docs/reviews/M06_codex_prompt.md`.
 - Then **M07 · Calendar & day slots** on "next".
 
 ## Known issues

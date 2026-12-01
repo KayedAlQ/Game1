@@ -3,11 +3,13 @@ extends CharacterBody3D
 ## A visible field enemy (M06). Patrols around its home, chases when it sees the player
 ## (range + sight cone + line of sight), gives up after losing him, and starts a battle on
 ## contact (opening from EncounterRules) or when struck first (advantage). Engages only once.
+## On first sight it stops, shows a "!" and turns to face him (ALERT), then walks toward him.
+## Chase speed stays below Humaid's walk speed, so walking away always escapes (M06 playtest).
 ## Facing = this body's -Z (yaw 0 faces -Z, like Humaid); the eyes sit on the front.
 
 signal engaged(enemy: FieldEnemy, opening: StringName)
 
-enum State { PATROL, CHASE, GIVE_UP }
+enum State { PATROL, ALERT, CHASE, GIVE_UP }
 
 const PALETTE: Texture2D = preload("res://assets/textures/palettes/town.png")
 const DEFAULT_ENCOUNTER_PATH: String = "res://data/encounters/crawlers_two.tres"
@@ -17,6 +19,7 @@ const WORLD_MASK: int = 1
 const TURN_RATE: float = 8.0
 const CHASE_AWARENESS: float = 1.25 ## chase keeps sight a bit beyond sight_range, no cone needed
 const ARRIVE_DIST: float = 0.5
+const ALERT_TIME: float = 0.6 ## seconds of "!" before it starts walking over
 
 @export var enemy_id: StringName = &""
 @export var encounter: EncounterDef ## default: crawlers_two (loaded in _ready if unset)
@@ -24,7 +27,7 @@ const ARRIVE_DIST: float = 0.5
 @export var sight_range: float = 8.0
 @export_range(1.0, 180.0) var sight_angle_deg: float = 60.0 ## half-angle of the sight cone
 @export var move_speed: float = 2.2
-@export var chase_speed: float = 3.6
+@export var chase_speed: float = 2.9 ## keep below Locomotion.WALK_SPEED (3.2)
 @export var give_up_time: float = 2.5
 ## Non-zero: deterministic patrol (tests). Zero: random every run.
 @export var rng_seed: int = 0
@@ -41,6 +44,8 @@ var _engaged: bool = false
 var _rng := RandomNumberGenerator.new()
 var _gravity: float = float(ProjectSettings.get_setting("physics/3d/default_gravity", 9.8))
 var _bob_time: float = 0.0
+var _alert_left: float = 0.0
+var _alert_label: Label3D
 
 @onready var _visual: Node3D = $Visual
 @onready var _contact: Area3D = $ContactArea
@@ -61,6 +66,18 @@ func _ready() -> void:
 	_home_set = true
 	_patrol_point = _home
 	_pause_left = _rng.randf_range(0.2, 1.0)
+	_alert_label = Label3D.new()
+	_alert_label.name = "Alert"
+	_alert_label.text = "!"
+	_alert_label.font_size = 96
+	_alert_label.outline_size = 18
+	_alert_label.modulate = Color(1.0, 0.82, 0.25)
+	_alert_label.outline_modulate = Color(0.12, 0.06, 0.04)
+	_alert_label.billboard = BaseMaterial3D.BILLBOARD_ENABLED
+	_alert_label.no_depth_test = true
+	_alert_label.position = Vector3(0, 1.25, 0)
+	_alert_label.visible = false
+	add_child(_alert_label)
 
 
 func set_target(t: Node3D) -> void:
@@ -69,6 +86,8 @@ func set_target(t: Node3D) -> void:
 
 func state_name() -> StringName:
 	match _state:
+		State.ALERT:
+			return &"alert"
 		State.CHASE:
 			return &"chase"
 		State.GIVE_UP:
@@ -84,6 +103,10 @@ func home() -> Vector3:
 func set_home(p: Vector3) -> void:
 	_home = p
 	_home_set = true
+
+
+func is_alert_shown() -> bool:
+	return _alert_label != null and _alert_label.visible
 
 
 func is_engaged() -> bool:
@@ -148,10 +171,11 @@ func _update_state(delta: float) -> void:
 	var goal: Vector3 = global_position
 	var speed: float = move_speed
 	var moving: bool = false
+	var face_target: bool = false
 	match _state:
 		State.PATROL:
 			if _sees(false):
-				_enter_chase()
+				_enter_alert()
 			elif _pause_left > 0.0:
 				_pause_left -= delta
 			else:
@@ -161,6 +185,12 @@ func _update_state(delta: float) -> void:
 				else:
 					goal = _patrol_point
 					moving = true
+		State.ALERT:
+			face_target = true
+			_alert_left -= delta
+			if _alert_left <= 0.0:
+				_alert_label.visible = false
+				_enter_chase()
 		State.CHASE:
 			if _sees(true):
 				_lost_time = 0.0
@@ -189,8 +219,22 @@ func _update_state(delta: float) -> void:
 		dir = dir.normalized() if dir.length() > 0.05 else Vector3.ZERO
 	velocity.x = dir.x * speed
 	velocity.z = dir.z * speed
-	if dir != Vector3.ZERO:
+	if face_target and _target != null and is_instance_valid(_target):
+		var look: Vector3 = _target.global_position - global_position
+		look.y = 0.0
+		if look.length_squared() > 1e-4:
+			rotation.y = lerp_angle(rotation.y, atan2(-look.x, -look.z), clampf(TURN_RATE * delta, 0.0, 1.0))
+	elif dir != Vector3.ZERO:
 		rotation.y = lerp_angle(rotation.y, atan2(-dir.x, -dir.z), clampf(TURN_RATE * delta, 0.0, 1.0))
+
+
+func _enter_alert() -> void:
+	_state = State.ALERT
+	_alert_left = ALERT_TIME
+	_alert_label.visible = true
+	_alert_label.scale = Vector3.ONE * 0.3
+	create_tween().tween_property(_alert_label, "scale", Vector3.ONE, 0.12) \
+		.set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
 
 
 func _enter_chase() -> void:
@@ -218,7 +262,8 @@ func _check_contact() -> void:
 		if player == null or player.is_invulnerable():
 			continue
 		var to_enemy: Vector3 = global_position - player.global_position
-		_engage(EncounterRules.opening(false, player.facing(), to_enemy))
+		# Bumping into it mid-swing counts as Humaid striking first.
+		_engage(EncounterRules.opening(player.is_striking(), player.facing(), to_enemy))
 		return
 
 
@@ -226,4 +271,6 @@ func _engage(opening: StringName) -> void:
 	if _engaged:
 		return
 	_engaged = true
+	if _alert_label:
+		_alert_label.visible = false
 	engaged.emit(self, opening)

@@ -5,7 +5,7 @@ extends RefCounted
 ##   enemy touches him from his rear third (angle from his facing > 120°) → &"ambush"
 ##   any other contact                   → &"normal"
 
-const REAR_ARC_DEG: float = 120.0
+const REAR_ARC_DEG: float = 135.0 ## M06 playtest: was 120° (too many ambushes)
 
 
 static func opening(struck_first: bool, player_facing: Vector3, to_enemy: Vector3) -> StringName:
