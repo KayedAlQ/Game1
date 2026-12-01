@@ -9,15 +9,27 @@
 Enemies roam a grey-box dungeon room. Hit one first and you start the battle with an advantage; let it catch you and you're ambushed. You return to the exact same spot afterwards.
 
 ## Task checklist
-- [ ] `FieldEnemy` scene: patrol/chase/give-up states, sight cone, linked `EncounterDef`
-- [ ] Field strike: Humaid's swing (button) hits a field enemy → `advantage` battle (party acts first); enemy touches you first → `ambush` (enemies act first)
-- [ ] `SceneRouter`: dungeon → battle → back, restoring player position, defeated enemies removed (by id), short transition effect
-- [ ] Brief invulnerability after returning
-- [ ] Grey-box room `scenes/dungeon/test_room.tscn` with 3 enemies
-- [ ] Tests: encounter-start logic (`advantage`/`normal`/`ambush`) and defeated-enemy persistence
-- [ ] `tools/check.sh` green; screenshots checked
-- [ ] Codex review prompt written (`docs/reviews/M06_codex_prompt.md`), review run, findings checked
-- [ ] `docs/PROGRESS.md` updated; commit + push; STOP for Kayed's playtest
+- [x] `FieldEnemy` scene: patrol/chase/give-up states, sight cone, linked `EncounterDef`
+- [x] Field strike: Humaid's swing (button) hits a field enemy → `advantage` battle (party acts first); enemy touches you first → `ambush` (enemies act first)
+- [x] `SceneRouter`: dungeon → battle → back, restoring player position, defeated enemies removed (by id), short transition effect
+- [x] Brief invulnerability after returning
+- [x] Grey-box room `scenes/dungeon/test_room.tscn` with 3 enemies
+- [x] Tests: encounter-start logic (`advantage`/`normal`/`ambush`) and defeated-enemy persistence
+- [x] `tools/check.sh` green; screenshots checked
+- [x] Codex review prompt written (review pending) (`docs/reviews/M06_codex_prompt.md`), review run, findings checked
+- [x] `docs/PROGRESS.md` updated; commit + push; STOP for Kayed's playtest
+
+## Build notes (2026-12-01)
+- Opus: `EncounterRules` (strike = advantage; contact from the rear 120° = ambush; else normal),
+  `SceneRouter` battle hand-off with fades, `WorldState` + **save schema v2** (first real migration:
+  v1 → v2 adds `world.defeated`), battle-scene wiring (Advantage!/Ambush! banner, return or game over),
+  placeholder game-over scene, `strike` action (LMB / F / X). 13 tests.
+- Sonnet subagent: FieldEnemy (patrol/chase/give-up, sight cone + LOS, engage once), Humaid strike +
+  invulnerability blink, test room (3 crawlers), boot button, 11 tests. Reviewed by Opus: gate re-run,
+  code read, screenshot → the room was bright blue/purple; Opus re-themed it to Layer 1's look
+  (town materials half-withered, darker ambient; ART_STYLE: dark, desaturated, one accent).
+- Agent deviations accepted: encounter loaded in `_ready` (a preload caused leak errors at exit),
+  chase keeps awareness within 1.25× range without the cone, contact checked every physics frame.
 
 ## Files touched
 - `scenes/dungeon/field_enemy.tscn`

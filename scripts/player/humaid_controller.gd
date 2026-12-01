@@ -4,6 +4,7 @@ extends CharacterBody3D
 ## All speed/turn rules come from Locomotion; this node only feeds it and applies physics.
 
 signal interacted_with(target: Interactable)
+signal struck ## the hammer swing started
 
 const PALETTE: Texture2D = preload("res://assets/textures/palettes/town.png")
 const STEP_HEIGHT: float = 0.3 ## largest ledge climbed automatically
@@ -11,6 +12,11 @@ const STEP_PROBE: float = 0.1 ## how far ahead to test for a blocking riser
 const STEP_AHEAD: float = 0.12 ## ray distance past the capsule's edge to find the step top
 const EYE_HEIGHT: float = 1.5 ## line-of-sight origin for interaction
 const FOCUS_SWITCH_MARGIN: float = 0.25 ## metres closer a new target must be to steal focus
+const STRIKE_COOLDOWN: float = 0.45
+const STRIKE_WINDOW: float = 0.15 ## how long the hit check stays live after a swing starts
+const STRIKE_REACH: float = 1.5 ## centre of the hit sphere, metres ahead
+const STRIKE_RADIUS: float = 0.9
+const ENEMY_MASK: int = 4
 
 @export var camera_rig: CameraRig
 
@@ -27,6 +33,11 @@ var _use_override: bool = false
 var _override_run: bool = false
 var _focused: Interactable
 var _capsule_radius: float = 0.35
+var _strike_cooldown: float = 0.0
+var _strike_window: float = 0.0
+var _strike_hit: bool = false
+var _swing_tween: Tween
+var _invulnerable_left: float = 0.0
 
 @onready var _visual: Node3D = $Visual
 @onready var _interaction: Area3D = $InteractionArea
@@ -58,11 +69,76 @@ func clear_move_input() -> void:
 	_use_override = false
 
 
+## Horizontal unit vector Humaid faces (yaw 0 faces -Z).
+func facing() -> Vector3:
+	var f: Vector3 = _visual.global_transform.basis * Vector3.FORWARD
+	f.y = 0.0
+	return f.normalized() if f.length_squared() > 1e-6 else Vector3.FORWARD
+
+
+## Hammer swing + a short hit check against enemies (layer 4). Also the test hook.
+func strike() -> void:
+	if _strike_cooldown > 0.0:
+		return
+	_strike_cooldown = STRIKE_COOLDOWN
+	_strike_window = STRIKE_WINDOW
+	_strike_hit = false
+	struck.emit()
+	var hammer := %Hammer as Node3D
+	if _swing_tween:
+		_swing_tween.kill()
+	hammer.rotation = Vector3.ZERO
+	hammer.position = Vector3(0.33, 0.7, 0.0)
+	_swing_tween = create_tween().set_parallel(true)
+	_swing_tween.tween_property(hammer, "rotation:x", -2.4, 0.1)
+	_swing_tween.tween_property(hammer, "position", Vector3(0.2, 1.0, -0.45), 0.1)
+	_swing_tween.chain().set_parallel(true)
+	_swing_tween.tween_property(hammer, "rotation:x", 0.0, 0.1)
+	_swing_tween.tween_property(hammer, "position", Vector3(0.33, 0.7, 0.0), 0.1)
+	_check_strike_hit()
+
+
+func set_invulnerable(seconds: float) -> void:
+	_invulnerable_left = maxf(seconds, 0.0)
+	if _invulnerable_left <= 0.0:
+		_visual.visible = true
+
+
+func is_invulnerable() -> bool:
+	return _invulnerable_left > 0.0
+
+
+func _check_strike_hit() -> void:
+	if _strike_hit:
+		return
+	var shape := SphereShape3D.new()
+	shape.radius = STRIKE_RADIUS
+	var q := PhysicsShapeQueryParameters3D.new()
+	q.shape = shape
+	q.transform = Transform3D(Basis.IDENTITY, global_position + Vector3.UP * 0.9 + facing() * STRIKE_REACH)
+	q.collision_mask = ENEMY_MASK
+	q.collide_with_areas = false
+	q.exclude = [get_rid()]
+	for hit: Dictionary in get_world_3d().direct_space_state.intersect_shape(q, 8):
+		var enemy := hit["collider"] as FieldEnemy
+		if enemy:
+			_strike_hit = true
+			enemy.on_struck(self)
+			return
+
+
 func focused_interactable() -> Interactable:
 	return _focused
 
 
 func _physics_process(delta: float) -> void:
+	_strike_cooldown = maxf(_strike_cooldown - delta, 0.0)
+	if _strike_window > 0.0:
+		_strike_window -= delta
+		_check_strike_hit()
+	if _invulnerable_left > 0.0:
+		_invulnerable_left = maxf(_invulnerable_left - delta, 0.0)
+		_visual.visible = _invulnerable_left <= 0.0 or int(_invulnerable_left * 10.0) % 2 == 0
 	var input := Vector2.ZERO
 	var controls_live: bool = input_enabled and InputMode.is_explore()
 	if controls_live:
@@ -88,6 +164,10 @@ func _physics_process(delta: float) -> void:
 
 
 func _unhandled_input(event: InputEvent) -> void:
+	if input_enabled and InputMode.is_explore() and event.is_action_pressed("strike"):
+		get_viewport().set_input_as_handled()
+		strike()
+		return
 	if not (input_enabled and InputMode.is_explore() and event.is_action_pressed("interact")):
 		return
 	if _focused == null or not is_instance_valid(_focused) or not _can_see(_focused):

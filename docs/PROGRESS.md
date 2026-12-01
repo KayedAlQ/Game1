@@ -40,6 +40,10 @@
   Codex review: 8 findings fixed (InputMode owner tokens, auto-pass, data validation, explicit balance file,
   safe retry). 143 tests.
 
+- **M06 · Field encounters (2026-12-01):** roaming Rot-crawlers (patrol/chase/give-up), Humaid's hammer strike
+  (advantage), rear-contact ambush, fade to battle and back to the same spot with invulnerability, defeated
+  enemies saved (save schema v2 + migration), placeholder game over. 167 tests.
+
 ## Next
 - Kayed: follow docs/TOOLING.md §2 on the PC and confirm the Blender/Godot MCP tests pass.
 - Decide on image generation (provider + key), see TOOLING.md §3.
@@ -48,7 +52,8 @@
 - M03 playtest ✅ (Kayed, 2026-12-01: camera speed and stairs fixed, "all is good"). Codex review done ✅.
 - Kayed: playtest M04 (pause menu save/load in the courtyard). Codex review done ✅.
 - M05 playtest ✅ + Codex review ✅.
-- Then **M06 · Field encounters** on "next".
+- Kayed: playtest M06 (Dungeon test room) + run `docs/reviews/M06_codex_prompt.md`.
+- Then **M07 · Calendar & day slots** on "next".
 
 ## Known issues
 - Save safety under a *real* Windows file lock (antivirus/OneDrive) is modelled by fault injection, not tested on Windows.

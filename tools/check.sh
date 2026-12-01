@@ -12,6 +12,8 @@ SCENES=(
   res://scenes/main/shader_lab.tscn
   res://scenes/main/courtyard_test.tscn
   res://scenes/battle/battle.tscn
+  res://scenes/dungeon/test_room.tscn
+  res://scenes/main/game_over.tscn
 )
 # Extra screenshots: "scene|name|prop=value prop=value"  (values must not contain spaces)
 EXTRA_SHOTS=(
