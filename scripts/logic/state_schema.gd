@@ -23,6 +23,7 @@ static func defaults() -> Dictionary:
 		"town": {},
 		"bonds": {},
 		"player": {},
+		"world": {"defeated": {}}, ## v2 (M06): scene path → [defeated field-enemy ids]
 	}
 
 
@@ -60,6 +61,15 @@ static func validate(state: Variant) -> String:
 	var player_problem: String = _validate_player(state["player"])
 	if player_problem != "":
 		return player_problem
+	var defeated: Variant = (state["world"] as Dictionary).get("defeated")
+	if typeof(defeated) != TYPE_DICTIONARY:
+		return "world.defeated must be an object"
+	for scene: Variant in defeated:
+		if typeof(defeated[scene]) != TYPE_ARRAY:
+			return "world.defeated entries must be lists"
+		for id: Variant in defeated[scene]:
+			if typeof(id) != TYPE_STRING:
+				return "world.defeated ids must be text"
 	return ""
 
 

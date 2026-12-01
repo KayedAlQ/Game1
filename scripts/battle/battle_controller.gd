@@ -46,6 +46,7 @@ var _party_defs: Array[CharacterDef] = []
 var _phase: Phase = Phase.ANIMATING
 var _auto: bool = false
 var _mode_token: int = 0 ## InputMode owner token (M05 review #7)
+var _from_field: bool = false ## launched by SceneRouter.start_battle (M06)
 var _seed_used: int = -1
 var _action_counts: Dictionary = {} ## BattleUnit → actions performed (test hook)
 var _finished_emitted: bool = false
@@ -84,6 +85,11 @@ var _ui_built: bool = false
 
 func _ready() -> void:
 	_mode_token = InputMode.push(InputMode.BATTLE)
+	var setup: Dictionary = SceneRouter.take_pending_battle()
+	if not setup.is_empty():
+		_from_field = true
+		encounter = setup["encounter"]
+		opening = setup["opening"]
 	_build_ui()
 	_start_battle()
 
@@ -228,6 +234,11 @@ func _start_battle() -> void:
 	_defeat_panel.hide()
 	_menu_panel.hide()
 	_refresh_party_panel()
+	match opening:
+		&"advantage":
+			_set_message("Advantage! You struck first.")
+		&"ambush":
+			_set_message("Ambush! They caught you off guard!")
 	_start_next_turn()
 
 
@@ -914,7 +925,9 @@ func _on_continue() -> void:
 	_auto_continue_timer = -1.0
 	EventBus.battle_finished.emit(_result)
 	finished.emit(_result)
-	if auto_route:
+	if _from_field:
+		SceneRouter.finish_battle(_result) # back to the field (victory) or game over (defeat)
+	elif auto_route:
 		SceneRouter.go_to(BOOT_SCENE)
 
 

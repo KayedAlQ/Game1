@@ -11,6 +11,7 @@ func _initialize() -> void:
 		"move_right": [_key(KEY_D), _key(KEY_RIGHT), _axis(JOY_AXIS_LEFT_X, 1.0)],
 		"run": [_key(KEY_SHIFT), _button(JOY_BUTTON_LEFT_STICK), _button(JOY_BUTTON_RIGHT_SHOULDER)],
 		"interact": [_key(KEY_E), _button(JOY_BUTTON_A)],
+		"strike": [_mouse(MOUSE_BUTTON_LEFT), _key(KEY_F), _button(JOY_BUTTON_X)],
 		"cam_left": [_axis(JOY_AXIS_RIGHT_X, -1.0)],
 		"cam_right": [_axis(JOY_AXIS_RIGHT_X, 1.0)],
 		"cam_up": [_axis(JOY_AXIS_RIGHT_Y, -1.0)],
@@ -59,6 +60,12 @@ func _axis(axis: JoyAxis, value: float) -> InputEventJoypadMotion:
 	var e := InputEventJoypadMotion.new()
 	e.axis = axis
 	e.axis_value = value
+	return e
+
+
+func _mouse(b: MouseButton) -> InputEventMouseButton:
+	var e := InputEventMouseButton.new()
+	e.button_index = b
 	return e
 
 

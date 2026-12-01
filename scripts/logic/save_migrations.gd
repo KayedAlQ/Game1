@@ -7,10 +7,11 @@ extends RefCounted
 ##       "schema_version" == 1 marker plus "calendar" and "flags" objects.
 ##   v1: envelope {schema_version, game_version, saved_at, state}; no inner version key;
 ##       state has "player".
+##   v2 (M06): state has "world": {"defeated": {}}.
 ## Anything else is UNKNOWN (damaged or foreign) and is refused, never treated as legacy
 ## (M04 review #6: "{}" used to load as v0 and wipe progress).
 
-const CURRENT: int = 1
+const CURRENT: int = 2
 const UNKNOWN: int = -1
 
 
@@ -48,6 +49,8 @@ static func migrate(data: Dictionary) -> Dictionary:
 		match version:
 			0:
 				env = _v0_to_v1(env)
+			1:
+				env = _v1_to_v2(env)
 			_:
 				return {} # no path from this version
 		version += 1
@@ -58,9 +61,16 @@ static func migrate(data: Dictionary) -> Dictionary:
 static func _v0_to_v1(env: Dictionary) -> Dictionary:
 	var state: Dictionary = env["state"]
 	state.erase("schema_version") # one version authority: the envelope
-	var defs: Dictionary = StateSchema.defaults()
-	for key: String in defs:
+	for key: String in ["calendar", "flags", "party", "inventory", "town", "bonds", "player"]:
 		if not state.has(key):
-			state[key] = defs[key]
+			state[key] = StateSchema.defaults()[key]
+	env["state"] = state
+	return env
+
+
+static func _v1_to_v2(env: Dictionary) -> Dictionary:
+	var state: Dictionary = env["state"]
+	if not state.has("world"):
+		state["world"] = {"defeated": {}}
 	env["state"] = state
 	return env

@@ -10,6 +10,7 @@ const STICK_THRESHOLD: float = 0.4
 ## action → [keyboard hint, gamepad hint] (Xbox layout)
 const HINTS: Dictionary = {
 	&"interact": ["[E]", "(A)"],
+	&"strike": ["[LMB/F]", "(X)"],
 	&"run": ["[Shift]", "(RB)"],
 	&"pause": ["[Esc]", "(Start)"],
 	&"cam_recenter": ["[R]", "(R3)"],
