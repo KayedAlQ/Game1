@@ -33,6 +33,10 @@
   courtyard remembers position + crate. Codex review: 11 findings fixed (verified staging + auto-recovery,
   strict format detection, exact numbers, bounded validation). 97 tests; CHECK OK.
 
+- **M05 · Battle core (2026-12-01):** Persona-style turn-based battles: speed order, advantage/ambush,
+  Attack/Skills/Items/Guard, Grit costs, stun, weak/resist, crits, seeded RNG, enemy AI, victory (XP+loot)
+  and defeat screens; shipped data (Humaid, Mahra, Kayed vs 2 Rot-crawlers); InputMode scoping. 127 tests.
+
 ## Next
 - Kayed: follow docs/TOOLING.md §2 on the PC and confirm the Blender/Godot MCP tests pass.
 - Decide on image generation (provider + key), see TOOLING.md §3.
@@ -40,7 +44,8 @@
 - Kayed: playtest M02 (Shader lab), Codex review done ✅.
 - M03 playtest ✅ (Kayed, 2026-12-01: camera speed and stairs fixed, "all is good"). Codex review done ✅.
 - Kayed: playtest M04 (pause menu save/load in the courtyard). Codex review done ✅.
-- Then **M05 · Battle core** on "next".
+- Kayed: playtest M05 (Battle test) + run `docs/reviews/M05_codex_prompt.md`.
+- Then **M06 · Field encounters** on "next".
 
 ## Known issues
 - Save safety under a *real* Windows file lock (antivirus/OneDrive) is modelled by fault injection, not tested on Windows.

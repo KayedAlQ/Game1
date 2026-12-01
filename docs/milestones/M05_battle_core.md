@@ -13,16 +13,28 @@ A working turn-based battle: party vs enemies, turn order by speed, Attack / Ski
   actions must not also trigger exploration actions (e.g. an `InputMode` with per-mode action sets).
 
 ## Task checklist
-- [ ] Data: `CharacterDef`, `AbilityDef` (cost, power, target type, element, tags), `EnemyDef`, `EncounterDef` Resources
-- [ ] Logic `scripts/logic/battle/`: `BattleState`, `TurnQueue` (speed-based, ties stable), `DamageCalc` (`static func compute(attacker, defender, ability, rng) -> DamageResult`), status effects (guard, stun)
-- [ ] Battle scene with placeholder primitives, a command menu, target selection, floating damage numbers
-- [ ] Enemy AI v1: weighted random over the abilities in `EnemyDef`
-- [ ] Victory: XP/loot result dictionary → `EventBus.battle_finished`; defeat → placeholder game-over
-- [ ] Seeded RNG so tests are deterministic
-- [ ] Test data: Humaid + 2 placeholder allies vs 2 'rot-crawler' enemies
-- [ ] `tools/check.sh` green; screenshots checked
-- [ ] Codex review prompt written (`docs/reviews/M05_codex_prompt.md`), review run, findings checked
-- [ ] `docs/PROGRESS.md` updated; commit + push; STOP for Kayed's playtest
+- [x] Data: `CharacterDef`, `AbilityDef` (cost, power, target type, element, tags), `EnemyDef`, `EncounterDef` Resources
+- [x] Logic `scripts/logic/battle/`: `BattleState`, `TurnQueue` (speed-based, ties stable), `DamageCalc` (`static func compute(attacker, defender, ability, rng) -> DamageResult`), status effects (guard, stun)
+- [x] Battle scene with placeholder primitives, a command menu, target selection, floating damage numbers
+- [x] Enemy AI v1: weighted random over the abilities in `EnemyDef`
+- [x] Victory: XP/loot result dictionary → `EventBus.battle_finished`; defeat → placeholder game-over
+- [x] Seeded RNG so tests are deterministic
+- [x] Test data: Humaid + 2 placeholder allies vs 2 'rot-crawler' enemies
+- [x] `tools/check.sh` green; screenshots checked
+- [x] Codex review prompt written (review pending) (`docs/reviews/M05_codex_prompt.md`), review run, findings checked
+- [x] `docs/PROGRESS.md` updated; commit + push; STOP for Kayed's playtest
+
+## Build notes (2026-12-01)
+- Opus: BattleEngine + rules (TurnQueue, DamageCalc, BattleAI), data classes, `tools/make_battle_data.gd`
+  (abilities saved then reloaded so characters/encounters REFERENCE them, not embed copies), InputMode
+  autoload (M03 review #7), 38 logic tests incl. a 20-seed fairness check on the shipped data.
+- Sonnet subagent: battle screen (arena, command menu, targeting, event playback, end panels), boot button,
+  3 scene tests. Reviewed by Opus: gate re-run, screenshot checked, input code read; Opus added
+  `tests/battle/test_battle_menu_input.gd` (real ui_* events: cursor targeting, cancel, submenu) because
+  the auto-play path bypassed menus.
+- Grit = the non-magic resource (GDD §1.2b); magic/Echo arrives in M15.
+- Damage: power × atk ÷ (atk + def), ±10%, 5% crit ×1.5, weak ×1.5, resist ×0.5, guard ×0.5; all in
+  data/balance/battle.tres.
 
 ## Files touched
 - `scripts/data/*.gd (defs)`

@@ -11,6 +11,7 @@ SCENES=(
   res://scenes/main/perf_baseline.tscn
   res://scenes/main/shader_lab.tscn
   res://scenes/main/courtyard_test.tscn
+  res://scenes/battle/battle.tscn
 )
 # Extra screenshots: "scene|name|prop=value prop=value"  (values must not contain spaces)
 EXTRA_SHOTS=(
