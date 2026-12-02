@@ -53,6 +53,11 @@ var _seed_used: int = -1
 var _action_counts: Dictionary = {} ## BattleUnit → actions performed (test hook)
 var _finished_emitted: bool = false
 var _result: Dictionary = {}
+## Field battles (M09 review): the bag's battle items as they were when this attempt started, and
+## what the accepted victory actually put in the bag / storeroom. Written once per attempt.
+var _bag_start: Dictionary = {}
+var _received: Dictionary = {}
+var _committed: bool = false
 
 var _arena: Node3D
 var _nodes: Dictionary = {} ## BattleUnit → Node3D
@@ -259,6 +264,10 @@ func _start_battle() -> void:
 		for e: Dictionary in Inventory.entries():
 			if (e["def"] as ItemDef) and (e["def"] as ItemDef).category == &"consumable":
 				use_items[e["id"]] = int(e["count"])
+	# Snapshot what this attempt starts with: consumption is measured against it, never the live bag.
+	_bag_start = use_items.duplicate() if carry_vitals else {}
+	_received = {}
+	_committed = false
 	_engine = BattleEngine.new(_party_defs, encounter, opening, _seed_used, bal, use_items, start)
 	_build_arena()
 	_rebuild_party_rows()
@@ -978,12 +987,17 @@ func _enter_end(outcome: StringName) -> void:
 	_result = _engine.result()
 	_refresh_party_panel()
 	if outcome == &"victory":
+		_commit_victory()
 		var body := _victory_panel.get_child(0).get_node("Body") as Label
 		var lines: PackedStringArray = ["XP: %d" % int(_result["xp"])]
-		var loot: Dictionary = _result["loot"]
+		# Field battles show what actually arrived (the bag may be full); practice shows the drop.
+		var loot: Dictionary = _received.get("bag", {}) if carry_vitals else _result["loot"]
 		for k: Variant in loot:
-			lines.append("%s x%d" % [String(k).capitalize().replace("_", " "), int(loot[k])])
-		if loot.is_empty():
+			lines.append("%s x%d" % [Inventory.display_name(String(k)).capitalize(), int(loot[k])])
+		var stored: Dictionary = _received.get("stored", {})
+		if not stored.is_empty():
+			lines.append("Bag full: %s sent to the storeroom" % BuildRules.cost_text(stored))
+		if loot.is_empty() and stored.is_empty():
 			lines.append("No loot")
 		body.text = "\n".join(lines)
 		_victory_panel.show()
@@ -1003,17 +1017,6 @@ func _on_continue() -> void:
 		return
 	_finished_emitted = true
 	_auto_continue_timer = -1.0
-	if carry_vitals and _result.get("outcome") == &"victory":
-		PartyVitals.store_after_battle(_engine.state.party())
-		# Items used come out of the bag; loot goes into it (M09).
-		for id: Variant in _engine.state.items:
-			var left: int = int(_engine.state.items[id])
-			var used: int = Inventory.count(String(id)) - left
-			if used > 0:
-				Inventory.remove(String(id), used)
-		for id: Variant in _result.get("loot", {}):
-			Inventory.add(String(id), int(_result["loot"][id]))
-		Progress.add_xp(int(_result.get("xp", 0)))
 	EventBus.battle_finished.emit(_result)
 	finished.emit(_result)
 	if _from_field:
@@ -1022,6 +1025,27 @@ func _on_continue() -> void:
 		SceneRouter.finish_battle(_result, _battle_token) # back to the field (victory) or game over (defeat)
 	elif auto_route:
 		SceneRouter.go_to(BOOT_SCENE)
+
+
+## Field victory (M09 review): written back exactly once, when the victory is accepted. Items used
+## = the attempt's starting count − what's left (never measured against the live bag); loot goes in
+## the bag, any overflow to the storeroom. A defeat or a retry writes nothing: that attempt's HP,
+## Grit and items are all rolled back together (a retry starts from the same saved state).
+func _commit_victory() -> void:
+	if _committed or not carry_vitals:
+		return
+	_committed = true
+	PartyVitals.store_after_battle(_engine.state.party())
+	for id: Variant in _bag_start:
+		var used: int = int(_bag_start[id]) - int(_engine.state.items.get(id, 0))
+		if used > 0:
+			Inventory.remove(String(id), mini(used, Inventory.count(String(id))))
+	_received = Inventory.give(_result.get("loot", {}))
+	Progress.add_xp(int(_result.get("xp", 0)))
+
+
+func received() -> Dictionary:
+	return _received
 
 
 func _on_retry() -> void:

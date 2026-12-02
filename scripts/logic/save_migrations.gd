@@ -186,6 +186,7 @@ static func _v9_to_v10(env: Dictionary) -> Dictionary:
 	var state: Dictionary = env["state"]
 	if typeof(state.get("world")) == TYPE_DICTIONARY and not (state["world"] as Dictionary).has("salvage"):
 		state["world"]["salvage"] = {}
+	var overflow: Dictionary = {}
 	for key: String in ["inventory", "storage"]:
 		if typeof(state.get(key)) != TYPE_DICTIONARY:
 			continue
@@ -195,10 +196,18 @@ static func _v9_to_v10(env: Dictionary) -> Dictionary:
 			if not Items.exists(id):
 				continue # nothing in M08 made unknown items, but a hand-edited save might
 			var n: int = int(state[key][item]) if typeof(state[key][item]) in [TYPE_INT, TYPE_FLOAT] else 0
-			if key == "inventory":
-				n = mini(n, Items.stack_max(id))
+			if key == "inventory" and n > Items.stack_max(id):
+				# M09 review: before stacks, a bag could legally hold more. Nothing is lost: the
+				# excess goes to the storeroom (handled after the loop, on top of what's stored).
+				overflow[id] = int(overflow.get(id, 0)) + n - Items.stack_max(id)
+				n = Items.stack_max(id)
 			if n >= 1:
 				kept[id] = n
 		state[key] = kept
+	if not overflow.is_empty():
+		if typeof(state.get("storage")) != TYPE_DICTIONARY:
+			state["storage"] = {}
+		for id: String in overflow:
+			state["storage"][id] = int(state["storage"].get(id, 0)) + int(overflow[id])
 	env["state"] = state
 	return env

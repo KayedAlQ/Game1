@@ -63,10 +63,13 @@ func test_v9_save_migrates_to_v10() -> void:
 	var st: Dictionary = StateSchema.defaults()
 	st["world"].erase("salvage")
 	st["inventory"] = {"rope": 150, "mystery": 2}
+	st["storage"] = {"rope": 5}
 	var out: Dictionary = SaveMigrations.migrate({"schema_version": 9, "state": st})
 	assert_eq(out["schema_version"], SaveMigrations.CURRENT)
 	assert_eq(out["state"]["world"]["salvage"], {})
-	assert_eq(out["state"]["inventory"], {"rope": 99}, "capped, unknown dropped")
+	assert_eq(out["state"]["inventory"], {"rope": 99}, "a full stack, unknown dropped")
+	assert_eq(out["state"]["storage"], {"rope": 56}, "the 51 extra rope is kept in the storeroom")
+	assert_eq(StateSchema.validate(out["state"]), "")
 
 
 func test_schema_rejects_bad_inventories() -> void:
@@ -78,3 +81,23 @@ func test_schema_rejects_bad_inventories() -> void:
 	s = StateSchema.defaults()
 	s["world"]["salvage"] = {"res://x.tscn": {"pile": 0}}
 	assert_ne(StateSchema.validate(s), "")
+
+
+func test_give_sends_what_doesnt_fit_to_the_storeroom() -> void:
+	GameState.reset()
+	Inventory.add("rope", Items.stack_max("rope") - 1)
+	GameState.data["storage"] = {"rope": 4}
+	var given: Dictionary = Inventory.give({"rope": 3, "coral_stone": 2, "mystery": 1})
+	assert_eq(given["bag"], {"rope": 1, "coral_stone": 2}, "only what was actually received")
+	assert_eq(given["stored"], {"rope": 2})
+	assert_eq(Storage.count("rope"), 6, "added on top of what's stored")
+	assert_string_contains(Inventory.given_text(given), "sent to the storeroom")
+	GameState.reset()
+
+
+func test_schema_rejects_a_salvage_week_in_the_future() -> void:
+	var s: Dictionary = StateSchema.defaults() # day 1 = week 1
+	s["world"]["salvage"] = {"res://x.tscn": {"pile": 1}}
+	assert_eq(StateSchema.validate(s), "")
+	s["world"]["salvage"]["res://x.tscn"]["pile"] = 2
+	assert_ne(StateSchema.validate(s), "", "taken in a week that hasn't happened")

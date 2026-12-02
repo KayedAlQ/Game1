@@ -97,6 +97,7 @@
   Inventory, 10 weekly salvage piles in Layer 1 with "+N" pop-ups, battles use the bag's date cakes
   and add loot, bag screen [I], save v10 (world.salvage). 341 tests.
   Playtest 1: undiscovered blueprints show as "?????" in the build menu (no spoilers).
+  Codex review: 8 findings fixed (rewards overflow to the storeroom, battle bag snapshot, piles refill in place, migration keeps excess, bag waits for hand-offs); 352 tests. See `docs/reviews/M09_codex_review.md`.
 
 ## Next
 - Kayed: follow docs/TOOLING.md §2 on the PC and confirm the Blender/Godot MCP tests pass.
@@ -109,7 +110,7 @@
 - M06 playtests ✅ + Codex review ✅ (fixes need a quick re-check by Kayed).
 - M07 playtest ✅ + Codex review ✅.
 - M08 playtests ✅ + Codex review ✅.
-- Kayed: playtest M09 + run `docs/reviews/M09_codex_prompt.md`.
+- M09 Codex review processed. Next: M10 · Town grey-box when Kayed says "next".
 - Then **M10 · Town grey-box** on "next".
 
 ## Known issues

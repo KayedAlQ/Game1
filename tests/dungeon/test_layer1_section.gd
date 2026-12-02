@@ -320,3 +320,19 @@ func test_blueprints_are_visible_markers_until_sketched() -> void:
 	await wait_frames(2)
 	assert_null(s.get_node_or_null("World/BlueprintMarker_shelter"), "gone once sketched")
 	assert_true(Blueprints.known("shelter"))
+
+
+func test_the_bag_waits_for_travel_and_build_placement() -> void:
+	var s := _section()
+	await wait_frames(2)
+	assert_true(s.can_open_bag(), "free exploration")
+	var trip := RefCounted.new()
+	assert_true(s.begin_travel(trip))
+	assert_false(s.can_open_bag(), "not during ladder/room travel")
+	s.end_travel(trip)
+	_give_all()
+	assert_true(s.build_mode.begin("ladder"))
+	assert_false(s.can_open_bag(), "not while placing a build")
+	s.build_mode.cancel()
+	assert_true(s.can_open_bag())
+	InputMode.reset()

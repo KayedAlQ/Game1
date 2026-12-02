@@ -197,6 +197,10 @@ func room(kind: String) -> PocketRoom:
 	return rooms.get(kind)
 
 
+func can_open_bag() -> bool:
+	return super() and not (build_mode and build_mode.is_placing())
+
+
 func _any_menu_open() -> bool:
 	if build_mode and (build_mode.is_menu_open()):
 		return true
@@ -300,10 +304,9 @@ func _add_supplies(world: Node3D) -> void:
 func take_supplies(crate: Node, it: Node) -> void:
 	if GameState.get_flag(SUPPLIES_FLAG, false):
 		return
-	for id: String in DEBUG_SUPPLIES:
-		Inventory.add(id, int(DEBUG_SUPPLIES[id]))
+	var given: Dictionary = Inventory.give(DEBUG_SUPPLIES)
 	GameState.set_flag(SUPPLIES_FLAG, true)
-	show_message("Salvage: %s." % BuildRules.cost_text(DEBUG_SUPPLIES))
+	show_message("Salvage: %s." % Inventory.given_text(given))
 	_refresh_materials()
 	for n: Node in [crate, it]:
 		if n and is_instance_valid(n):
@@ -461,10 +464,9 @@ func open_chest(id: String, box: Node, it: Node) -> void:
 	if GameState.get_flag(StringName(id), false):
 		return
 	var loot: Dictionary = CHESTS[id]
-	for item: String in loot:
-		Inventory.add(item, int(loot[item]))
+	var given: Dictionary = Inventory.give(loot) # what doesn't fit goes to the storeroom
 	GameState.set_flag(StringName(id), true)
-	show_message("Inside: %s." % BuildRules.cost_text(loot))
+	show_message("Inside: %s." % Inventory.given_text(given))
 	_refresh_materials()
 	for n: Node in [box, it]:
 		if n and is_instance_valid(n):

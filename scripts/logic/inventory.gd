@@ -20,6 +20,36 @@ static func add(id: String, n: int) -> int:
 	return taken
 
 
+## Gives a one-time reward (chests, battle loot, supplies, refunds): what fits goes in the bag and
+## the rest is sent to the storeroom, so nothing given is ever lost (M09 review). Returns
+## {"bag": {id → n}, "stored": {id → n}} — only the counts actually moved, unknown items skipped.
+static func give(items: Dictionary) -> Dictionary:
+	var bag: Dictionary = {}
+	var stored: Dictionary = {}
+	for key: Variant in items:
+		var id: String = String(key)
+		var n: int = int(items[key])
+		if n <= 0 or not Items.exists(id):
+			continue
+		var took: int = add(id, n)
+		if took > 0:
+			bag[id] = took
+		if n - took > 0:
+			GameState.data["storage"][id] = Storage.count(id) + (n - took)
+			stored[id] = n - took
+	return {"bag": bag, "stored": stored}
+
+
+## "2 rope, 1 coral stone" plus "(1 rope sent to the storeroom)" for a give() result.
+static func given_text(given: Dictionary) -> String:
+	var parts: PackedStringArray = []
+	if not (given["bag"] as Dictionary).is_empty():
+		parts.append(BuildRules.cost_text(given["bag"]))
+	if not (given["stored"] as Dictionary).is_empty():
+		parts.append("(bag full: %s sent to the storeroom)" % BuildRules.cost_text(given["stored"]))
+	return " ".join(parts) if not parts.is_empty() else "nothing"
+
+
 ## Removes `n` if there are enough; false (and nothing removed) otherwise.
 static func remove(id: String, n: int) -> bool:
 	var have: int = count(id)

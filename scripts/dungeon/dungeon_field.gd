@@ -60,6 +60,7 @@ func _ready() -> void:
 	add_child(CalendarHud.new())
 	bag = InventoryScreen.new()
 	bag.name = "Bag"
+	bag.can_open = can_open_bag
 	add_child(bag)
 	_message.modulate.a = 0.0
 	pause_menu = PauseMenu.new()
@@ -240,6 +241,11 @@ func _unhandled_input(event: InputEvent) -> void:
 		pause_menu.open()
 
 
+## The bag opens only while this field has free control (M09 review): no hand-off, travel or menu.
+func can_open_bag() -> bool:
+	return not is_busy() and not _any_menu_open()
+
+
 ## Subclasses with extra modal menus (e.g. a built rest spot) report them here.
 func _any_menu_open() -> bool:
 	return false
@@ -352,6 +358,11 @@ func _rout(foe: FieldEnemy) -> void:
 	var tw := foe.create_tween()
 	tw.tween_property(foe.get_node("Visual"), "scale", Vector3(1.4, 0.05, 1.4), 0.18)
 	tw.tween_callback(foe.queue_free)
+
+
+## The last message shown (tests).
+func message_text() -> String:
+	return _message.text
 
 
 func show_message(text: String) -> void:

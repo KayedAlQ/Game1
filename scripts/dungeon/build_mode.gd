@@ -158,8 +158,7 @@ func confirm() -> bool:
 		return false
 	var accepted: Array[String] = layout.apply_placements([id])
 	if accepted.is_empty(): # can't happen after can_place; never keep the materials if it does
-		for item: Variant in d.cost:
-			Inventory.add(String(item), int(d.cost[item]))
+		Inventory.give(d.cost)
 		return false
 	WorldState.mark_built(field.scene_file_path, StringName(id))
 	message.emit(d.done_text)

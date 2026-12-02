@@ -99,6 +99,9 @@ static func validate(state: Variant) -> String:
 		for node: Variant in salvage[scene]:
 			if typeof(salvage[scene][node]) != TYPE_INT or int(salvage[scene][node]) < 1:
 				return "world.salvage weeks must be whole numbers ≥ 1"
+			# M09 review: a pile can't have been taken in a week that hasn't happened yet.
+			if int(salvage[scene][node]) > CalendarRules.week_of(int(cal["day"])):
+				return "world.salvage holds a week after the saved day"
 	var prog: Dictionary = state["progress"]
 	if typeof(prog.get("level")) != TYPE_INT or int(prog["level"]) < 1 or int(prog["level"]) > Progress.MAX_LEVEL:
 		return "progress.level must be a whole number from 1 to %d" % Progress.MAX_LEVEL

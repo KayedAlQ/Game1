@@ -77,3 +77,43 @@ func test_a_full_bag_takes_what_fits() -> void:
 	assert_eq(Inventory.count("old_timber"), 99)
 	assert_eq(s.salvage("l1a_s_timber_alley").take(), 0, "bag full: the pile stays")
 	assert_true(s.salvage("l1a_s_timber_alley").is_available())
+
+
+func test_a_pile_refills_in_the_open_section_when_the_week_turns() -> void:
+	var s := _section()
+	var pile: SalvageNode = s.salvage("l1a_s_rope_alley")
+	pile.take()
+	await wait_frames(1)
+	assert_null(pile.get_node_or_null("Take"))
+	Calendar.skip_days(5) # day 6: same week
+	assert_null(pile.get_node_or_null("Take"), "not before the week turns")
+	Calendar.skip_days(2) # day 8
+	assert_not_null(pile.get_node_or_null("Take"), "back without leaving the section")
+	assert_eq(pile.take(), 2, "and it can be taken")
+
+
+func test_a_loaded_save_puts_piles_back_as_saved() -> void:
+	var s := _section()
+	var pile: SalvageNode = s.salvage("l1a_s_rope_alley")
+	assert_eq(SaveService.save(7), OK)
+	pile.take()
+	await wait_frames(1)
+	assert_null(pile.get_node_or_null("Take"))
+	assert_eq(SaveService.load(7), OK) # rewind to before the pickup
+	assert_not_null(pile.get_node_or_null("Take"), "the pile is back")
+	pile.refresh()
+	pile.refresh()
+	assert_eq(pile.get_children().filter(func(c: Node) -> bool: return c is Interactable).size(), 1, "idempotent")
+	assert_eq(pile.take(), 2)
+	SaveService.delete(7)
+
+
+func test_chest_overflow_goes_to_the_storeroom() -> void:
+	var s := _section()
+	var chest: Dictionary = s.CHESTS["l1a_loft_chest"]
+	for id: String in chest:
+		Inventory.add(id, Items.stack_max(id))
+	s.open_chest("l1a_loft_chest", null, null)
+	for id: String in chest:
+		assert_eq(Storage.count(id), int(chest[id]), "nothing from the chest is lost")
+	assert_string_contains(s.message_text(), "storeroom")

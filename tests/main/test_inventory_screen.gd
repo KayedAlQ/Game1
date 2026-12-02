@@ -45,3 +45,30 @@ func test_the_bag_doesnt_open_over_another_menu() -> void:
 	await _press(&"inventory")
 	assert_false(bag.is_open())
 	InputMode.release(token)
+
+
+func test_the_bag_stays_shut_while_its_scene_is_busy() -> void:
+	var busy: Array[bool] = [true]
+	var bag := InventoryScreen.new()
+	bag.can_open = func() -> bool: return not busy[0]
+	add_child_autofree(bag)
+	await _press(&"inventory")
+	assert_false(bag.is_open(), "the owning scene says no (hand-off / travel / placing)")
+	assert_false(get_tree().paused, "and it took no pause")
+	assert_true(InputMode.is_explore(), "or input ownership")
+	busy[0] = false
+	await _press(&"inventory")
+	assert_true(bag.is_open())
+	await _press(&"inventory")
+	assert_false(bag.is_open())
+
+
+func test_the_bag_footer_names_the_gamepad_button() -> void:
+	var bag := InventoryScreen.new()
+	add_child_autofree(bag)
+	bag.open()
+	var texts: PackedStringArray = []
+	for l in bag.find_children("*", "Label", true, false):
+		texts.append((l as Label).text)
+	assert_string_contains(" ".join(texts), "(Back)")
+	bag.close()

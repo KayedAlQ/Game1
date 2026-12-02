@@ -33,9 +33,8 @@ func open_chest() -> Dictionary:
 	if _use_today("pit_chest"):
 		_say("Empty. It fills again by tomorrow.")
 		return {}
-	for id: String in CHEST:
-		Inventory.add(id, int(CHEST[id]))
-	_say("Inside: %s." % BuildRules.cost_text(CHEST))
+	var given: Dictionary = Inventory.give(CHEST)
+	_say("Inside: %s." % Inventory.given_text(given))
 	return CHEST
 
 

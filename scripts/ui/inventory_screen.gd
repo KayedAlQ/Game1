@@ -7,7 +7,11 @@ extends CanvasLayer
 
 const PALETTE: Texture2D = preload("res://assets/textures/palettes/town.png")
 
+## Set by the owning scene (M09 review): returns false while that scene isn't in free control
+## (a hand-off, ladder/room travel, build placement, its own menus). Scene fades are always refused.
+var can_open: Callable = Callable()
 var _pause_token: int = 0
+var _had_capture: bool = false
 var _mode_token: int = 0
 var _panel: PanelContainer
 var _grid: GridContainer
@@ -28,9 +32,21 @@ func is_open() -> bool:
 	return _panel.visible
 
 
+## True when the bag may open now: free exploration, nothing paused, no scene fade, and the owning
+## scene agrees.
+func may_open() -> bool:
+	if not InputMode.is_explore() or get_tree().paused or SceneRouter.is_transitioning():
+		return false
+	return not can_open.is_valid() or bool(can_open.call())
+
+
 func open() -> void:
 	if is_open():
 		return
+	# Free the pointer for the bag; it's captured again on close if exploration had it.
+	_had_capture = Input.mouse_mode == Input.MOUSE_MODE_CAPTURED
+	if _had_capture:
+		Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
 	_refresh()
 	_panel.visible = true
 	_pause_token = PauseLock.acquire(get_tree())
@@ -43,6 +59,10 @@ func open() -> void:
 func close() -> void:
 	_panel.visible = false
 	_release()
+	# Only hand the mouse back to exploration if that same scene now has control again.
+	if _had_capture and is_inside_tree() and may_open():
+		Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
+	_had_capture = false
 
 
 func slot_texts() -> Array[String]:
@@ -76,7 +96,7 @@ func _unhandled_input(event: InputEvent) -> void:
 			get_viewport().set_input_as_handled()
 			close()
 		return
-	if event.is_action_pressed("inventory") and InputMode.is_explore() and not get_tree().paused:
+	if event.is_action_pressed("inventory") and may_open():
 		get_viewport().set_input_as_handled()
 		open()
 
@@ -142,6 +162,6 @@ func _build() -> void:
 	_footer.add_theme_font_size_override("font_size", 16)
 	box.add_child(_footer)
 	var hint := Label.new()
-	hint.text = "[I] / Esc close"
+	hint.text = "[I] / Esc / (Back) close"
 	hint.add_theme_font_size_override("font_size", 14)
 	box.add_child(hint)

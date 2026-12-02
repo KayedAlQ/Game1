@@ -15,8 +15,35 @@ var _prompt: Interactable
 
 
 func _ready() -> void:
-	if not is_available():
-		return
+	refresh()
+	# A new week (or a loaded/rewound save) can refill or empty the pile while the section is open.
+	EventBus.day_advanced.connect(_on_day_advanced)
+	EventBus.state_loaded.connect(refresh)
+
+
+func _on_day_advanced(_day: int) -> void:
+	refresh()
+
+
+## Shows the pile and its prompt exactly when the saved state says it's there (idempotent).
+func refresh() -> void:
+	var avail: bool = is_available()
+	if avail and _prompt == null:
+		_build()
+	elif not avail and _prompt != null:
+		_clear()
+
+
+func _clear() -> void:
+	for n: Node in [_pile, _prompt]:
+		if n and is_instance_valid(n):
+			remove_child(n)
+			n.queue_free()
+	_pile = null
+	_prompt = null
+
+
+func _build() -> void:
 	_pile = Node3D.new()
 	_pile.name = "Pile"
 	add_child(_pile)
@@ -50,11 +77,7 @@ func take() -> int:
 	FloatingText.pop(get_parent(), global_position + Vector3(0, 1.4, 0), "+%d %s" % [taken, Items.display_name(item)])
 	if taken < amount:
 		_say("Your bag is full: %d %s left behind." % [amount - taken, Items.display_name(item)])
-	for n: Node in [_pile, _prompt]:
-		if n and is_instance_valid(n):
-			n.queue_free()
-	_pile = null
-	_prompt = null
+	_clear()
 	picked.emit(item, taken)
 	return taken
 
