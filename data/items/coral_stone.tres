@@ -1,0 +1,10 @@
+[gd_resource type="Resource" script_class="ItemDef" format=3]
+
+[ext_resource type="Script" path="res://scripts/data/item_def.gd" id="1_5o1hx"]
+
+[resource]
+script = ExtResource("1_5o1hx")
+id = &"coral_stone"
+display_name = "coral stone"
+icon_color = 11
+description = "Pale blocks from the old houses. Light, easy to cut."

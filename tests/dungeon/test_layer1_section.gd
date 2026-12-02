@@ -299,14 +299,14 @@ func test_coffee_house_restores_grit_once_a_day() -> void:
 
 func test_storeroom_stashes_and_returns_materials_and_saves() -> void:
 	Inventory.add("rope", 4)
-	assert_eq(Storage.store_all(), 4)
+	assert_eq(Storage.store_all(), 7, "4 rope + the 3 starting date cakes")
 	assert_eq(Inventory.count("rope"), 0)
 	assert_eq(Storage.count("rope"), 4)
 	var st: Dictionary = StateSchema.defaults()
 	st.erase("storage")
 	var out: Dictionary = SaveMigrations.migrate({"schema_version": 7, "state": st})
 	assert_eq(out["state"]["storage"], {}, "v7 saves get an empty stash")
-	assert_eq(Storage.take_all(), 4)
+	assert_eq(Storage.take_all(), 7)
 	assert_eq(Inventory.count("rope"), 4)
 
 

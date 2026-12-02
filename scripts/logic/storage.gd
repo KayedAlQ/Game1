@@ -19,12 +19,17 @@ static func store_all() -> int:
 	return moved
 
 
-## Moves everything in storage into the inventory. Returns how many items moved.
+## Moves everything in storage into the inventory, as far as stacks allow (the rest stays
+## stored). Returns how many items moved.
 static func take_all() -> int:
 	var moved: int = 0
-	for id: Variant in (GameState.data["storage"] as Dictionary).keys():
+	var store: Dictionary = GameState.data["storage"]
+	for id: Variant in store.keys():
 		var n: int = count(String(id))
-		Inventory.add(String(id), n)
-		moved += n
-	(GameState.data["storage"] as Dictionary).clear()
+		var took: int = Inventory.add(String(id), n)
+		moved += took
+		if took >= n:
+			store.erase(id)
+		else:
+			store[id] = n - took
 	return moved

@@ -41,5 +41,5 @@ func test_v1_envelope_migrates_to_current_with_world() -> void:
 		"town": {}, "bonds": {}, "player": {}}
 	var out: Dictionary = SaveMigrations.migrate({"schema_version": 1, "state": v1_state})
 	assert_eq(out["schema_version"], SaveMigrations.CURRENT)
-	assert_eq(out["state"]["world"], {"defeated": {}, "built": {}}, "world added with defaults")
+	assert_eq(out["state"]["world"], {"defeated": {}, "built": {}, "salvage": {}}, "world added with defaults")
 	assert_eq(out["state"]["flags"], {"x": true}, "everything else kept")

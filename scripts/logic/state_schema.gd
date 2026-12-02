@@ -19,11 +19,13 @@ static func defaults() -> Dictionary:
 		"calendar": {"day": 1, "slot": "morning", "chapter": "chapter_1"}, ## chapter: v6 (M07)
 		"flags": {},
 		"party": [],
-		"inventory": {},
+		"inventory": {"date_cake": 3}, ## M09: a new game starts with a few date cakes
 		"town": {},
 		"bonds": {},
 		"player": {},
-		"world": {"defeated": {}, "built": {}}, ## v2 (M06) defeated: scene → [enemy ids]; v7 (M08) built: scene → [build ids]
+		## v2 (M06) defeated: scene → [enemy ids]; v7 (M08) built: scene → [build ids];
+		## v10 (M09) salvage: scene → {salvage node id → the week it was taken}
+		"world": {"defeated": {}, "built": {}, "salvage": {}},
 		"vitals": {}, ## v3 (M06 playtest): character id → {"grit": n}; missing = full
 		"progress": {"level": 1, "xp": 0}, ## v4 (M06 playtest): party level + XP (curve in M18)
 		"delve": {"short_rests_left": 3}, ## v5 (M06 playtest): short rests left this trip down
@@ -82,8 +84,21 @@ static func validate(state: Variant) -> String:
 					return "world.%s ids must be text" % key
 	for key: String in ["inventory", "storage"]:
 		for item: Variant in state[key]:
+			if not Items.exists(String(item)):
+				return "%s holds an unknown item" % key
 			if typeof(state[key][item]) != TYPE_INT or int(state[key][item]) < 1:
 				return "%s counts must be whole numbers ≥ 1" % key
+			if key == "inventory" and int(state[key][item]) > Items.stack_max(String(item)):
+				return "inventory holds more than a stack"
+	var salvage: Variant = (state["world"] as Dictionary).get("salvage")
+	if typeof(salvage) != TYPE_DICTIONARY:
+		return "world.salvage must be an object"
+	for scene: Variant in salvage:
+		if typeof(salvage[scene]) != TYPE_DICTIONARY:
+			return "world.salvage entries must be objects"
+		for node: Variant in salvage[scene]:
+			if typeof(salvage[scene][node]) != TYPE_INT or int(salvage[scene][node]) < 1:
+				return "world.salvage weeks must be whole numbers ≥ 1"
 	var prog: Dictionary = state["progress"]
 	if typeof(prog.get("level")) != TYPE_INT or int(prog["level"]) < 1 or int(prog["level"]) > Progress.MAX_LEVEL:
 		return "progress.level must be a whole number from 1 to %d" % Progress.MAX_LEVEL

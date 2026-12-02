@@ -17,10 +17,12 @@ extends RefCounted
 ##   v9 (M08 review #8): the first M08 build's fixed build sites become free-building placements
 ##       (l1a_bridge → a bridge over the junction chasm, l1a_ladder → the canal ladder); the old
 ##       rest spot (now a built safe room, whose wall can't be guessed) is refunded.
+##   v10 (M09): world has "salvage" (weekly salvage nodes); inventory/storage keep only known
+##       items, and the inventory is capped at each item's stack.
 ## Anything else is UNKNOWN (damaged or foreign) and is refused, never treated as legacy
 ## (M04 review #6: "{}" used to load as v0 and wipe progress).
 
-const CURRENT: int = 9
+const CURRENT: int = 10
 const UNKNOWN: int = -1
 
 
@@ -74,6 +76,8 @@ static func migrate(data: Dictionary) -> Dictionary:
 				env = _v7_to_v8(env)
 			8:
 				env = _v8_to_v9(env)
+			9:
+				env = _v9_to_v10(env)
 			_:
 				return {} # no path from this version
 		version += 1
@@ -174,5 +178,27 @@ static func _v8_to_v9(env: Dictionary) -> Dictionary:
 		else:
 			out.append(id)
 	world["built"][L1A_PATH] = out
+	env["state"] = state
+	return env
+
+
+static func _v9_to_v10(env: Dictionary) -> Dictionary:
+	var state: Dictionary = env["state"]
+	if typeof(state.get("world")) == TYPE_DICTIONARY and not (state["world"] as Dictionary).has("salvage"):
+		state["world"]["salvage"] = {}
+	for key: String in ["inventory", "storage"]:
+		if typeof(state.get(key)) != TYPE_DICTIONARY:
+			continue
+		var kept: Dictionary = {}
+		for item: Variant in state[key]:
+			var id: String = String(item)
+			if not Items.exists(id):
+				continue # nothing in M08 made unknown items, but a hand-edited save might
+			var n: int = int(state[key][item]) if typeof(state[key][item]) in [TYPE_INT, TYPE_FLOAT] else 0
+			if key == "inventory":
+				n = mini(n, Items.stack_max(id))
+			if n >= 1:
+				kept[id] = n
+		state[key] = kept
 	env["state"] = state
 	return env

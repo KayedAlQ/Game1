@@ -177,7 +177,8 @@ func test_v8_legacy_build_ids_become_placements_or_refunds() -> void:
 	st["world"]["built"] = {PATH: ["l1a_bridge", "l1a_ladder", "l1a_rest", "l1a_brace"]}
 	var out: Dictionary = SaveMigrations.migrate({"schema_version": 8, "state": st})
 	assert_eq(out["state"]["world"]["built"][PATH], ["bridge@0,-7>0,-3", "ladder@5,-3>4,-3", "l1a_brace"])
-	assert_eq(out["state"]["inventory"], {"coral_stone": 2, "old_timber": 1}, "rest spot refunded")
+	assert_eq(int(out["state"]["inventory"]["coral_stone"]), 2, "rest spot refunded")
+	assert_eq(int(out["state"]["inventory"]["old_timber"]), 1)
 
 
 # #9 — malformed parties fail validation cleanly

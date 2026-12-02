@@ -1,21 +1,23 @@
 class_name Inventory
 extends RefCounted
-## Item counts in GameState.data["inventory"] ({item id → count ≥ 1}; zero counts are removed).
-## M08 needs only materials; item definitions, salvage and the inventory screen come in M09.
-
-const NAMES: Dictionary = {
-	"old_timber": "old timber", "rope": "rope", "iron_nails": "iron nails", "coral_stone": "coral stone",
-}
+## What Humaid carries (M09): GameState.data["inventory"] = {item id → count, 1..stack_max}; zero
+## counts are removed. Only registered items (Items) can be held; each stacks up to its stack_max
+## and anything beyond that is left behind (add() says how many were taken).
 
 
 static func count(id: String) -> int:
 	return int((GameState.data["inventory"] as Dictionary).get(id, 0))
 
 
-static func add(id: String, n: int) -> void:
-	if n <= 0:
-		return
-	GameState.data["inventory"][id] = count(id) + n
+## Adds up to `n`, capped by the item's stack. Returns how many were actually taken.
+static func add(id: String, n: int) -> int:
+	if n <= 0 or not Items.exists(id):
+		return 0
+	var room: int = Items.stack_max(id) - count(id)
+	var taken: int = clampi(n, 0, maxi(room, 0))
+	if taken > 0:
+		GameState.data["inventory"][id] = count(id) + taken
+	return taken
 
 
 ## Removes `n` if there are enough; false (and nothing removed) otherwise.
@@ -30,5 +32,27 @@ static func remove(id: String, n: int) -> bool:
 	return true
 
 
+## True if every {id → count} in `costs` is held.
+static func has_all(costs: Dictionary) -> bool:
+	for id: Variant in costs:
+		if count(String(id)) < int(costs[id]):
+			return false
+	return true
+
+
 static func display_name(id: String) -> String:
-	return NAMES.get(id, id.replace("_", " "))
+	return Items.display_name(id)
+
+
+## Everything held, in a stable display order: [{id, count, def}].
+static func entries() -> Array[Dictionary]:
+	var out: Array[Dictionary] = []
+	var held: Dictionary = GameState.data["inventory"]
+	var ids: Array = held.keys()
+	ids.sort_custom(func(a: Variant, b: Variant) -> bool:
+		var ia: int = Items.ORDER.find(String(a))
+		var ib: int = Items.ORDER.find(String(b))
+		return (ia if ia >= 0 else 999) < (ib if ib >= 0 else 999) or (ia == ib and String(a) < String(b)))
+	for id: Variant in ids:
+		out.append({"id": String(id), "count": int(held[id]), "def": Items.def(String(id))})
+	return out

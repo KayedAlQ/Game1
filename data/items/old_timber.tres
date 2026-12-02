@@ -1,0 +1,10 @@
+[gd_resource type="Resource" script_class="ItemDef" format=3]
+
+[ext_resource type="Script" path="res://scripts/data/item_def.gd" id="1_b6lsv"]
+
+[resource]
+script = ExtResource("1_b6lsv")
+id = &"old_timber"
+display_name = "old timber"
+icon_color = 1
+description = "Beams and planks from the town of a generation ago."
