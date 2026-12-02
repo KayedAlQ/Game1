@@ -194,7 +194,8 @@ func finish_battle(result: Dictionary, token: int) -> bool:
 		return false
 	if result.get("outcome") == &"victory":
 		_pending_return["victory"] = true
-		WorldState.mark_defeated(_pending_return["scene"], _pending_return["enemy_id"])
+		if StringName(_pending_return["enemy_id"]) != &"": # room fights (monster pit) mark nothing
+			WorldState.mark_defeated(_pending_return["scene"], _pending_return["enemy_id"])
 		return fade_to(_pending_return["scene"])
 	_pending_return = {}
 	return fade_to(GAME_OVER_SCENE)

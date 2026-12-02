@@ -136,10 +136,10 @@ func test_safe_room_door_on_a_wall_leads_to_a_separate_room() -> void:
 	var h: HumaidController = s.humaid()
 	var outside: Vector3 = h.global_position
 	s.safe_room.enter(h, outside, 0.0)
-	await wait_seconds(SafeRoom.FADE * 2.0 + 0.2)
+	await wait_seconds(PocketRoom.FADE * 2.0 + 0.2)
 	assert_true(s.safe_room.is_inside(h.global_position), "inside the room")
 	s.safe_room.leave(h)
-	await wait_seconds(SafeRoom.FADE * 2.0 + 0.2)
+	await wait_seconds(PocketRoom.FADE * 2.0 + 0.2)
 	assert_lt(h.global_position.distance_to(outside), 0.5, "back at the door")
 	assert_true(h.is_invulnerable(), "a moment's grace stepping out")
 
@@ -199,18 +199,6 @@ func test_falling_before_ever_landing_returns_to_the_arrival_point() -> void:
 	assert_gt(h.global_position.y, -1.0, "put back where he arrived")
 
 
-func test_potter_talks_then_heads_home_for_good() -> void:
-	var s := _section()
-	for i in 3:
-		s.talk_to_potter(null, null)
-	assert_true(s.potter_found())
-	s.talk_to_potter(null, null) # no more lines, no error
-	s.queue_free()
-	await wait_frames(2)
-	var again := _section()
-	assert_null(again.get_node_or_null("World/Khalfan"), "he went home")
-
-
 func test_chests_give_materials_once() -> void:
 	var s := _section()
 	s.open_chest("l1a_loft_chest", null, null)
@@ -228,3 +216,95 @@ func test_nest_has_three_crawlers_and_coffee_house_clues() -> void:
 	assert_eq(nest, 3)
 	assert_not_null(s.get_node_or_null("World/Dallah"))
 	assert_not_null(s.get_node_or_null("World/SandDoorLook"))
+
+
+# --- built rooms & blueprints (M08 playtest 2) ---------------------------------------------
+
+func _learn_all() -> void:
+	for k: String in ["pit", "shelter", "maqha", "store"]:
+		Blueprints.learn(k)
+
+
+func test_rooms_need_their_blueprint_from_sketching() -> void:
+	var s := _section()
+	s.build_mode.open_menu()
+	assert_true(s.build_mode.menu_button("maqha").disabled, "no blueprint yet")
+	assert_string_contains(s.build_mode.menu_button("maqha").text, "blueprint")
+	assert_false(s.build_mode.menu_button("door").disabled, "the safe room is known")
+	s.build_mode.close_menu()
+	s.sketch("maqha")
+	assert_true(Blueprints.known("maqha"))
+	s.build_mode.open_menu()
+	assert_false(s.build_mode.menu_button("maqha").disabled)
+	s.build_mode.close_menu()
+
+
+func test_each_room_kind_builds_once_on_its_own_wall() -> void:
+	_give_all()
+	_give_all()
+	_learn_all()
+	var s := _section()
+	var walls: Dictionary = {"pit": [Vector3(-5, 0.05, 19), 0.0], "shelter": [Vector3(7, 0.05, 19), 0.0],
+		"maqha": [Vector3(-5, 0.05, 29), PI], "store": [Vector3(7, 0.05, 29), PI]}
+	for kind: String in walls:
+		assert_true(await _place(s, kind, walls[kind][0], walls[kind][1]), kind)
+		assert_not_null(s.room(kind), kind + " room exists")
+	s.build_mode.open_menu()
+	for kind: String in walls:
+		assert_true(s.build_mode.menu_button(kind).disabled, kind + ": one per area")
+	s.build_mode.close_menu()
+
+
+func test_monster_pit_bell_starts_a_fight_and_chest_refills_daily() -> void:
+	_give_all()
+	_learn_all()
+	var s := _section()
+	await _place(s, "pit", Vector3(-5, 0.05, 19), 0.0)
+	var pit: PitRoom = s.room("pit")
+	assert_false(pit.open_chest().is_empty(), "full today")
+	assert_true(pit.open_chest().is_empty(), "empty until tomorrow")
+	Calendar.sleep()
+	assert_false(pit.open_chest().is_empty(), "refilled")
+	pit.ring()
+	assert_true(SceneRouter.has_pending_battle(), "a fight starts on demand")
+	assert_eq(SceneRouter.pending_return()["enemy_id"], &"", "nothing gets marked defeated")
+
+
+func test_potter_needs_a_shelter_then_comes_home_with_you() -> void:
+	_give_all()
+	_learn_all()
+	var s := _section()
+	for i in 4:
+		s.talk_to_potter(null, null)
+	assert_eq(People.state("khalfan"), People.LOST, "no shelter yet: he waits")
+	await _place(s, "shelter", Vector3(7, 0.05, 19), 0.0)
+	s.talk_to_potter(null, null)
+	assert_eq(People.state("khalfan"), People.SHELTERED)
+	assert_eq((s.room("shelter") as ShelterRoom).guests(), ["khalfan"])
+	s.climb_out()
+	assert_eq(People.state("khalfan"), People.HOME, "he came up with you")
+
+
+func test_coffee_house_restores_grit_once_a_day() -> void:
+	_give_all()
+	_learn_all()
+	var s := _section()
+	await _place(s, "maqha", Vector3(-5, 0.05, 29), PI)
+	var humaid: CharacterDef = Party.members()[0]
+	PartyVitals.set_grit(humaid, 0)
+	assert_true((s.room("maqha") as MaqhaRoom).pour())
+	assert_eq(PartyVitals.grit(humaid), ceili(humaid.max_grit * MaqhaRoom.GRIT_SHARE))
+	assert_false((s.room("maqha") as MaqhaRoom).pour(), "once a day")
+
+
+func test_storeroom_stashes_and_returns_materials_and_saves() -> void:
+	Inventory.add("rope", 4)
+	assert_eq(Storage.store_all(), 4)
+	assert_eq(Inventory.count("rope"), 0)
+	assert_eq(Storage.count("rope"), 4)
+	var st: Dictionary = StateSchema.defaults()
+	st.erase("storage")
+	var out: Dictionary = SaveMigrations.migrate({"schema_version": 7, "state": st})
+	assert_eq(out["state"]["storage"], {}, "v7 saves get an empty stash")
+	assert_eq(Storage.take_all(), 4)
+	assert_eq(Inventory.count("rope"), 4)

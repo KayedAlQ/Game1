@@ -1,0 +1,152 @@
+class_name PocketRoom
+extends Node3D
+## A room built through a door in a dungeon wall (M08 playtests). It stands apart from the section
+## (POCKET_BASE + one slot per kind, far outside the map) so no enemy can follow. Entering/leaving
+## fades the screen and moves Humaid. Subclasses add their contents in _furnish().
+## Kinds: SafeRoom (camp + party board), PitRoom (fights on demand + daily chest), ShelterRoom
+## (lost people wait here), MaqhaRoom (coffee house: daily Grit), StoreRoom (stash materials).
+
+signal entered
+signal left
+
+const POCKET_BASE: Vector3 = Vector3(400, 0, 400) ## far outside every section
+const SLOT_SPACING: float = 40.0
+const FADE: float = 0.18
+
+var size: Vector3 = Vector3(14, 5, 14) ## roomy enough for the follow camera
+var title: String = "Room"
+var slot: int = 0 ## which pocket slot (one per room kind)
+var scene_key: String = "" ## the field scene (for per-area daily flags)
+var _return_point: Vector3
+var _return_yaw: float
+var _fade: ColorRect
+var _busy: bool = false
+
+
+func origin() -> Vector3:
+	return POCKET_BASE + Vector3(SLOT_SPACING * slot, 0, 0)
+
+
+func _ready() -> void:
+	position = origin()
+	_build_shell()
+	_furnish()
+
+
+## Subclasses: add the room's contents (local space; floor at y = 0, door wall at +z).
+func _furnish() -> void:
+	pass
+
+
+## Where Humaid stands when he comes in (field space).
+func entry_point() -> Vector3:
+	return origin() + Vector3(0, 0.05, size.z * 0.5 - 4.5)
+
+
+func is_inside(p: Vector3) -> bool:
+	var o: Vector3 = origin()
+	return absf(p.y - o.y) < 6.0 and absf(p.x - o.x) < size.x * 0.5 + 1.0 and absf(p.z - o.z) < size.z * 0.5 + 1.0
+
+
+## Through the door: remember where to come back to (in front of the door, facing away from it).
+func enter(h: HumaidController, back_to: Vector3, back_yaw: float) -> void:
+	if _busy or h == null:
+		return
+	_return_point = back_to
+	_return_yaw = back_yaw
+	_move(h, entry_point(), PI, func() -> void: entered.emit())
+
+
+func leave(h: HumaidController) -> void:
+	if _busy or h == null:
+		return
+	var to: Vector3 = _return_point if _return_point != Vector3.ZERO else origin()
+	_move(h, to, _return_yaw, func() -> void:
+		h.set_invulnerable(1.0)
+		left.emit())
+
+
+## Sets where "leave" goes (a load or a battle inside the room has no remembered door).
+func set_return(p: Vector3, yaw: float) -> void:
+	_return_point = p
+	_return_yaw = yaw
+
+
+func _move(h: HumaidController, to: Vector3, yaw: float, done: Callable) -> void:
+	_busy = true
+	h.input_enabled = false
+	var tw := create_tween()
+	tw.tween_property(_fade, "color:a", 1.0, FADE)
+	tw.tween_callback(func() -> void:
+		h.global_position = to
+		h.velocity = Vector3.ZERO
+		(h.get_node("Visual") as Node3D).rotation.y = yaw
+		h.reset_physics_interpolation()
+		if h.camera_rig:
+			h.camera_rig.snap_to_target())
+	tw.tween_property(_fade, "color:a", 0.0, FADE)
+	tw.tween_callback(func() -> void:
+		h.input_enabled = true
+		_busy = false
+		done.call())
+
+
+func _build_shell() -> void:
+	var half: Vector3 = size * 0.5
+	DungeonKit.box(self, "Floor", Vector3(0, -0.25, 0), Vector3(size.x, 0.5, size.z), 7, true, false)
+	DungeonKit.box(self, "Ceiling", Vector3(0, size.y + 0.25, 0), Vector3(size.x, 0.5, size.z), 6, true, false)
+	for s in [-1.0, 1.0]:
+		DungeonKit.box(self, "WallX", Vector3(s * (half.x + 0.25), half.y, 0), Vector3(0.5, size.y, size.z), 6, true, false)
+		DungeonKit.box(self, "WallZ", Vector3(0, half.y, s * (half.z + 0.25)), Vector3(size.x, size.y, 0.5), 6, true, false)
+	var lamp := OmniLight3D.new()
+	lamp.position = Vector3(0, size.y - 1.5, 0)
+	lamp.light_color = Color(1.0, 0.78, 0.5)
+	lamp.light_energy = 1.6
+	lamp.omni_range = 14.0
+	add_child(lamp)
+	_interactable("Exit", Vector3(0, 0, half.z - 1.0), "Leave the " + title.to_lower(),
+		func(by: Node) -> void: leave(by as HumaidController))
+	var layer := CanvasLayer.new()
+	layer.layer = 110
+	add_child(layer)
+	_fade = ColorRect.new()
+	_fade.color = Color(0.03, 0.02, 0.06, 0.0)
+	_fade.set_anchors_preset(Control.PRESET_FULL_RECT)
+	_fade.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	layer.add_child(_fade)
+
+
+func _interactable(node_name: String, at: Vector3, label: String, cb: Callable) -> Interactable:
+	var it := Interactable.new()
+	it.name = node_name
+	it.position = at + Vector3(0, 0.9, 0)
+	var cs := CollisionShape3D.new()
+	var sphere := SphereShape3D.new()
+	sphere.radius = 1.0
+	cs.shape = sphere
+	it.add_child(cs)
+	it.prompt_text = label
+	add_child(it)
+	it.interacted.connect(cb)
+	return it
+
+
+## A flat or raised warm prop (never withered).
+func _prop(node_name: String, at: Vector3, box_size: Vector3, color: int, outline: bool = true) -> void:
+	var mi := MeshInstance3D.new()
+	mi.name = node_name
+	var bm := BoxMesh.new()
+	bm.size = box_size
+	mi.mesh = bm
+	mi.position = at
+	add_child(mi)
+	ToonMaterial.apply(mi, DungeonKit.PALETTE, color, outline, &"rest")
+
+
+## A once-per-day flag for this area: true if it was already used today; marks it used otherwise.
+func _use_today(flag_name: String) -> bool:
+	var key := StringName("%s:%s" % [flag_name, scene_key])
+	if int(GameState.get_flag(key, 0)) == Calendar.day():
+		return true
+	GameState.set_flag(key, Calendar.day())
+	return false

@@ -8,13 +8,15 @@ extends DungeonField
 const L := preload("res://scripts/dungeon/layer1_section_a_layout.gd")
 const SUPPLIES_FLAG: StringName = &"l1a_debug_supplies"
 const DEBUG_SUPPLIES: Dictionary = {"old_timber": 8, "rope": 4, "iron_nails": 3, "coral_stone": 3}
-const POTTER_FLAG: StringName = &"found_khalfan" ## the lost potter heads home (a resident in M12)
+const POTTER: String = "khalfan" ## People id: lost → sheltered (in your shelter) → home (M12 resident)
 ## Placeholder lines until the story pass; warm, plain, Gulf-flavoured.
 const POTTER_LINES: Array[String] = [
 	"Khalfan: Humaid? Maitha's little brother? You've grown a beard since I last scolded you.",
 	"Khalfan: I came down for my kiln tools. The street turned itself around, and I've walked in circles since morning.",
-	"Khalfan: You found the way through? Then I'll follow your marks back to the Well. Thank you, son.",
+	"Khalfan: You found the way through? Thank you, son. Is there somewhere safe I could wait?",
 ]
+const POTTER_NO_SHELTER: String = "Khalfan: Build somewhere safe for an old man to wait, and I'll come up with you."
+const POTTER_SHELTERED: String = "Khalfan: A shelter? Bless your hands. I'll wait there until you go up."
 const CHESTS: Dictionary = {
 	"l1a_nest_chest": {"old_timber": 3, "iron_nails": 3, "coral_stone": 2},
 	"l1a_loft_chest": {"rope": 2, "old_timber": 3, "coral_stone": 2},
@@ -23,6 +25,7 @@ const CHESTS: Dictionary = {
 var layout: DungeonLayout
 var build_mode: BuildMode
 var safe_room: SafeRoom
+var rooms: Dictionary = {} ## room kind → PocketRoom (one of each per area)
 var _buildables: Dictionary = {} ## build id → Buildable
 var _structures: Dictionary = {} ## placement id → Node3D
 var _materials: Label
@@ -43,6 +46,11 @@ func _build_world() -> void:
 	_add_potter(world)
 	_add_chest(world, "l1a_nest_chest", L.NEST_CHEST)
 	_add_chest(world, "l1a_loft_chest", L.LOFT_CHEST)
+	# Blueprints: sketch each hand-made room to be able to build one like it (M08 playtest 2).
+	_add_sketch(world, "maqha", Vector3(L.COFFEE_HOUSE.get_center().x + 2.5, 1.0, L.COFFEE_HOUSE.get_center().y - 2.0))
+	_add_sketch(world, "shelter", L.POTTER + Vector3(2.5, 1.0, 2.0))
+	_add_sketch(world, "pit", L.NEST_CHEST + Vector3(3.0, 1.0, 1.0))
+	_add_sketch(world, "store", L.LOFT_CHEST + Vector3(2.5, 1.0, 1.5))
 	var placements: Array = []
 	for id: StringName in WorldState.built_in(scene_file_path):
 		if DungeonLayout.placement_kind(String(id)) != "":
@@ -125,8 +133,8 @@ func _spawn_structure(id: String, animate: bool) -> void:
 		return
 	_world.add_child(node)
 	_structures[id] = node
-	if DungeonLayout.placement_kind(id) == "door":
-		_add_safe_room(id, node)
+	if DungeonLayout.is_room_kind(DungeonLayout.placement_kind(id)):
+		_add_room(DungeonLayout.placement_kind(id), id, node)
 	if animate:
 		node.scale = Vector3(1.0, 0.05, 1.0)
 		create_tween().tween_property(node, "scale", Vector3.ONE, 0.35) \
@@ -137,39 +145,64 @@ func structure(id: String) -> Node3D:
 	return _structures.get(id)
 
 
-## The door's prompt leads into the (one) safe room of this section.
-func _add_safe_room(id: String, door: Node3D) -> void:
+## A room's door: its prompt leads into the room (one of each kind per area).
+func _add_room(kind: String, id: String, door: Node3D) -> void:
 	var p: Dictionary = DungeonLayout.parse_placement(id)
 	var cell: Vector2i = p["a"]
 	var side: Vector2i = p["b"] - p["a"]
 	var h: float = float(layout.cells[cell]["h"])
 	var front: Vector3 = DungeonLayout.center_of(cell, h) - Vector3(side.x, 0, side.y) * 0.2 + Vector3(0, 0.05, 0)
 	var away_yaw: float = atan2(float(side.x), float(side.y)) # facing away from the wall
-	if safe_room == null:
-		safe_room = SafeRoom.new()
-		safe_room.name = "SafeRoom"
-		add_child(safe_room)
-		adopt_safe_spot(safe_room.camp)
-		safe_room.party_menu.changed.connect(func(_ids: Array[String]) -> void:
-			show_message("The party: " + ", ".join(Party.members().map(func(c: CharacterDef) -> String: return c.display_name))))
-	safe_room.set_return(front, away_yaw)
+	var room: PocketRoom = rooms.get(kind)
+	if room == null:
+		room = BuiltRooms.make(kind, scene_file_path)
+		add_child(room)
+		rooms[kind] = room
+		if room is SafeRoom:
+			safe_room = room
+			adopt_safe_spot(safe_room.camp)
+			safe_room.party_menu.changed.connect(func(_ids: Array[String]) -> void:
+				show_message("The party: " + ", ".join(Party.members().map(func(c: CharacterDef) -> String: return c.display_name))))
+		elif room is PitRoom:
+			(room as PitRoom).fight_requested.connect(func() -> void:
+				start_room_battle(load("res://data/encounters/crawlers_two.tres") as EncounterDef))
+	room.set_return(front, away_yaw)
 	var it := Interactable.new()
-	it.name = "EnterSafeRoom"
+	it.name = "EnterRoom"
 	it.position = Vector3(0, 0.9, 0) - Vector3(side.x, 0, side.y) * 0.4
 	var cs := CollisionShape3D.new()
 	var sphere := SphereShape3D.new()
 	sphere.radius = 1.0
 	cs.shape = sphere
 	it.add_child(cs)
-	it.prompt_text = "Enter the safe room"
+	it.prompt_text = "Enter the " + room.title.to_lower()
 	door.add_child(it)
-	it.interacted.connect(func(by: Node) -> void: safe_room.enter(by as HumaidController, front, away_yaw))
+	it.interacted.connect(func(by: Node) -> void: room.enter(by as HumaidController, front, away_yaw))
+
+
+func room(kind: String) -> PocketRoom:
+	return rooms.get(kind)
 
 
 func _any_menu_open() -> bool:
 	if build_mode and (build_mode.is_menu_open()):
 		return true
 	return safe_room != null and safe_room.party_menu.is_open()
+
+
+## "Sketch this room": learn its blueprint (build one like it anywhere, through a wall door).
+func _add_sketch(world: Node3D, kind: String, at: Vector3) -> void:
+	if Blueprints.known(kind):
+		return
+	var it := _look(world, "Sketch_" + kind, at, "Sketch this room (blueprint)", "")
+	it.interacted.connect(func(_by: Node) -> void: sketch(kind, it))
+
+
+func sketch(kind: String, it: Node = null) -> void:
+	if Blueprints.learn(kind):
+		show_message("You sketch the room. Blueprint: %s — build one with [B] → Rooms." % Blueprints.NAMES[kind])
+	if it and is_instance_valid(it):
+		it.queue_free()
 
 
 # --- the way out, supplies, lamps ---------------------------------------------------------
@@ -324,7 +357,7 @@ func _add_coffee_house(world: Node3D) -> void:
 
 ## Khalfan the potter, lost down here. Talking walks through his lines; then he heads home.
 func _add_potter(world: Node3D) -> void:
-	if GameState.get_flag(POTTER_FLAG, false):
+	if People.state(POTTER) != People.LOST:
 		return
 	var npc := Node3D.new()
 	npc.name = "Khalfan"
@@ -344,19 +377,25 @@ func _add_potter(world: Node3D) -> void:
 
 
 func talk_to_potter(npc: Node, it: Node) -> void:
-	if GameState.get_flag(POTTER_FLAG, false):
+	if People.state(POTTER) != People.LOST:
 		return
-	show_message(POTTER_LINES[_potter_line])
-	_potter_line += 1
-	if _potter_line >= POTTER_LINES.size():
-		GameState.set_flag(POTTER_FLAG, true) # he'll be back in Al-Nadra (residents, M12)
-		for n: Node in [npc, it]:
-			if n and is_instance_valid(n):
-				n.queue_free()
+	if _potter_line < POTTER_LINES.size():
+		show_message(POTTER_LINES[_potter_line])
+		_potter_line += 1
+		return
+	if not rooms.has("shelter"):
+		show_message(POTTER_NO_SHELTER) # he waits here until there's a shelter
+		return
+	People.set_state(POTTER, People.SHELTERED)
+	show_message(POTTER_SHELTERED)
+	(rooms["shelter"] as ShelterRoom).refresh_people()
+	for n: Node in [npc, it]:
+		if n and is_instance_valid(n):
+			n.queue_free()
 
 
 func potter_found() -> bool:
-	return bool(GameState.get_flag(POTTER_FLAG, false))
+	return People.state(POTTER) != People.LOST
 
 
 ## A one-time chest of materials.

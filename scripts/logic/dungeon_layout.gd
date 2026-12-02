@@ -181,8 +181,12 @@ func bounds() -> Rect2i:
 ## Placement ids are stored as text in WorldState.built and say exactly what stands where:
 ##   "ladder@bx,bz>tx,tz"  — a ladder from bottom cell b up to top cell t (neighbours, 1.5–5 m up);
 ##   "bridge@ax,az>bx,bz"  — a deck over the straight run of pit cells from a to b (1–MAX_BRIDGE);
-##   "door@cx,cz>dx,dz"    — a safe-room door in the rock wall on side d of floor cell c.
+##   "<room>@cx,cz>dx,dz"  — a built room's door in the rock wall on side d of floor cell c, where
+##                           <room> is one of ROOM_KINDS ("door" = the safe room, kept for old saves).
 
+## Rooms built through a wall door (M08 playtest 2): safe room, monster pit, shelter, coffee house,
+## storeroom. One wall takes one door.
+const ROOM_KINDS: Array[String] = ["door", "pit", "shelter", "maqha", "store"]
 const LADDER_MIN: float = 1.5
 const LADDER_MAX: float = 5.0
 const MAX_BRIDGE: int = 3
@@ -190,6 +194,7 @@ const REACH: float = 3.0 ## how far ahead of Humaid a spot may be picked (metres
 const BRIDGE_REACH: float = 5.0 ## a bridge's middle can be most of a 6 m gap away
 
 var _placed: Dictionary = {} ## placement id → true (applied with apply_placements)
+var _walls_taken: Dictionary = {} ## "cx,cz>dx,dz" → room id (one door per wall face)
 
 
 static func placement_kind(id: String) -> String:
@@ -204,6 +209,9 @@ func apply_placements(ids: Array) -> void:
 		if p.is_empty() or _placed.has(id):
 			continue
 		_placed[id] = true
+		if is_room_kind(p["kind"]):
+			_walls_taken[id.get_slice("@", 1)] = id
+			continue
 		match p["kind"]:
 			"ladder":
 				add_ladder(StringName(id), p["a"], p["b"])
@@ -221,7 +229,7 @@ func apply_placements(ids: Array) -> void:
 ## {kind, a: Vector2i, b: Vector2i} or {} if `id` isn't a placement id.
 static func parse_placement(id: String) -> Dictionary:
 	var kind: String = placement_kind(id)
-	if not kind in ["ladder", "bridge", "door"]:
+	if not (kind in ["ladder", "bridge"] or is_room_kind(kind)):
 		return {}
 	var body: String = id.get_slice("@", 1)
 	var parts: PackedStringArray = body.split(">")
@@ -232,6 +240,10 @@ static func parse_placement(id: String) -> Dictionary:
 	if a == Vector2i(-99999, -99999) or b == Vector2i(-99999, -99999):
 		return {}
 	return {"kind": kind, "a": a, "b": b}
+
+
+static func is_room_kind(kind: String) -> bool:
+	return ROOM_KINDS.has(kind)
 
 
 static func placement_id(kind: String, a: Vector2i, b: Vector2i) -> String:
@@ -306,15 +318,19 @@ func bridge_spots() -> Array[Dictionary]:
 	return out
 
 
-## Every free safe-room door spot: {id, cell, side} (a floor cell next to solid rock).
-func door_spots() -> Array[Dictionary]:
+## Every free wall spot for a room door of `room` (default: the safe room): {id, cell, side} —
+## a floor cell next to solid rock whose wall face no other room uses.
+func door_spots(room: String = "door") -> Array[Dictionary]:
 	var out: Array[Dictionary] = []
 	for c: Vector2i in cells:
 		if is_nan(_floor_h(c)) or no_build.has(c):
 			continue
 		for d in DIRS:
-			if not cells.has(c + d) and not bridges.has(c + d):
-				out.append({"id": placement_id("door", c, c + d), "cell": c, "side": d})
+			if cells.has(c + d) or bridges.has(c + d):
+				continue
+			var id: String = placement_id(room, c, c + d)
+			if not _walls_taken.has(id.get_slice("@", 1)):
+				out.append({"id": id, "cell": c, "side": d})
 	return out
 
 
@@ -331,7 +347,7 @@ func spot_anchor(kind_name: String, spot: Dictionary) -> Vector3:
 		"bridge":
 			var h: float = _floor_h(spot["from"])
 			return (center_of(spot["a"], h) + center_of(spot["b"], h)) * 0.5
-		"door":
+		_ when is_room_kind(kind_name):
 			var c: Vector3 = center_of(spot["cell"], _floor_h(spot["cell"]))
 			return c + Vector3(spot["side"].x, 0, spot["side"].y) * CELL * 0.5
 	return Vector3.INF
@@ -345,7 +361,7 @@ func choose_spot(kind_name: String, pos: Vector3, facing: Vector3) -> Dictionary
 	match kind_name:
 		"ladder": spots = ladder_spots()
 		"bridge": spots = bridge_spots()
-		"door": spots = door_spots()
+		_ when is_room_kind(kind_name): spots = door_spots(kind_name)
 	var here: Vector2i = cell_of(pos.x, pos.z)
 	var aim: Vector3 = pos + facing.normalized() * 1.5
 	var best: Dictionary = {}
@@ -355,7 +371,7 @@ func choose_spot(kind_name: String, pos: Vector3, facing: Vector3) -> Dictionary
 		match kind_name:
 			"ladder": ends = [s["bottom"], s["top"]]
 			"bridge": ends = [s["from"], s["to"]]
-			"door": ends = [s["cell"]]
+			_: ends = [s["cell"]]
 		var near: bool = false
 		for e: Vector2i in ends:
 			if absi(e.x - here.x) + absi(e.y - here.y) <= 1:

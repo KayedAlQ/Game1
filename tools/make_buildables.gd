@@ -6,6 +6,10 @@ func _initialize() -> void:
 		["ladder", "Ladder", "Build", "a ladder", {"old_timber": 2, "rope": 1}, "The ladder holds. A way back up."],
 		["rope_bridge", "Rope bridge", "Build", "a rope bridge", {"old_timber": 3, "rope": 2}, "The bridge sways, but it holds."],
 		["brace", "Brace", "Brace", "the rubble", {"old_timber": 2, "iron_nails": 2}, "Braced. The way through is open."],
+		["pit_room", "Monster pit", "Build", "a monster pit", {"old_timber": 3, "iron_nails": 2}, "A pit behind a door. Ring the bell when you want a fight."],
+		["shelter_room", "Shelter", "Build", "a shelter", {"old_timber": 2, "rope": 1, "coral_stone": 1}, "A quiet shelter. Anyone lost down here can wait in safety."],
+		["maqha_room", "Coffee house", "Build", "a coffee house", {"coral_stone": 2, "old_timber": 2}, "A little coffee house, like the old one. The dallah is warming already."],
+		["store_room", "Storeroom", "Build", "a storeroom", {"old_timber": 3, "iron_nails": 1}, "Shelves and crates. What you leave here stays safe."],
 		["safe_room", "Safe room", "Build", "a safe room door", {"coral_stone": 3, "old_timber": 2}, "A door in the wall, and behind it a quiet room. Rest, save and change the party there."],
 	]
 	var failed: bool = false

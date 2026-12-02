@@ -1,0 +1,14 @@
+[gd_resource type="Resource" script_class="BuildableDef" format=3]
+
+[ext_resource type="Script" path="res://scripts/data/buildable_def.gd" id="1_wgf5x"]
+
+[resource]
+script = ExtResource("1_wgf5x")
+id = &"pit_room"
+display_name = "Monster pit"
+object_text = "a monster pit"
+cost = {
+"iron_nails": 2,
+"old_timber": 3
+}
+done_text = "A pit behind a door. Ring the bell when you want a fight."

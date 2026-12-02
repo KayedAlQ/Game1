@@ -1,0 +1,30 @@
+class_name Storage
+extends RefCounted
+## The storeroom stash (M08 playtest 2): materials kept safe in GameState.data["storage"]
+## ({item id → count ≥ 1}, save v8). Shared with town later.
+
+
+static func count(id: String) -> int:
+	return int((GameState.data["storage"] as Dictionary).get(id, 0))
+
+
+## Moves every material from the inventory into storage. Returns how many items moved.
+static func store_all() -> int:
+	var moved: int = 0
+	for id: Variant in (GameState.data["inventory"] as Dictionary).keys():
+		var n: int = Inventory.count(String(id))
+		if n > 0 and Inventory.remove(String(id), n):
+			GameState.data["storage"][String(id)] = count(String(id)) + n
+			moved += n
+	return moved
+
+
+## Moves everything in storage into the inventory. Returns how many items moved.
+static func take_all() -> int:
+	var moved: int = 0
+	for id: Variant in (GameState.data["storage"] as Dictionary).keys():
+		var n: int = count(String(id))
+		Inventory.add(String(id), n)
+		moved += n
+	(GameState.data["storage"] as Dictionary).clear()
+	return moved

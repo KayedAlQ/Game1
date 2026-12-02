@@ -192,6 +192,9 @@ func _go_back() -> void:
 
 ## Called by the safe-spot menu BEFORE it closes, so the dungeon is frozen during the fade.
 func _go_to_town() -> void:
+	var home: Array[String] = People.bring_home_sheltered() # shelter guests come up with you
+	if not home.is_empty():
+		show_message("%s comes home with you." % ", ".join(home.map(func(id: String) -> String: return People.NAMES[id])))
 	_begin_handoff()
 	town_requested.emit()
 	if auto_route and not SceneRouter.fade_to(SceneRouter.TOWN_SCENE):
@@ -259,6 +262,20 @@ func _on_engaged(foe: FieldEnemy, opening: StringName) -> void:
 		_humaid.global_position, yaw)
 	if token == 0:
 		_end_handoff() # the router refused (busy): give control back
+
+
+## A fight started by the room itself (the monster pit's bell): no field enemy, nothing marked.
+func start_room_battle(encounter: EncounterDef) -> bool:
+	if _battle_started or _handoff:
+		return false
+	_battle_started = true
+	_begin_handoff()
+	var yaw: float = (_humaid.get_node("Visual") as Node3D).rotation.y
+	var token: int = SceneRouter.start_battle(encounter, &"normal", &"", scene_file_path, _humaid.global_position, yaw)
+	if token == 0:
+		_end_handoff()
+		return false
+	return true
 
 
 ## Outclassed and struck first: no battle. The enemy is beaten, XP is earned, play goes on.

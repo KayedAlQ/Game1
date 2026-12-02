@@ -83,6 +83,9 @@
   door snap to any valid spot); safe rooms = separate rooms behind a wall door (rest/save/home + party
   board); party swap (Humaid + 2; George placeholder); fun rooms: old coffee house, lost potter Khalfan,
   crawler nest, build-in loft. 305 tests.
+  Playtest 2 (Kayed): rooms are buildable too — sketch the hand-made rooms for blueprints, then build a
+  monster pit (fights on demand, daily chest), shelter (lost people wait, come home with you), coffee
+  house (daily Grit) or storeroom (stash; save v8) through any wall, one of each per area. 310 tests.
 
 ## Next
 - Kayed: follow docs/TOOLING.md §2 on the PC and confirm the Blender/Godot MCP tests pass.

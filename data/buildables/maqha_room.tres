@@ -1,0 +1,14 @@
+[gd_resource type="Resource" script_class="BuildableDef" format=3]
+
+[ext_resource type="Script" path="res://scripts/data/buildable_def.gd" id="1_3cwbq"]
+
+[resource]
+script = ExtResource("1_3cwbq")
+id = &"maqha_room"
+display_name = "Coffee house"
+object_text = "a coffee house"
+cost = {
+"coral_stone": 2,
+"old_timber": 2
+}
+done_text = "A little coffee house, like the old one. The dallah is warming already."

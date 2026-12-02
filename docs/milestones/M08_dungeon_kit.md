@@ -92,3 +92,18 @@ and is a whole separate room; party swap in every safe room; all four fun-room k
   crawler nest (3 crawlers + chest), a storeroom loft 3 m up that only a built ladder reaches (chest).
 - Shortcut proof unchanged in spirit: free-built bridge 108 m → 60 m, canal ladder (after the brace)
   108 m → 80 m.
+
+## Playtest 2 changes (2026-12-02)
+Kayed: "those extra rooms should also be able to be built as well"; keep the hand-made rooms and
+let them teach you blueprints so you can build something like them; one of each kind per area.
+- **Room blueprints:** "Sketch this room" in the coffee house (→ coffee house), Khalfan's room
+  (→ shelter), the crawler nest (→ monster pit) and the loft (→ storeroom). The safe room is known.
+- **Build mode → Rooms:** each room is built as a door in any rock wall (one door per wall face, one
+  room of each kind per area) and leads to its own separate room (`PocketRoom` subclasses):
+  - **Monster pit:** ring the bell → a fight on demand (no enemy gets marked defeated); chest refills daily.
+  - **Shelter:** lost people wait safely; they come home with you next time you go back to town.
+    Khalfan now needs a shelter: without one he waits where you found him.
+  - **Coffee house:** once a day a cup restores 30% of everyone's Grit.
+  - **Storeroom:** store all / take everything (save v8 `storage`).
+- Room costs: pit 3 timber + 2 nails; shelter 2 timber + 1 rope + 1 coral; coffee house 2 coral +
+  2 timber; storeroom 3 timber + 1 nails; safe room 3 coral + 2 timber.

@@ -1,0 +1,15 @@
+[gd_resource type="Resource" script_class="BuildableDef" format=3]
+
+[ext_resource type="Script" path="res://scripts/data/buildable_def.gd" id="1_hns4g"]
+
+[resource]
+script = ExtResource("1_hns4g")
+id = &"shelter_room"
+display_name = "Shelter"
+object_text = "a shelter"
+cost = {
+"coral_stone": 1,
+"old_timber": 2,
+"rope": 1
+}
+done_text = "A quiet shelter. Anyone lost down here can wait in safety."

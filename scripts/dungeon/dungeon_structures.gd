@@ -18,7 +18,7 @@ static func make(layout: DungeonLayout, id: String) -> Node3D:
 			return ladder(layout, p["a"], p["b"])
 		"bridge":
 			return bridge(layout, p["a"], p["b"])
-		"door":
+		_ when DungeonLayout.is_room_kind(p["kind"]):
 			return door(layout, p["a"], p["b"] - p["a"])
 	return null
 

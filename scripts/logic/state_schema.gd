@@ -27,6 +27,7 @@ static func defaults() -> Dictionary:
 		"vitals": {}, ## v3 (M06 playtest): character id → {"grit": n}; missing = full
 		"progress": {"level": 1, "xp": 0}, ## v4 (M06 playtest): party level + XP (curve in M18)
 		"delve": {"short_rests_left": 3}, ## v5 (M06 playtest): short rests left this trip down
+		"storage": {}, ## v8 (M08 playtest 2): the storeroom stash, item id → count
 	}
 
 
@@ -79,9 +80,10 @@ static func validate(state: Variant) -> String:
 			for id: Variant in table[scene]:
 				if typeof(id) != TYPE_STRING:
 					return "world.%s ids must be text" % key
-	for item: Variant in state["inventory"]:
-		if typeof(state["inventory"][item]) != TYPE_INT or int(state["inventory"][item]) < 1:
-			return "inventory counts must be whole numbers ≥ 1"
+	for key: String in ["inventory", "storage"]:
+		for item: Variant in state[key]:
+			if typeof(state[key][item]) != TYPE_INT or int(state[key][item]) < 1:
+				return "%s counts must be whole numbers ≥ 1" % key
 	var prog: Dictionary = state["progress"]
 	if typeof(prog.get("level")) != TYPE_INT or int(prog["level"]) < 1 or int(prog["level"]) > Progress.MAX_LEVEL:
 		return "progress.level must be a whole number from 1 to %d" % Progress.MAX_LEVEL

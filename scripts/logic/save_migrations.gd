@@ -13,10 +13,11 @@ extends RefCounted
 ##   v5 (M06 playtest): state has "delve": {"short_rests_left": 3}; vitals may hold "hp".
 ##   v6 (M07): calendar has "chapter" (default "chapter_1").
 ##   v7 (M08): world has "built" (permanent dungeon structures).
+##   v8 (M08 playtest 2): state has "storage" (the storeroom stash).
 ## Anything else is UNKNOWN (damaged or foreign) and is refused, never treated as legacy
 ## (M04 review #6: "{}" used to load as v0 and wipe progress).
 
-const CURRENT: int = 7
+const CURRENT: int = 8
 const UNKNOWN: int = -1
 
 
@@ -66,6 +67,8 @@ static func migrate(data: Dictionary) -> Dictionary:
 				env = _v5_to_v6(env)
 			6:
 				env = _v6_to_v7(env)
+			7:
+				env = _v7_to_v8(env)
 			_:
 				return {} # no path from this version
 		version += 1
@@ -127,5 +130,13 @@ static func _v6_to_v7(env: Dictionary) -> Dictionary:
 	var state: Dictionary = env["state"]
 	if typeof(state.get("world")) == TYPE_DICTIONARY and not (state["world"] as Dictionary).has("built"):
 		state["world"]["built"] = {}
+	env["state"] = state
+	return env
+
+
+static func _v7_to_v8(env: Dictionary) -> Dictionary:
+	var state: Dictionary = env["state"]
+	if not state.has("storage"):
+		state["storage"] = {}
 	env["state"] = state
 	return env

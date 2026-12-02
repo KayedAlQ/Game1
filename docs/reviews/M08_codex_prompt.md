@@ -9,14 +9,19 @@ build permanent shortcuts. After Kayed's playtest, building is FREE: a build mod
 rope bridges and one safe-room door to any valid spot; the door leads to a separate safe room (rest,
 save, home, party swap). The section also has fun rooms (coffee house, a lost potter, a crawler nest,
 a loft only a built ladder reaches), and the party can be changed (Humaid + 2 of Mahra/Kayed/George).
-Read the "Playtest 1 changes" section of the milestone file too. Read docs/milestones/M08_dungeon_kit.md (Design section) and the 2026-12-02
+Then (playtest 2) rooms became buildable too: sketching a hand-made room teaches its blueprint; a monster
+pit, shelter, coffee house or storeroom can then be built through any wall (one of each per area).
+Read the "Playtest 1/2 changes" sections of the milestone file too. Read docs/milestones/M08_dungeon_kit.md (Design section) and the 2026-12-02
 rows of docs/design/DECISIONS.md.
 
 Review ONLY the M08 changes:
 - logic: scripts/logic/dungeon_layout.gd, scripts/logic/inventory.gd, scripts/logic/build_rules.gd,
   scripts/logic/world_state.gd (built), scripts/logic/state_schema.gd + save_migrations.gd (save v7)
 - free building: scripts/dungeon/build_mode.gd, scripts/dungeon/dungeon_structures.gd,
-  scripts/dungeon/safe_room.gd, scripts/ui/party_menu.gd, scripts/logic/party.gd (+ battle_controller
+  scripts/dungeon/pocket_room.gd, scripts/dungeon/rooms.gd, scripts/dungeon/pit_room.gd,
+  scripts/dungeon/shelter_room.gd, scripts/dungeon/maqha_room.gd, scripts/dungeon/store_room.gd,
+  scripts/logic/blueprints.gd, scripts/logic/people.gd, scripts/logic/storage.gd (save v8),
+  data/buildables/*_room.tres, scripts/dungeon/safe_room.gd, scripts/ui/party_menu.gd, scripts/logic/party.gd (+ battle_controller
   party selection, party_vitals.party, state_schema party validation), tools/setup_input.gd ("build"),
   scripts/autoload/input_hints.gd, tools/make_battle_data.gd (George, Tide Lash), data/characters/george.tres,
   data/abilities/tide_lash.tres
@@ -37,7 +42,9 @@ Look for, in priority order:
 1. Free building: invalid or overlapping placements (two ladders/bridges on one spot, bridges into
    rock, a door into a nest, ladders onto rails/stairs), placement ids parsing untrusted save text,
    build mode vs menus/battles/hand-offs/pause (input routing, action_override left set), the safe
-   room (enter/leave during fades or battles, saving/loading inside it, the return point, enemies).
+   room and the other built rooms (enter/leave during fades or battles, saving/loading inside them,
+   return points, a pit fight's return into the pit, daily flags, people states and the shelter,
+   storeroom moves, one-door-per-wall and one-room-per-kind rules, blueprint flags).
 2. Soft-locks and traversal: can the player get stuck anywhere (cliff drops, the canal, the chasm,
    ladder ends, rubble, stair sides, camera in narrow streets)? Does the layout data match the built
    geometry (heights, ramp colliders, rails, rubble collider, bridge deck)? Fall guard edge cases

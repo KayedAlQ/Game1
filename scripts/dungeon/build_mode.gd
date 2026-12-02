@@ -9,16 +9,22 @@ extends Node
 signal placed(id: String)
 signal message(text: String)
 
-const KINDS: Array[String] = ["ladder", "bridge", "door"]
+## Structures, then rooms (built through a wall door; one of each per area; rooms other than the
+## safe room need their blueprint, found by sketching the hand-made rooms — M08 playtest 2).
+const KINDS: Array[String] = ["ladder", "bridge", "door", "pit", "shelter", "maqha", "store"]
 const DEFS: Dictionary = {
 	"ladder": "res://data/buildables/ladder.tres",
 	"bridge": "res://data/buildables/rope_bridge.tres",
 	"door": "res://data/buildables/safe_room.tres",
+	"pit": "res://data/buildables/pit_room.tres",
+	"shelter": "res://data/buildables/shelter_room.tres",
+	"maqha": "res://data/buildables/maqha_room.tres",
+	"store": "res://data/buildables/store_room.tres",
 }
 const HINT_NONE: Dictionary = {
 	"ladder": "Face the edge of a drop (or the foot of a wall) to place a ladder.",
 	"bridge": "Face a gap (up to 6 m) with level ground on the far side.",
-	"door": "Face a solid wall to build the safe room's door.",
+	"room": "Face a solid wall to build the door.",
 }
 
 var field: DungeonField
@@ -53,11 +59,25 @@ func def_for(kind: String) -> BuildableDef:
 	return load(DEFS[kind]) as BuildableDef
 
 
-func has_safe_room() -> bool:
+func has_room(kind: String) -> bool:
 	for id: String in WorldState.built_in(field.scene_file_path):
-		if DungeonLayout.placement_kind(id) == "door":
+		if DungeonLayout.placement_kind(id) == kind:
 			return true
 	return false
+
+
+func has_safe_room() -> bool:
+	return has_room("door")
+
+
+## "" if `kind` can be chosen now, else why not.
+func why_not(kind: String) -> String:
+	if DungeonLayout.is_room_kind(kind):
+		if not Blueprints.known(kind):
+			return "find its blueprint first"
+		if has_room(kind):
+			return "already built in this area"
+	return ""
 
 
 func open_menu() -> void:
@@ -66,10 +86,9 @@ func open_menu() -> void:
 	for kind: String in KINDS:
 		var b: Button = _menu_buttons[kind]
 		var d: BuildableDef = def_for(kind)
-		b.text = "%s — %s" % [d.display_name, BuildRules.cost_text(d.cost)]
-		b.disabled = kind == "door" and has_safe_room()
-		if b.disabled:
-			b.text = "%s — already built in this area" % d.display_name
+		var why: String = why_not(kind)
+		b.disabled = why != ""
+		b.text = "%s — %s" % [d.display_name, why if why != "" else BuildRules.cost_text(d.cost)]
 	_menu.visible = true
 	_pause_token = PauseLock.acquire(get_tree())
 	_mode_token = InputMode.push(InputMode.MENU)
@@ -106,7 +125,7 @@ func confirm() -> bool:
 	if not is_placing():
 		return false
 	if _spot.is_empty():
-		message.emit(HINT_NONE[_kind])
+		message.emit(_hint_none())
 		return false
 	var d: BuildableDef = def_for(_kind)
 	var miss: Dictionary = BuildRules.missing(d.cost)
@@ -136,7 +155,7 @@ func _update(force: bool) -> void:
 	_clear_ghost()
 	var d: BuildableDef = def_for(_kind)
 	if spot.is_empty():
-		_hint.text = "%s  ·  [B] cancel" % HINT_NONE[_kind]
+		_hint.text = "%s  ·  [B] cancel" % _hint_none()
 	else:
 		var part: Node3D = DungeonStructures.make(layout, spot["id"])
 		_ghost = Buildable.ghost_of(part)
@@ -145,6 +164,10 @@ func _update(force: bool) -> void:
 		_hint.text = "%s build %s (%s)  ·  [B] cancel" % [InputHints.hint(&"interact"), d.object_text,
 			BuildRules.cost_text(d.cost)]
 	_hint.visible = true
+
+
+func _hint_none() -> String:
+	return HINT_NONE["room"] if DungeonLayout.is_room_kind(_kind) else HINT_NONE[_kind]
 
 
 func _clear_ghost() -> void:
@@ -190,8 +213,8 @@ func _build_ui() -> void:
 	_menu = PanelContainer.new()
 	_menu.process_mode = Node.PROCESS_MODE_ALWAYS
 	_menu.set_anchors_preset(Control.PRESET_CENTER)
-	_menu.custom_minimum_size = Vector2(520, 0)
-	_menu.position = Vector2(-260, -150)
+	_menu.custom_minimum_size = Vector2(560, 0)
+	_menu.position = Vector2(-280, -260)
 	_menu.visible = false
 	layer.add_child(_menu)
 	var box := VBoxContainer.new()
@@ -203,8 +226,13 @@ func _build_ui() -> void:
 	title.add_theme_font_size_override("font_size", 28)
 	box.add_child(title)
 	for kind: String in KINDS:
+		if kind == "door":
+			var rooms := Label.new()
+			rooms.text = "Rooms (through a door in a wall)"
+			rooms.add_theme_font_size_override("font_size", 18)
+			box.add_child(rooms)
 		var b := Button.new()
-		b.custom_minimum_size = Vector2(480, 46)
+		b.custom_minimum_size = Vector2(520, 42)
 		b.add_theme_font_size_override("font_size", 20)
 		b.pressed.connect(begin.bind(kind))
 		box.add_child(b)
