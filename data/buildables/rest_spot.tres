@@ -1,0 +1,15 @@
+[gd_resource type="Resource" script_class="BuildableDef" format=3]
+
+[ext_resource type="Script" path="res://scripts/data/buildable_def.gd" id="1_f47po"]
+
+[resource]
+script = ExtResource("1_f47po")
+id = &"rest_spot"
+display_name = "Rest spot"
+verb = "Set up"
+object_text = "a rest spot"
+cost = {
+"coral_stone": 2,
+"old_timber": 1
+}
+done_text = "A safe corner. You can rest and save here now."

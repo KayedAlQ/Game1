@@ -30,6 +30,7 @@ var _handoff: bool = false
 var _engaged_foe: FieldEnemy
 var _safe_spot: SafeSpot
 var _last_safe_ground: Vector3 = Vector3.INF
+var _arrival: Vector3 ## where Humaid stood when the scene became ready (fall-guard fallback)
 
 @onready var _humaid: HumaidController = %Humaid
 @onready var _message: Label = %MessageLabel
@@ -76,6 +77,7 @@ func _ready() -> void:
 			show_message("Victory!")
 		elif ret.get("loaded", false):
 			show_message("Loaded.")
+	_arrival = _humaid.global_position
 	# Checkpoint only AFTER Humaid is placed; it also waits out the fade (M07 review #6).
 	if auto_route:
 		Calendar.ensure_rewind_point()
@@ -83,6 +85,14 @@ func _ready() -> void:
 
 func safe_spot() -> SafeSpot:
 	return _safe_spot
+
+
+## A safe spot that appears later (a built rest spot) becomes this field's safe spot.
+func adopt_safe_spot(spot: SafeSpot) -> void:
+	if spot == null or spot == _safe_spot:
+		return
+	_safe_spot = spot
+	spot.town_requested.connect(_go_to_town)
 
 
 ## Where the safe spot stands (Vector3.INF = none; e.g. a section whose rest spot is built).
@@ -104,14 +114,22 @@ func climb_out() -> void:
 	_go_to_town()
 
 
+## Real ground right under `p` (is_on_floor() still reports the previous frame after a teleport).
+func _ground_below(p: Vector3) -> bool:
+	var q := PhysicsRayQueryParameters3D.create(p + Vector3.UP * 0.3, p + Vector3.DOWN * 0.6, 1)
+	return not get_world_3d().direct_space_state.intersect_ray(q).is_empty()
+
+
 ## Fall guard: pits put Humaid back on the last ground he stood on (no damage, a short message).
 func _physics_process(_delta: float) -> void:
 	if _humaid == null or _handoff:
 		return
-	if _humaid.is_on_floor():
+	if _humaid.is_on_floor() and _ground_below(_humaid.global_position):
 		_last_safe_ground = _humaid.global_position
-	elif _humaid.global_position.y < FALL_LIMIT and _last_safe_ground.is_finite():
-		_humaid.global_position = _last_safe_ground + Vector3.UP * 0.1
+	elif _humaid.global_position.y < FALL_LIMIT:
+		# Never stood anywhere yet? Back to where he arrived.
+		var back: Vector3 = _last_safe_ground if _last_safe_ground.is_finite() else _arrival
+		_humaid.global_position = back + Vector3.UP * 0.1
 		_humaid.velocity = Vector3.ZERO
 		_humaid.reset_physics_interpolation()
 		show_message("You climb back out of the dark.")

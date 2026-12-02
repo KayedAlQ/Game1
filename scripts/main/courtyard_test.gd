@@ -21,7 +21,7 @@ var pause_menu: PauseMenu
 var _message_tween: Tween
 var _crate: Interactable
 const HOME_SAFE_SPOT: Vector3 = Vector3(4.0, 0.0, 4.0) ## stand-in for Humaid's home
-const DUNGEON_SCENE: String = "res://scenes/dungeon/test_room.tscn"
+const DUNGEON_SCENE: String = "res://scenes/dungeon/layer_1/section_a.tscn" ## Layer 1 (M08)
 const WELL_POINT_HEIGHT: float = 1.3 ## rim top is 0.9
 
 @onready var _message: Label = %MessageLabel

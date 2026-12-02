@@ -1,0 +1,15 @@
+[gd_resource type="Resource" script_class="BuildableDef" format=3]
+
+[ext_resource type="Script" path="res://scripts/data/buildable_def.gd" id="1_s0uvl"]
+
+[resource]
+script = ExtResource("1_s0uvl")
+id = &"brace"
+display_name = "Brace"
+verb = "Brace"
+object_text = "the rubble"
+cost = {
+"iron_nails": 2,
+"old_timber": 2
+}
+done_text = "Braced. The way through is open."

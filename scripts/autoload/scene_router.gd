@@ -25,7 +25,8 @@ signal transition_finished(scene_path: String) ## the fade-in after a scene chan
 
 ## Scenes a save may point at (resume_saved maps anything else to town).
 const FIELD_SCENES: PackedStringArray = [
-	"res://scenes/main/courtyard_test.tscn", "res://scenes/dungeon/test_room.tscn"]
+	"res://scenes/main/courtyard_test.tscn", "res://scenes/dungeon/test_room.tscn",
+	"res://scenes/dungeon/layer_1/section_a.tscn"]
 
 var navigate: bool = true
 ## Tests: run the real fade tweens (and the one-transition rule) even with navigate = false.

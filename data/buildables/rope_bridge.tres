@@ -1,0 +1,14 @@
+[gd_resource type="Resource" script_class="BuildableDef" format=3]
+
+[ext_resource type="Script" path="res://scripts/data/buildable_def.gd" id="1_6vmpr"]
+
+[resource]
+script = ExtResource("1_6vmpr")
+id = &"rope_bridge"
+display_name = "Rope bridge"
+object_text = "a rope bridge"
+cost = {
+"old_timber": 3,
+"rope": 2
+}
+done_text = "The bridge sways, but it holds."

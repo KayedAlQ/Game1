@@ -15,6 +15,7 @@ SCENES=(
   res://scenes/dungeon/test_room.tscn
   res://scenes/main/game_over.tscn
   res://scenes/main/calendar_test.tscn
+  res://scenes/dungeon/layer_1/section_a.tscn
 )
 # Extra screenshots: "scene|name|prop=value prop=value"  (values must not contain spaces)
 EXTRA_SHOTS=(

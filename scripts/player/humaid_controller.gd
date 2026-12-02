@@ -298,6 +298,8 @@ func _update_focus() -> void:
 	if not input_enabled or not InputMode.is_explore():
 		_set_focus(null)
 		return
+	if _focused and (not is_instance_valid(_focused) or not _focused.is_inside_tree()):
+		_set_focus(null)
 	var best: Interactable = null
 	var best_d: float = INF
 	for area: Area3D in _interaction.get_overlapping_areas():
@@ -318,6 +320,8 @@ func _update_focus() -> void:
 
 ## Line of sight from Humaid's eyes to the interactable's point, against world geometry only.
 func _can_see(it: Interactable) -> bool:
+	if not is_instance_valid(it) or not it.is_inside_tree():
+		return false # removed (e.g. a build prompt once built)
 	var eye: Vector3 = global_position + Vector3.UP * EYE_HEIGHT
 	var query := PhysicsRayQueryParameters3D.create(eye, it.interaction_point(), 1, [get_rid()])
 	return get_world_3d().direct_space_state.intersect_ray(query).is_empty()
