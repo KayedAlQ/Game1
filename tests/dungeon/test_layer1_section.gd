@@ -338,11 +338,11 @@ func test_the_bag_waits_for_travel_and_build_placement() -> void:
 	InputMode.reset()
 
 
-func test_f9_fills_every_material_to_a_full_stack() -> void:
+func test_home_key_fills_every_material_to_a_full_stack() -> void:
 	var s := _section()
 	await wait_frames(2)
 	var ev := InputEventKey.new()
-	ev.physical_keycode = KEY_F9
+	ev.physical_keycode = KEY_HOME
 	ev.pressed = true
 	Input.parse_input_event(ev)
 	await wait_frames(3)

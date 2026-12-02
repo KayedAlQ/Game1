@@ -196,7 +196,7 @@ func _physics_process(_delta: float) -> void:
 		show_message("You climb back out of the dark.")
 
 
-## DEV (testing full bags): F9 tops every material in the bag up to a full stack (99).
+## DEV (testing full bags): Home tops every material in the bag up to a full stack (99).
 func fill_bag() -> void:
 	for id: String in Items.ORDER:
 		if Items.def(id).category != &"consumable":
@@ -243,7 +243,7 @@ func _unhandled_input(event: InputEvent) -> void:
 			get_viewport().set_input_as_handled()
 			set_party_level(Progress.level() + (1 if key == KEY_PAGEUP else -1))
 			return
-		if key == KEY_F9:
+		if key == KEY_HOME:
 			get_viewport().set_input_as_handled()
 			fill_bag()
 			return
