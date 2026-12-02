@@ -22,6 +22,10 @@ var auto_route: bool = true
 var pause_menu: PauseMenu
 var _message_tween: Tween
 var _battle_started: bool = false
+## True while the router owns the hand-off (battle or way home): no menus, no input, enemies
+## frozen (M06 review #1, #3).
+var _handoff: bool = false
+var _engaged_foe: FieldEnemy
 var _safe_spot: SafeSpot
 
 @onready var _humaid: HumaidController = %Humaid
@@ -40,6 +44,7 @@ func _ready() -> void:
 	_safe_spot.town_requested.connect(_go_to_town)
 	EventBus.before_save.connect(_on_before_save)
 	EventBus.state_loaded.connect(_on_state_loaded)
+	SceneRouter.transition_failed.connect(_on_transition_failed)
 	_message.modulate.a = 0.0
 	pause_menu = PauseMenu.new()
 	add_child(pause_menu)
@@ -101,6 +106,8 @@ func humaid() -> HumaidController:
 func _unhandled_input(event: InputEvent) -> void:
 	if pause_menu.is_open() or (_safe_spot and _safe_spot.menu.is_open()):
 		return
+	if _handoff or SceneRouter.is_transitioning():
+		return
 	if event is InputEventKey and event.pressed and not event.echo and InputMode.is_explore():
 		var key: Key = (event as InputEventKey).physical_keycode
 		if key == KEY_PAGEUP or key == KEY_PAGEDOWN:
@@ -119,10 +126,41 @@ func _go_back() -> void:
 		SceneRouter.go_to(BOOT_SCENE)
 
 
+## Called by the safe-spot menu BEFORE it closes, so the dungeon is frozen during the fade.
 func _go_to_town() -> void:
+	_begin_handoff()
 	town_requested.emit()
-	if auto_route:
-		SceneRouter.fade_to(SceneRouter.TOWN_SCENE)
+	if auto_route and not SceneRouter.fade_to(SceneRouter.TOWN_SCENE):
+		_end_handoff()
+
+
+func is_in_handoff() -> bool:
+	return _handoff
+
+
+func _begin_handoff() -> void:
+	_handoff = true
+	_humaid.input_enabled = false
+	_humaid.clear_move_input()
+	for e: FieldEnemy in enemies():
+		e.set_physics_process(false)
+
+
+func _end_handoff() -> void:
+	_handoff = false
+	_battle_started = false
+	_humaid.input_enabled = true
+	for e: FieldEnemy in enemies():
+		e.set_physics_process(true)
+	if _engaged_foe and is_instance_valid(_engaged_foe):
+		_engaged_foe.release_engagement()
+	_engaged_foe = null
+
+
+func _on_transition_failed(_scene_path: String) -> void:
+	if _handoff:
+		_end_handoff()
+		show_message("Couldn't leave this area.")
 
 
 func _on_before_save() -> void:
@@ -142,18 +180,21 @@ func _on_state_loaded() -> void:
 
 
 func _on_engaged(foe: FieldEnemy, opening: StringName) -> void:
-	if _battle_started:
+	if _battle_started or _handoff:
+		foe.release_engagement() # another hand-off owns the field; this one never happened
 		return
 	if opening == &"rout":
 		_rout(foe)
 		return
 	_battle_started = true
-	_humaid.input_enabled = false
-	_humaid.clear_move_input()
+	_engaged_foe = foe
+	_begin_handoff()
 	battle_requested.emit(foe.enemy_id, opening)
 	var yaw: float = (_humaid.get_node("Visual") as Node3D).rotation.y
-	SceneRouter.start_battle(foe.encounter, opening, foe.enemy_id, scene_file_path,
+	var token: int = SceneRouter.start_battle(foe.encounter, opening, foe.enemy_id, scene_file_path,
 		_humaid.global_position, yaw)
+	if token == 0:
+		_end_handoff() # the router refused (busy): give control back
 
 
 ## Outclassed and struck first: no battle. The enemy is beaten, XP is earned, play goes on.

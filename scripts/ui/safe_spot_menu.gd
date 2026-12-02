@@ -12,6 +12,7 @@ signal town_requested
 
 const SLOT: int = 1 ## one slot until the real save UI (M25)
 
+var _pause_token: int = 0 ## PauseLock token while open
 var _mode_token: int = 0
 var _snapshot: Image
 var _panel: PanelContainer
@@ -47,7 +48,7 @@ func open(title: String = "Safe spot", town_exit: bool = true) -> void:
 	_refresh_rest()
 	_snapshot = null if DisplayServer.get_name() == "headless" else get_viewport().get_texture().get_image()
 	_panel.visible = true
-	get_tree().paused = true
+	_pause_token = PauseLock.acquire(get_tree()) # shared with other modals (M06 review #3)
 	_mode_token = InputMode.push(InputMode.MENU)
 	_rest.grab_focus()
 
@@ -55,7 +56,6 @@ func open(title: String = "Safe spot", town_exit: bool = true) -> void:
 func close() -> void:
 	_release_mode()
 	_panel.visible = false
-	get_tree().paused = false
 
 
 func rest_button() -> Button:
@@ -80,14 +80,15 @@ func status_text() -> String:
 
 func _exit_tree() -> void:
 	_release_mode()
-	if is_open():
-		get_tree().paused = false
 
 
 func _release_mode() -> void:
 	if _mode_token != 0:
 		InputMode.release(_mode_token)
 		_mode_token = 0
+	if _pause_token != 0:
+		PauseLock.release(get_tree(), _pause_token)
+		_pause_token = 0
 
 
 func _unhandled_input(event: InputEvent) -> void:
@@ -126,11 +127,12 @@ func _on_save() -> void:
 		saved.emit()
 
 
-## The way home is a long rest: a day passes.
+## The way home is a long rest: a day passes. Control goes to the field scene/router BEFORE the
+## menu closes and unpauses, so nothing can engage during the fade (M06 review #3).
 func _on_town() -> void:
 	PartyVitals.long_rest()
-	close()
 	town_requested.emit()
+	close()
 
 
 func _build() -> void:

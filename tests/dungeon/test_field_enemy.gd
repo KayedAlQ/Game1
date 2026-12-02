@@ -206,3 +206,41 @@ func test_even_enemy_is_yellow() -> void:
 	e.set_party_level(e.level())
 	assert_eq(e.threat(), &"even")
 	assert_eq(e.alert_color(), FieldEnemy.ALERT_COLOR)
+
+
+func test_cornered_fleeing_enemy_gives_up_instead_of_running_in_place() -> void:
+	# M06 review #8: an enemy fleeing into a wall used to run in place forever.
+	var wall := StaticBody3D.new()
+	wall.collision_layer = 1
+	var cs := CollisionShape3D.new()
+	var bs := BoxShape3D.new()
+	bs.size = Vector3(30, 3, 0.4)
+	cs.shape = bs
+	wall.add_child(cs)
+	wall.position = Vector3(0, 1.5, 0.8) # right behind the enemy (it flees toward +Z)
+	add_child_autofree(wall)
+	var e := _enemy()
+	e.set_party_level(e.level() + 10)
+	var p := _player(Vector3(0, 0.05, -3))
+	e.set_target(p)
+	var states: Dictionary = {}
+	for i in 60 * 6:
+		await wait_physics_frames(1)
+		states[e.state_name()] = true
+		if e.state_name() == &"give_up" or e.state_name() == &"patrol":
+			break
+	assert_true(states.has(&"flee"), "it tried to flee")
+	assert_true(e.state_name() == &"give_up" or e.state_name() == &"patrol" \
+		or absf(e.global_position.x) > 1.0, "it slid away along the wall or gave up")
+
+
+func test_chase_heads_for_last_seen_point_when_sight_is_lost() -> void:
+	var e := _enemy()
+	e.give_up_time = 5.0
+	var p := _player(Vector3(0, 0.05, -5))
+	e.set_target(p)
+	await wait_physics_frames(int(FieldEnemy.ALERT_TIME * 60.0) + 5)
+	assert_eq(e.state_name(), &"chase")
+	p.global_position = Vector3(0, 0.05, -40) # vanishes far away
+	await wait_physics_frames(90)
+	assert_gt(e.global_position.z, -6.0, "went to where it last saw him, not off after him")

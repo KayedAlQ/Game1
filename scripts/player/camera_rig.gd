@@ -75,6 +75,7 @@ func _unhandled_input(event: InputEvent) -> void:
 			and (event as InputEventMouseButton).button_index == MOUSE_BUTTON_LEFT \
 			and Input.mouse_mode != Input.MOUSE_MODE_CAPTURED:
 		capture_mouse()
+		get_viewport().set_input_as_handled() # this click only grabs the mouse (M06 review #9)
 	elif event.is_action_pressed("cam_zoom_in"):
 		set_zoom(_zoom_target - ZOOM_STEP)
 	elif event.is_action_pressed("cam_zoom_out"):

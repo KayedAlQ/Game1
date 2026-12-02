@@ -31,6 +31,7 @@ var input_enabled: bool = true:
 		if not v:
 			_set_focus(null)
 			_dash_left = 0.0 # a hand-off (battle, menu) freezes him where he is
+			_strike_window = 0.0 # ...and disarms the swing (M06 review #4)
 			velocity.x = 0.0
 			velocity.z = 0.0
 
@@ -119,9 +120,18 @@ func strike() -> void:
 	_check_strike_hit()
 
 
-## True while the swing's hit window is live: contact now counts as Humaid striking first.
+## True while the swing's hit window is live.
 func is_striking() -> bool:
 	return _strike_window > 0.0
+
+
+## One swing resolves at most ONE enemy (M06 review #4): the hit check and enemy contact both
+## claim the swing here. True (and the swing is spent) only for the first claimant.
+func claim_strike() -> bool:
+	if _strike_window <= 0.0 or _strike_hit:
+		return false
+	_strike_hit = true
+	return true
 
 
 func is_dashing() -> bool:
@@ -149,12 +159,21 @@ func _check_strike_hit() -> void:
 	q.collision_mask = ENEMY_MASK
 	q.collide_with_areas = false
 	q.exclude = [get_rid()]
-	for hit: Dictionary in get_world_3d().direct_space_state.intersect_shape(q, 8):
+	var space := get_world_3d().direct_space_state
+	for hit: Dictionary in space.intersect_shape(q, 8):
 		var enemy := hit["collider"] as FieldEnemy
-		if enemy:
-			_strike_hit = true
+		if enemy == null or not _clear_line_to(enemy, space):
+			continue # never through walls (M06 review #7)
+		if claim_strike():
 			enemy.on_struck(self)
-			return
+		return
+
+
+## No world geometry between Humaid's chest and the enemy's body.
+func _clear_line_to(enemy: Node3D, space: PhysicsDirectSpaceState3D) -> bool:
+	var q := PhysicsRayQueryParameters3D.create(global_position + Vector3.UP * 0.9,
+		enemy.global_position + Vector3.UP * 0.5, 1, [get_rid()])
+	return space.intersect_ray(q).is_empty()
 
 
 func focused_interactable() -> Interactable:

@@ -8,6 +8,7 @@ signal back_requested
 
 const DEBUG_SLOT: int = 1
 
+var _pause_token: int = 0 ## PauseLock token while open
 var _mode_token: int = 0 ## InputMode owner token while open (0 = not holding one)
 var _panel: PanelContainer
 var _status: Label
@@ -31,7 +32,7 @@ func open() -> void:
 		return # idempotent
 	_status.text = ""
 	_panel.visible = true
-	get_tree().paused = true
+	_pause_token = PauseLock.acquire(get_tree()) # shared with other modals (M06 review #3)
 	_mode_token = InputMode.push(InputMode.MENU)
 	_resume.grab_focus()
 
@@ -39,7 +40,6 @@ func open() -> void:
 func close() -> void:
 	_release_mode()
 	_panel.visible = false
-	get_tree().paused = false
 
 
 func back_button() -> Button:
@@ -49,14 +49,15 @@ func back_button() -> Button:
 ## Pause ownership ends with the menu (M04 review #8): never leave the next scene frozen.
 func _exit_tree() -> void:
 	_release_mode()
-	if is_open():
-		get_tree().paused = false
 
 
 func _release_mode() -> void:
 	if _mode_token != 0:
 		InputMode.release(_mode_token)
 		_mode_token = 0
+	if _pause_token != 0:
+		PauseLock.release(get_tree(), _pause_token)
+		_pause_token = 0
 
 
 func _unhandled_input(event: InputEvent) -> void:
@@ -66,6 +67,9 @@ func _unhandled_input(event: InputEvent) -> void:
 
 
 func _on_load() -> void:
+	if SceneRouter.is_transitioning():
+		_status.text = "Can't load right now." # never swap state mid-hand-off (M06 review #1)
+		return
 	var err: Error = SaveService.load(DEBUG_SLOT)
 	if err == OK and SaveService.last_warning() == "":
 		close()

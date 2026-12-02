@@ -56,8 +56,9 @@ func test_defeated_enemy_is_absent() -> void:
 
 func test_return_from_victory_places_humaid_invulnerable_and_removes_enemy() -> void:
 	var pos := Vector3(3, 0.05, 6)
-	SceneRouter.start_battle(ENC, &"normal", &"crawler_b", ROOM_PATH, pos, 1.0)
-	SceneRouter.finish_battle({"outcome": &"victory", "xp": 1, "loot": {}, "rounds": 1})
+	var token: int = SceneRouter.start_battle(ENC, &"normal", &"crawler_b", ROOM_PATH, pos, 1.0)
+	SceneRouter.take_pending_battle()
+	SceneRouter.finish_battle({"outcome": &"victory", "xp": 1, "loot": {}, "rounds": 1}, token)
 	var room := _room()
 	await wait_physics_frames(2)
 	var h: HumaidController = room.humaid()
@@ -139,3 +140,29 @@ func test_action_button_uses_focus_else_strikes() -> void:
 	assert_null(h.focused_interactable())
 	h.do_action()
 	assert_true(h.is_dashing(), "nothing in focus: swing")
+
+
+func test_going_to_town_freezes_the_dungeon_before_the_menu_closes() -> void:
+	GameState.reset()
+	var room := _room()
+	var spot: SafeSpot = room.safe_spot()
+	spot.interact(room.humaid())
+	spot.menu.town_button().pressed.emit()
+	assert_true(room.is_in_handoff())
+	assert_false(room.humaid().input_enabled, "no input during the fade")
+	for e: FieldEnemy in room.enemies():
+		assert_false(e.is_physics_processing(), "enemies frozen: nothing can engage")
+	assert_false(get_tree().paused)
+	GameState.reset()
+
+
+func test_refused_battle_gives_control_back() -> void:
+	var room := _room()
+	var h: HumaidController = room.humaid()
+	var e: FieldEnemy = room.enemy(&"crawler_a")
+	# Another hand-off already pending: the router refuses this one.
+	SceneRouter.start_battle(ENC, &"normal", &"other", ROOM_PATH, Vector3.ZERO, 0.0)
+	e.on_struck(null)
+	assert_true(h.input_enabled, "control returned")
+	assert_false(room.is_in_handoff())
+	assert_false(e.is_engaged(), "the enemy can engage again later")

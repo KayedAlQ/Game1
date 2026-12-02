@@ -60,6 +60,9 @@
   Playtest 5 (Kayed): rests confirmed working. Ally targeting (Date Cake) was unreadable → camera turns to face the
   party, prompt line "Date Cake → Mahra (HP x/y)", target's panel outlined green with ». 197 tests.
   Kayed: beaten enemies come back after a long rest (WorldState.respawn_all). 198 tests.
+  Codex review: 10 findings, all valid, all fixed (one-transition router + battle tokens, safe resume
+  fallback, PauseLock, one claim per swing, no strikes through walls, flee/chase unstuck, range
+  validation, click capture, tests). See docs/reviews/M06_codex_review.md. 214 tests.
 
 ## Next
 - Kayed: follow docs/TOOLING.md §2 on the PC and confirm the Blender/Godot MCP tests pass.
@@ -69,7 +72,7 @@
 - M03 playtest ✅ (Kayed, 2026-12-01: camera speed and stairs fixed, "all is good"). Codex review done ✅.
 - Kayed: playtest M04 (pause menu save/load in the courtyard). Codex review done ✅.
 - M05 playtest ✅ + Codex review ✅.
-- Kayed: re-playtest M06 (Dungeon test room) after the ambush/alert/dash fixes + run `docs/reviews/M06_codex_prompt.md`.
+- M06 playtests ✅ + Codex review ✅ (fixes need a quick re-check by Kayed).
 - Then **M07 · Calendar & day slots** on "next".
 
 ## Known issues

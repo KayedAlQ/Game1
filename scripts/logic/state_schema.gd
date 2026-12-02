@@ -74,8 +74,8 @@ static func validate(state: Variant) -> String:
 			if typeof(id) != TYPE_STRING:
 				return "world.defeated ids must be text"
 	var prog: Dictionary = state["progress"]
-	if typeof(prog.get("level")) != TYPE_INT or int(prog["level"]) < 1:
-		return "progress.level must be a whole number ≥ 1"
+	if typeof(prog.get("level")) != TYPE_INT or int(prog["level"]) < 1 or int(prog["level"]) > Progress.MAX_LEVEL:
+		return "progress.level must be a whole number from 1 to %d" % Progress.MAX_LEVEL
 	if typeof(prog.get("xp")) != TYPE_INT or int(prog["xp"]) < 0:
 		return "progress.xp must be a whole number ≥ 0"
 	for id: Variant in state["vitals"]:
@@ -86,8 +86,8 @@ static func validate(state: Variant) -> String:
 			if (v as Dictionary).has(k) and (typeof(v[k]) != TYPE_INT or int(v[k]) < 0):
 				return "vitals %s must be a whole number ≥ 0" % k
 	var rests: Variant = (state["delve"] as Dictionary).get("short_rests_left")
-	if typeof(rests) != TYPE_INT or int(rests) < 0:
-		return "delve.short_rests_left must be a whole number ≥ 0"
+	if typeof(rests) != TYPE_INT or int(rests) < 0 or int(rests) > PartyVitals.SHORT_RESTS_PER_DELVE:
+		return "delve.short_rests_left must be a whole number from 0 to %d" % PartyVitals.SHORT_RESTS_PER_DELVE
 	return ""
 
 

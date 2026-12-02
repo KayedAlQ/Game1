@@ -148,3 +148,47 @@ func test_progress_level_and_xp() -> void:
 	var s: Dictionary = StateSchema.defaults()
 	s["progress"] = {"level": 0, "xp": 0}
 	assert_ne(StateSchema.validate(s), "")
+
+
+func test_v4_save_with_carried_grit_loads_into_v5_and_the_next_battle() -> void:
+	# M06 review #10: a real v4 file through SaveService → v5 migration → carried Grit in battle.
+	var state: Dictionary = StateSchema.defaults()
+	state.erase("delve")
+	state["vitals"] = {"humaid": {"grit": 3}}
+	var env := {"schema_version": 4, "game_version": "0.0.0", "saved_at": "", "state": state}
+	DirAccess.make_dir_recursive_absolute(DIR)
+	var f := FileAccess.open(SaveService.slot_path(1), FileAccess.WRITE)
+	f.store_string(JSON.stringify(env))
+	f.close()
+	assert_eq(SaveService.load(1), OK)
+	assert_eq(PartyVitals.short_rests_left(), PartyVitals.SHORT_RESTS_PER_DELVE, "delve added")
+	var h := _humaid()
+	assert_eq(PartyVitals.grit(h), 3)
+	assert_eq(PartyVitals.hp(h), 60, "no HP stored (v3/v4) = full")
+	var hit := F.ability("hit", &"attack", 20)
+	var party: Array[CharacterDef] = [h]
+	var foes: Array[EnemyDef] = [F.enemy("crawler", 30, 10, 6, 5, [hit])]
+	var e := BattleEngine.new(party, F.encounter(foes), &"normal", 1, F.flat_balance(), {},
+		PartyVitals.start_vitals(party))
+	assert_eq(e.state.party()[0].grit, 3)
+
+
+func test_out_of_range_values_are_rejected_not_silently_clamped() -> void:
+	var s: Dictionary = StateSchema.defaults()
+	s["delve"] = {"short_rests_left": 99}
+	assert_ne(StateSchema.validate(s), "", "more short rests than a delve allows")
+	s = StateSchema.defaults()
+	s["progress"] = {"level": Progress.MAX_LEVEL + 1, "xp": 0}
+	assert_ne(StateSchema.validate(s), "", "level above the cap")
+
+
+func test_pause_lock_needs_every_owner_to_release() -> void:
+	var tree := get_tree()
+	var a: int = PauseLock.acquire(tree)
+	var b: int = PauseLock.acquire(tree)
+	PauseLock.release(tree, a)
+	assert_true(tree.paused, "still held by the other menu")
+	PauseLock.release(tree, a) # double release is harmless
+	assert_true(tree.paused)
+	PauseLock.release(tree, b)
+	assert_false(tree.paused)

@@ -24,6 +24,10 @@ const ARRIVE_DIST: float = 0.5
 const ALERT_TIME: float = 0.6 ## seconds of "!" before it starts walking over
 const ALERT_COLOR: Color = Color(1.0, 0.82, 0.25)
 const DEADLY_COLOR: Color = Color(1.0, 0.18, 0.12)
+## Fleeing must gain distance: if it hasn't gained FLEE_PROGRESS metres within FLEE_STUCK_TIME
+## it tries a side route, and after twice that it gives up (M06 review #8: fled in place at walls).
+const FLEE_PROGRESS: float = 0.3
+const FLEE_STUCK_TIME: float = 1.0
 
 @export var enemy_id: StringName = &""
 @export var encounter: EncounterDef ## default: crawlers_two (loaded in _ready if unset)
@@ -53,6 +57,10 @@ var _bob_time: float = 0.0
 var _alert_left: float = 0.0
 var _alert_label: Label3D
 var _threat: StringName = &"even"
+var _last_seen: Vector3 ## where the target was last seen (chase heads here when LOS is lost)
+var _flee_best: float = 0.0 ## best distance from the target reached while fleeing
+var _flee_stall: float = 0.0 ## seconds without gaining FLEE_PROGRESS
+var _flee_side: float = 1.0 ## first side route to try (+1 / -1); the other is tried next
 
 @onready var _visual: Node3D = $Visual
 @onready var _contact: Area3D = $ContactArea
@@ -224,6 +232,8 @@ func _update_state(delta: float) -> void:
 				if _threat == &"outclassed":
 					_state = State.FLEE
 					_lost_time = 0.0
+					_flee_best = _flat_dist(_target.global_position) if _target else 0.0
+					_flee_stall = 0.0
 				else:
 					_enter_chase()
 		State.FLEE:
@@ -234,18 +244,35 @@ func _update_state(delta: float) -> void:
 				if _lost_time >= give_up_time:
 					_state = State.GIVE_UP
 			if _state == State.FLEE and _target != null and is_instance_valid(_target):
-				goal = global_position * 2.0 - _target.global_position # straight away from him
-				speed = chase_speed
-				moving = true
+				var away: Vector3 = global_position - _target.global_position
+				away.y = 0.0
+				var dist: float = away.length()
+				if dist > _flee_best + FLEE_PROGRESS:
+					_flee_best = dist
+					_flee_stall = 0.0
+				else:
+					_flee_stall += delta
+				if _flee_stall >= FLEE_STUCK_TIME * 2.0:
+					_state = State.GIVE_UP # cornered and not getting anywhere
+				else:
+					if _flee_stall >= FLEE_STUCK_TIME:
+						# Blocked: try one side along the wall, then the other.
+						var side: float = _flee_side if _flee_stall < FLEE_STUCK_TIME * 1.5 else -_flee_side
+						away = away.rotated(Vector3.UP, side * PI * 0.5)
+					goal = global_position + away
+					speed = chase_speed
+					moving = true
 		State.CHASE:
 			if _sees(true):
 				_lost_time = 0.0
+				_last_seen = _target.global_position
 			else:
 				_lost_time += delta
 				if _lost_time >= give_up_time:
 					_state = State.GIVE_UP
 			if _state == State.CHASE and _target != null and is_instance_valid(_target):
-				goal = _target.global_position
+				# Out of sight it goes to where it last saw him, not through walls toward him.
+				goal = _target.global_position if _lost_time == 0.0 else _last_seen
 				speed = chase_speed
 				moving = true
 		State.GIVE_UP:
@@ -286,6 +313,8 @@ func _enter_alert() -> void:
 func _enter_chase() -> void:
 	_state = State.CHASE
 	_lost_time = 0.0
+	if _target and is_instance_valid(_target):
+		_last_seen = _target.global_position
 
 
 func _pick_patrol_point() -> void:
@@ -308,10 +337,16 @@ func _check_contact() -> void:
 		if player == null or player.is_invulnerable():
 			continue
 		var to_enemy: Vector3 = global_position - player.global_position
-		# Bumping into it mid-swing counts as Humaid striking first.
-		_engage(EncounterRules.opening(player.is_striking(), player.facing(), to_enemy,
+		# Bumping into it mid-swing counts as Humaid striking first — but the swing can only be
+		# claimed once, so one swing never resolves two enemies (M06 review #4).
+		_engage(EncounterRules.opening(player.claim_strike(), player.facing(), to_enemy,
 			_threat == &"outclassed"))
 		return
+
+
+## The engagement was refused (another hand-off owns the field): it may engage again later.
+func release_engagement() -> void:
+	_engaged = false
 
 
 func _engage(opening: StringName) -> void:

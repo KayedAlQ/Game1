@@ -46,6 +46,7 @@ var _phase: Phase = Phase.ANIMATING
 var _auto: bool = false
 var _mode_token: int = 0 ## InputMode owner token (M05 review #7)
 var _from_field: bool = false ## launched by SceneRouter.start_battle (M06)
+var _battle_token: int = 0 ## pairs this battle with its return point (M06 review #2)
 ## Grit comes from / goes back to PartyVitals (true for field battles; tests may set it).
 var carry_vitals: bool = false
 var _seed_used: int = -1
@@ -90,6 +91,7 @@ func _ready() -> void:
 	var setup: Dictionary = SceneRouter.take_pending_battle()
 	if not setup.is_empty():
 		_from_field = true
+		_battle_token = int(setup.get("token", 0))
 		carry_vitals = true
 		encounter = setup["encounter"]
 		opening = setup["opening"]
@@ -998,7 +1000,7 @@ func _on_continue() -> void:
 	EventBus.battle_finished.emit(_result)
 	finished.emit(_result)
 	if _from_field:
-		SceneRouter.finish_battle(_result) # back to the field (victory) or game over (defeat)
+		SceneRouter.finish_battle(_result, _battle_token) # back to the field (victory) or game over (defeat)
 	elif auto_route:
 		SceneRouter.go_to(BOOT_SCENE)
 

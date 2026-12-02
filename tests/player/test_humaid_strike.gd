@@ -65,3 +65,62 @@ func test_strike_on_cooldown_does_not_dash_again() -> void:
 	assert_false(h.is_dashing())
 	await wait_physics_frames(10)
 	assert_almost_eq(h.global_position.distance_to(after_first), 0.0, 0.05)
+
+
+# --- M06 review #4 / #7 -------------------------------------------------------------------
+
+func _crawler(pos: Vector3, id: StringName = &"t") -> FieldEnemy:
+	var e := ENEMY.instantiate() as FieldEnemy
+	e.enemy_id = id
+	e.patrol_radius = 0.0
+	e.rng_seed = 3
+	e.rotation.y = PI
+	e.position = pos
+	add_child_autofree(e)
+	return e
+
+
+func test_strike_never_hits_through_a_wall() -> void:
+	var h := _humaid()
+	var wall := StaticBody3D.new()
+	wall.collision_layer = 1
+	var cs := CollisionShape3D.new()
+	var bs := BoxShape3D.new()
+	bs.size = Vector3(4, 3, 0.3)
+	cs.shape = bs
+	wall.add_child(cs)
+	wall.position = Vector3(0, 1.5, -1.0)
+	add_child_autofree(wall)
+	var e := _crawler(Vector3(0, 0.05, -1.9))
+	watch_signals(e)
+	await wait_physics_frames(5)
+	h.strike()
+	await wait_physics_frames(30)
+	assert_signal_not_emitted(e, "engaged", "the wall is between them")
+
+
+func test_one_swing_routs_at_most_one_enemy() -> void:
+	var h := _humaid()
+	var a := _crawler(Vector3(-0.4, 0.05, -1.4), &"a")
+	var b := _crawler(Vector3(0.4, 0.05, -1.4), &"b")
+	a.set_party_level(50)
+	b.set_party_level(50)
+	watch_signals(a)
+	watch_signals(b)
+	await wait_physics_frames(5)
+	h.strike()
+	await wait_physics_frames(30)
+	var routs: int = 0
+	for e: FieldEnemy in [a, b]:
+		if get_signal_emit_count(e, "engaged") > 0 and get_signal_parameters(e, "engaged")[1] == &"rout":
+			routs += 1
+	assert_eq(routs, 1, "one swing routs one enemy (the other, touching him, is a normal contact)")
+
+
+func test_disabling_input_disarms_the_swing() -> void:
+	var h := _humaid()
+	await wait_physics_frames(5)
+	h.strike()
+	h.input_enabled = false
+	assert_false(h.is_striking(), "a hand-off disarms the swing")
+	assert_false(h.claim_strike())
