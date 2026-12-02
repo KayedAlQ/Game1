@@ -12,18 +12,14 @@ extends RefCounted
 
 const SHORT_RESTS_PER_DELVE: int = 3
 const SHORT_REST_FRACTION: float = 0.5
-## The field party until the roster arrives (M18).
+## The boot menu's practice battle party (the field party is Party.members()).
 const DEFAULT_PARTY: PackedStringArray = [
 	"res://data/characters/humaid.tres", "res://data/characters/mahra.tres", "res://data/characters/kayed.tres"]
 
 
+## The current field party (chosen in safe rooms).
 static func party() -> Array[CharacterDef]:
-	var out: Array[CharacterDef] = []
-	for p in DEFAULT_PARTY:
-		var c := load(p) as CharacterDef
-		if c:
-			out.append(c)
-	return out
+	return Party.members()
 
 
 static func hp(def: CombatantDef) -> int:

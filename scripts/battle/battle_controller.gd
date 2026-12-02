@@ -235,7 +235,9 @@ func _start_battle() -> void:
 	_ended_outcome = &""
 	_auto_continue_timer = -1.0
 	_party_defs.clear()
-	if party_override.is_empty():
+	if party_override.is_empty() and carry_vitals:
+		_party_defs.append_array(Party.members()) # the party chosen in a safe room
+	elif party_override.is_empty():
 		for p in party_paths:
 			var c: CharacterDef = load(p) as CharacterDef
 			if c:

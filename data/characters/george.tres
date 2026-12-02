@@ -1,0 +1,21 @@
+[gd_resource type="Resource" script_class="CharacterDef" format=3]
+
+[ext_resource type="Script" path="res://scripts/data/ability_def.gd" id="1_2c3t3"]
+[ext_resource type="Resource" path="res://data/abilities/strike.tres" id="2_vj7cy"]
+[ext_resource type="Resource" path="res://data/abilities/tide_lash.tres" id="3_beura"]
+[ext_resource type="Resource" path="res://data/abilities/guard.tres" id="4_i3qh8"]
+[ext_resource type="Resource" path="res://data/abilities/date_cake.tres" id="5_1sk3b"]
+[ext_resource type="Script" path="res://scripts/data/character_def.gd" id="6_811lt"]
+
+[resource]
+script = ExtResource("6_811lt")
+id = &"george"
+display_name = "George"
+max_hp = 58
+max_grit = 12
+attack = 8
+magic = 14
+resistance = 11
+speed = 7
+abilities = Array[ExtResource("1_2c3t3")]([ExtResource("2_vj7cy"), ExtResource("3_beura"), ExtResource("4_i3qh8"), ExtResource("5_1sk3b")])
+palette_index = 3

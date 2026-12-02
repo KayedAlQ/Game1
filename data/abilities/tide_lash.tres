@@ -1,0 +1,14 @@
+[gd_resource type="Resource" script_class="AbilityDef" format=3]
+
+[ext_resource type="Script" path="res://scripts/data/ability_def.gd" id="1_er6kf"]
+
+[resource]
+script = ExtResource("1_er6kf")
+id = &"tide_lash"
+display_name = "Tide Lash"
+description = "George pulls water out of nowhere and throws it. Placeholder until his water magic (M17)."
+kind = &"skill"
+power = 22
+stat = &"magic"
+element = &"water"
+cost = 4

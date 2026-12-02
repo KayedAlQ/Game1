@@ -14,12 +14,15 @@ func _initialize() -> void:
 		"Mahra's rope cracks across every enemy.", 4)
 	var charge := _ability("shoulder_charge", "Shoulder Charge", &"skill", &"single_enemy", &"damage", 26, &"physical",
 		"Kayed simply walks through the problem.", 4)
+	var tide := _ability("tide_lash", "Tide Lash", &"skill", &"single_enemy", &"damage", 22, &"magic",
+		"George pulls water out of nowhere and throws it. Placeholder until his water magic (M17).", 4)
+	tide.element = &"water"
 	var cake := _ability("date_cake", "Date Cake", &"item", &"single_ally", &"heal", 30, &"physical",
 		"Sticky, sweet, restores 30 HP.")
 	cake.item_id = &"date_cake"
 	var gnaw := _ability("gnaw", "Gnaw", &"attack", &"single_enemy", &"damage", 30, &"physical", "")
 	var spit := _ability("spit_rot", "Spit Rot", &"skill", &"single_enemy", &"damage", 26, &"magic", "")
-	for a: AbilityDef in [strike, guard, hammer, lash, charge, cake, gnaw, spit]:
+	for a: AbilityDef in [strike, guard, hammer, lash, charge, tide, cake, gnaw, spit]:
 		_save(a, "res://data/abilities/%s.tres" % a.id)
 	# Reload from disk so characters/enemies REFERENCE the ability files instead of embedding copies.
 	strike = _ld("abilities/strike")
@@ -27,13 +30,16 @@ func _initialize() -> void:
 	hammer = _ld("abilities/hammer_blow")
 	lash = _ld("abilities/rope_lash")
 	charge = _ld("abilities/shoulder_charge")
+	tide = _ld("abilities/tide_lash")
 	cake = _ld("abilities/date_cake")
 	gnaw = _ld("abilities/gnaw")
 	spit = _ld("abilities/spit_rot")
 	var humaid := _character("humaid", "Humaid", 60, 10, 11, 8, 9, 8, 8, [strike, hammer, guard, cake], 0)
 	var mahra := _character("mahra", "Mahra", 64, 10, 13, 9, 7, 8, 9, [strike, lash, guard, cake], 9)
 	var kayed := _character("kayed", "Kayed", 80, 10, 14, 12, 6, 9, 6, [strike, charge, guard, cake], 4)
-	for c: CharacterDef in [humaid, mahra, kayed]:
+	# George: placeholder fighter so the party can be swapped (M08 playtest); his real kit is M17.
+	var george := _character("george", "George", 58, 12, 8, 8, 14, 11, 7, [strike, tide, guard, cake], 3)
+	for c: CharacterDef in [humaid, mahra, kayed, george]:
 		_save(c, "res://data/characters/%s.tres" % c.id)
 	var crawler := EnemyDef.new()
 	crawler.id = &"rot_crawler"
