@@ -79,6 +79,10 @@
   ladder/bridge/brace/rest spot, Layer 1 section A (long way round; bridge and ladder shortcuts proven
   shorter: 108 m → 60 m / 80 m), rope up the Well, fall guard, inventory + build rules, save v7
   (world.built). Courtyard Well → Layer 1. 284 tests.
+  Playtest 1 (Kayed): stairs fixed (ramp lip); FREE BUILD MODE [B]/(Y) (ladders, bridges, safe-room
+  door snap to any valid spot); safe rooms = separate rooms behind a wall door (rest/save/home + party
+  board); party swap (Humaid + 2; George placeholder); fun rooms: old coffee house, lost potter Khalfan,
+  crawler nest, build-in loft. 305 tests.
 
 ## Next
 - Kayed: follow docs/TOOLING.md §2 on the PC and confirm the Blender/Godot MCP tests pass.

@@ -10,7 +10,7 @@ signal entered
 signal left
 
 const POCKET_ORIGIN: Vector3 = Vector3(400, 0, 400) ## far outside every section
-const SIZE: Vector3 = Vector3(10, 4, 8)
+const SIZE: Vector3 = Vector3(14, 5, 14) ## roomy enough for the follow camera
 const FADE: float = 0.18
 
 var camp: SafeSpot
@@ -28,7 +28,7 @@ func _ready() -> void:
 
 ## Where Humaid stands when he comes in (field space).
 func entry_point() -> Vector3:
-	return POCKET_ORIGIN + Vector3(0, 0.05, SIZE.z * 0.5 - 1.2)
+	return POCKET_ORIGIN + Vector3(0, 0.05, SIZE.z * 0.5 - 4.5)
 
 
 func is_inside(p: Vector3) -> bool:
@@ -118,7 +118,7 @@ func _build() -> void:
 	party_menu.name = "PartyMenu"
 	add_child(party_menu)
 	_interactable("PartyBoard", Vector3(2.5, 0, -1.5), "Change the party", func(_by: Node) -> void: party_menu.open())
-	_interactable("Exit", Vector3(0, 0, half.z - 0.6), "Leave the safe room",
+	_interactable("Exit", Vector3(0, 0, half.z - 1.0), "Leave the safe room",
 		func(by: Node) -> void: leave(by as HumaidController))
 	var board := MeshInstance3D.new()
 	var b := BoxMesh.new()

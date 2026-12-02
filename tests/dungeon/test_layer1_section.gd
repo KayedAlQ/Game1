@@ -197,3 +197,34 @@ func test_falling_before_ever_landing_returns_to_the_arrival_point() -> void:
 	h.global_position = Vector3(0, -1, -9) # straight into the chasm on the first frame
 	await wait_physics_frames(120)
 	assert_gt(h.global_position.y, -1.0, "put back where he arrived")
+
+
+func test_potter_talks_then_heads_home_for_good() -> void:
+	var s := _section()
+	for i in 3:
+		s.talk_to_potter(null, null)
+	assert_true(s.potter_found())
+	s.talk_to_potter(null, null) # no more lines, no error
+	s.queue_free()
+	await wait_frames(2)
+	var again := _section()
+	assert_null(again.get_node_or_null("World/Khalfan"), "he went home")
+
+
+func test_chests_give_materials_once() -> void:
+	var s := _section()
+	s.open_chest("l1a_loft_chest", null, null)
+	s.open_chest("l1a_loft_chest", null, null)
+	assert_eq(Inventory.count("rope"), 2, "once")
+	assert_string_contains(s.materials_text(), "2 rope")
+
+
+func test_nest_has_three_crawlers_and_coffee_house_clues() -> void:
+	var s := _section()
+	var nest: int = 0
+	for e: FieldEnemy in s.enemies():
+		if String(e.enemy_id).begins_with("l1a_nest"):
+			nest += 1
+	assert_eq(nest, 3)
+	assert_not_null(s.get_node_or_null("World/Dallah"))
+	assert_not_null(s.get_node_or_null("World/SandDoorLook"))

@@ -54,6 +54,21 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 13, -2.95, 8)
 enemy_id = &"l1a_canal"
 patrol_radius = 2.5
 
+[node name="NestA" parent="." instance=ExtResource("5")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -11, -2.95, -46)
+enemy_id = &"l1a_nest_a"
+patrol_radius = 2.0
+
+[node name="NestB" parent="." instance=ExtResource("5")]
+transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, -5, -2.95, -47)
+enemy_id = &"l1a_nest_b"
+patrol_radius = 2.0
+
+[node name="NestC" parent="." instance=ExtResource("5")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -8, -2.95, -50)
+enemy_id = &"l1a_nest_c"
+patrol_radius = 1.5
+
 [node name="UI" type="CanvasLayer" parent="."]
 
 [node name="HelpLabel" type="Label" parent="UI"]
@@ -65,7 +80,7 @@ offset_top = -40.0
 offset_right = 1400.0
 offset_bottom = -14.0
 grow_vertical = 0
-text = "WASD/stick move · Shift/RB run · Space/Click/A strike or use · mouse/right stick camera · R/R3 recenter · Esc pause · PgUp/PgDn party level (dev)"
+text = "WASD/stick move · Shift/RB run · Space/Click/A strike or use · B/Y build · mouse/right stick camera · R/R3 recenter · Esc pause · PgUp/PgDn party level (dev)"
 
 [node name="MessageLabel" type="Label" parent="UI"]
 unique_name_in_owner = true

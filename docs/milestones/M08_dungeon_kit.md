@@ -71,3 +71,24 @@ A grey-box section of Layer 1 built from a modular kit, where Humaid can build a
    build the bridge over the chasm; set up the rest spot in the junction.
 3. Climb up the Well, come down again: are your structures still there? Do the shortcuts feel shorter?
 4. Tell me whether building in the dungeon feels satisfying, and whether the section is fun to walk.
+
+## Playtest 1 changes (2026-12-02)
+Kayed: "building should be more free; safe zones are their own room; build anywhere valid, like
+ladders on any wall; can't go down the stairs; fun rooms (monster room, designs, a party room where
+you swap members; rooms for people)". Answers: build mode that snaps; a safe room is built at a wall
+and is a whole separate room; party swap in every safe room; all four fun-room kinds.
+- **Stairs fixed:** the ramp collider stood 12 cm proud at the top edge — walking down hit it like a
+  wall (walking up stepped onto it). Its surface now passes exactly through both stair edges.
+- **Free building ([B] / (Y)):** menu → ladder / rope bridge / safe room with costs; a ghost snaps to
+  the valid spot ahead (ladders: any cliff 1.5–5 m; bridges: any straight gap of 1–3 cells between level
+  ground; safe-room door: any rock wall, one per area, never inside the nest). Space builds, B/Esc cancels.
+  Placements are saved as ids in `world.built` and rebuilt on load. The fixed bridge/ladder/rest sites
+  are gone; the canal rubble stays a brace site.
+- **Safe room:** the door opens into a separate room (out of every enemy's reach): camp (short rest,
+  save, way home), party board, exit. Party = Humaid + 2 of Mahra / Kayed / George (George is a
+  placeholder water mage until M17); field battles use it.
+- **Fun rooms:** the old coffee house (dallah still warm, a back door full of sand, an abandoned game
+  of dominoes), Khalfan the lost potter (talk him home: flag `found_khalfan`, a resident in M12), a
+  crawler nest (3 crawlers + chest), a storeroom loft 3 m up that only a built ladder reaches (chest).
+- Shortcut proof unchanged in spirit: free-built bridge 108 m → 60 m, canal ladder (after the brace)
+  108 m → 80 m.

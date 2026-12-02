@@ -157,3 +157,22 @@ func test_section_a_shortcuts_by_free_building() -> void:
 	assert_lt(by_bridge, long_way * 0.8, "the bridge cuts the trip back by 20%+")
 	assert_lt(by_ladder, long_way * 0.8, "so does the ladder")
 	assert_eq(l.path_length(deep, home, {StringName(ladder): true}), long_way, "the ladder's foot is behind the rubble")
+
+
+func test_fun_rooms_are_reachable_and_the_loft_needs_a_ladder() -> void:
+	var l: DungeonLayout = S.build()
+	var home: Vector2i = _c(S.SPAWN)
+	assert_gt(l.path_length(home, _c(Vector3(-12, 0, 24))), 0, "coffee house")
+	assert_gt(l.path_length(home, _c(S.POTTER)), 0, "the potter's room")
+	assert_gt(l.path_length(home, _c(Vector3(-8, -3, -48))), 0, "the nest")
+	var loft: Vector2i = _c(S.LOFT_CHEST)
+	assert_eq(l.path_length(home, loft), -1, "the loft is out of reach...")
+	var spots: Array[String] = []
+	for s: Dictionary in l.ladder_spots():
+		if s["top"].x == -2 / 2 - 1 or l.cells[s["top"]]["h"] == S.LOFT_H:
+			spots.append(s["id"])
+	assert_false(spots.is_empty(), "...until a ladder goes up from the street")
+	l.apply_placements([spots[0]])
+	assert_gt(l.path_length(home, loft, {StringName(spots[0]): true}), 0)
+	assert_true(l.door_spots().filter(func(d: Dictionary) -> bool: return l.no_build.has(d["cell"])).is_empty(),
+		"no safe-room doors inside the nest")
