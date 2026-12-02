@@ -328,7 +328,9 @@ func _can_see(it: Interactable) -> bool:
 	if not is_instance_valid(it) or not it.is_inside_tree():
 		return false # removed (e.g. a build prompt once built)
 	var eye: Vector3 = global_position + Vector3.UP * EYE_HEIGHT
-	var query := PhysicsRayQueryParameters3D.create(eye, it.interaction_point(), 1, [get_rid()])
+	var exclude: Array[RID] = [get_rid()]
+	exclude.append_array(it.los_exclude())
+	var query := PhysicsRayQueryParameters3D.create(eye, it.interaction_point(), 1, exclude)
 	return get_world_3d().direct_space_state.intersect_ray(query).is_empty()
 
 

@@ -5,6 +5,8 @@ extends PocketRoom
 
 func _init() -> void:
 	title = "Storeroom"
+	floor_color = 0
+	wall_color = 7
 	slot = 4
 
 

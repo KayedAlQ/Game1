@@ -13,6 +13,9 @@ const LAYER_INTERACTABLE: int = 1 << 2
 		prompt_text = v
 		_refresh_label()
 
+## Bodies that never block the line of sight to this prompt (its own speaker, its own chest...).
+## M08 playtest: Khalfan's "Talk" point sat inside his body, so he could never be talked to.
+var ignore_bodies: Array[CollisionObject3D] = []
 var _focused: bool = false
 var _label: Label3D
 
@@ -54,6 +57,15 @@ func interact(by: Node) -> void:
 ## World point the player must be able to see to interact (default: this node's origin).
 func interaction_point() -> Vector3:
 	return global_position
+
+
+## RIDs excluded from the player's line-of-sight check.
+func los_exclude() -> Array[RID]:
+	var out: Array[RID] = []
+	for b in ignore_bodies:
+		if is_instance_valid(b):
+			out.append(b.get_rid())
+	return out
 
 
 func prompt_label() -> Label3D:

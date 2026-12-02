@@ -11,7 +11,8 @@ save, home, party swap). The section also has fun rooms (coffee house, a lost po
 a loft only a built ladder reaches), and the party can be changed (Humaid + 2 of Mahra/Kayed/George).
 Then (playtest 2) rooms became buildable too: sketching a hand-made room teaches its blueprint; a monster
 pit, shelter, coffee house or storeroom can then be built through any wall (one of each per area).
-Read the "Playtest 1/2 changes" sections of the milestone file too. Read docs/milestones/M08_dungeon_kit.md (Design section) and the 2026-12-02
+Playtest 3 fixed an unreachable prompt (ignore_bodies) and added exit doors and placeholder signage.
+Read the "Playtest 1/2/3 changes" sections of the milestone file too. Read docs/milestones/M08_dungeon_kit.md (Design section) and the 2026-12-02
 rows of docs/design/DECISIONS.md.
 
 Review ONLY the M08 changes:
@@ -35,7 +36,9 @@ Review ONLY the M08 changes:
   scripts/main/boot.gd + scenes/main/boot.tscn, scripts/player/humaid_controller.gd (focus on removed
   interactables), tools/check.sh
 - tests: tests/logic/test_dungeon_layout.gd, tests/logic/test_buildables.gd,
-  tests/dungeon/test_layer1_section.gd, tests/dungeon/test_dungeon_stairs.gd, tests/logic/test_party.gd,
+  tests/dungeon/test_layer1_section.gd, tests/dungeon/test_dungeon_stairs.gd,
+  tests/dungeon/test_every_prompt_reachable.gd (+ scripts/components/interactable.gd ignore_bodies,
+  humaid_controller._can_see), tests/logic/test_party.gd,
   and the changed cases in tests/logic/test_world_state.gd
 
 Look for, in priority order:

@@ -10,6 +10,8 @@ const CHEST: Dictionary = {"old_timber": 2, "iron_nails": 1, "coral_stone": 1}
 
 func _init() -> void:
 	title = "Monster pit"
+	floor_color = 10
+	wall_color = 7
 	slot = 1
 
 

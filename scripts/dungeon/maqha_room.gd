@@ -8,6 +8,8 @@ const GRIT_SHARE: float = 0.3
 
 func _init() -> void:
 	title = "Coffee house"
+	floor_color = 1
+	wall_color = 11
 	slot = 3
 
 

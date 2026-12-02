@@ -9,6 +9,8 @@ var party_menu: PartyMenu
 
 func _init() -> void:
 	title = "Safe room"
+	floor_color = 7
+	wall_color = 6
 	slot = 0
 
 

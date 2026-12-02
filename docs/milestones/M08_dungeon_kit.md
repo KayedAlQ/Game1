@@ -107,3 +107,17 @@ let them teach you blueprints so you can build something like them; one of each 
   - **Storeroom:** store all / take everything (save v8 `storage`).
 - Room costs: pit 3 timber + 2 nails; shelter 2 timber + 1 rope + 1 coral; coffee house 2 coral +
   2 timber; storeroom 3 timber + 1 nails; safe room 3 coral + 2 timber.
+
+## Playtest 3 changes (2026-12-02)
+Kayed: "can't talk to Khalfan; there's no exit door in the rooms; you should be able to tell which
+room is what (placeholders are fine)".
+- **Khalfan:** his "Talk" point sat inside his own body, so Humaid's line-of-sight ray always hit him
+  (the M07 Well bug again). Interactables can now name bodies that never block their own prompt
+  (`ignore_bodies`); chests use it too. The room's sketch prompt moved to a corner so it can't steal
+  focus. New regression test sweeps EVERY prompt in Layer 1 and in every built room and checks each
+  can be focused (it fails on exactly "Talk to Khalfan" without the fix).
+- **Exit doors:** every built room has a visible door frame with an "Exit" sign in the wall you came
+  in by; entering says "<Room>. The way out is the door behind you."
+- **Which room is what (placeholder signage):** the room's name in big letters on its far wall, a name
+  sign over each built door outside, its own floor/wall colours per kind, and signs over the hand-made
+  rooms' doorways (Old coffee house, Old workshop, Crawler nest, Storeroom loft).

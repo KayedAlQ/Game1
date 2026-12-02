@@ -15,6 +15,9 @@ const FADE: float = 0.18
 
 var size: Vector3 = Vector3(14, 5, 14) ## roomy enough for the follow camera
 var title: String = "Room"
+## Each kind looks different at a glance (placeholder grey-box colours, town palette indices).
+var floor_color: int = 7
+var wall_color: int = 6
 var slot: int = 0 ## which pocket slot (one per room kind)
 var scene_key: String = "" ## the field scene (for per-area daily flags)
 var _return_point: Vector3
@@ -54,7 +57,11 @@ func enter(h: HumaidController, back_to: Vector3, back_yaw: float) -> void:
 		return
 	_return_point = back_to
 	_return_yaw = back_yaw
-	_move(h, entry_point(), PI, func() -> void: entered.emit())
+	_move(h, entry_point(), PI, func() -> void:
+		var field := get_parent() as DungeonField
+		if field:
+			field.show_message("%s. The way out is the door behind you." % title)
+		entered.emit())
 
 
 func leave(h: HumaidController) -> void:
@@ -93,11 +100,23 @@ func _move(h: HumaidController, to: Vector3, yaw: float, done: Callable) -> void
 
 func _build_shell() -> void:
 	var half: Vector3 = size * 0.5
-	DungeonKit.box(self, "Floor", Vector3(0, -0.25, 0), Vector3(size.x, 0.5, size.z), 7, true, false)
-	DungeonKit.box(self, "Ceiling", Vector3(0, size.y + 0.25, 0), Vector3(size.x, 0.5, size.z), 6, true, false)
+	_box_warm("Floor", Vector3(0, -0.25, 0), Vector3(size.x, 0.5, size.z), floor_color)
+	_box_warm("Ceiling", Vector3(0, size.y + 0.25, 0), Vector3(size.x, 0.5, size.z), wall_color)
 	for s in [-1.0, 1.0]:
-		DungeonKit.box(self, "WallX", Vector3(s * (half.x + 0.25), half.y, 0), Vector3(0.5, size.y, size.z), 6, true, false)
-		DungeonKit.box(self, "WallZ", Vector3(0, half.y, s * (half.z + 0.25)), Vector3(size.x, size.y, 0.5), 6, true, false)
+		_box_warm("WallX", Vector3(s * (half.x + 0.25), half.y, 0), Vector3(0.5, size.y, size.z), wall_color)
+		_box_warm("WallZ", Vector3(0, half.y, s * (half.z + 0.25)), Vector3(size.x, size.y, 0.5), wall_color)
+	# The room's name on the far wall, and a real exit door (with a sign) in the wall you came in by.
+	var name_sign := sign_label(title, 120)
+	name_sign.position = Vector3(0, size.y - 1.2, -half.z + 0.05)
+	add_child(name_sign)
+	_prop("ExitJambL", Vector3(-0.85, 1.2, half.z - 0.1), Vector3(0.2, 2.4, 0.2), 1)
+	_prop("ExitJambR", Vector3(0.85, 1.2, half.z - 0.1), Vector3(0.2, 2.4, 0.2), 1)
+	_prop("ExitLintel", Vector3(0, 2.45, half.z - 0.1), Vector3(1.9, 0.25, 0.25), 1)
+	_prop("ExitDoor", Vector3(0, 1.1, half.z - 0.03), Vector3(1.5, 2.2, 0.06), 5, false)
+	var exit_sign := sign_label("Exit", 72)
+	exit_sign.position = Vector3(0, 3.0, half.z - 0.05)
+	exit_sign.rotation.y = PI # faces into the room
+	add_child(exit_sign)
 	var lamp := OmniLight3D.new()
 	lamp.position = Vector3(0, size.y - 1.5, 0)
 	lamp.light_color = Color(1.0, 0.78, 0.5)
@@ -129,6 +148,37 @@ func _interactable(node_name: String, at: Vector3, label: String, cb: Callable) 
 	add_child(it)
 	it.interacted.connect(cb)
 	return it
+
+
+## A big flat sign (Label3D) facing +z; placeholder signage so rooms read at a glance.
+static func sign_label(text: String, font_size: int) -> Label3D:
+	var l := Label3D.new()
+	l.text = text
+	l.font_size = font_size
+	l.pixel_size = 0.006
+	l.outline_size = 18
+	l.modulate = Color(1.0, 0.88, 0.6)
+	l.outline_modulate = Color(0.08, 0.05, 0.04)
+	l.double_sided = false
+	return l
+
+
+func _box_warm(node_name: String, at: Vector3, box_size: Vector3, color: int) -> void:
+	var body := StaticBody3D.new()
+	body.name = node_name
+	body.position = at
+	var cs := CollisionShape3D.new()
+	var bs := BoxShape3D.new()
+	bs.size = box_size
+	cs.shape = bs
+	body.add_child(cs)
+	add_child(body)
+	var mi := MeshInstance3D.new()
+	var bm := BoxMesh.new()
+	bm.size = box_size
+	mi.mesh = bm
+	body.add_child(mi)
+	ToonMaterial.apply(mi, DungeonKit.PALETTE, color, false, &"rest")
 
 
 ## A flat or raised warm prop (never withered).

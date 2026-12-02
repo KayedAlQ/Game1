@@ -48,7 +48,7 @@ func _build_world() -> void:
 	_add_chest(world, "l1a_loft_chest", L.LOFT_CHEST)
 	# Blueprints: sketch each hand-made room to be able to build one like it (M08 playtest 2).
 	_add_sketch(world, "maqha", Vector3(L.COFFEE_HOUSE.get_center().x + 2.5, 1.0, L.COFFEE_HOUSE.get_center().y - 2.0))
-	_add_sketch(world, "shelter", L.POTTER + Vector3(2.5, 1.0, 2.0))
+	_add_sketch(world, "shelter", Vector3(L.PEOPLE_ROOM.position.x + 1.2, 1.0, L.PEOPLE_ROOM.position.y + 1.2))
 	_add_sketch(world, "pit", L.NEST_CHEST + Vector3(3.0, 1.0, 1.0))
 	_add_sketch(world, "store", L.LOFT_CHEST + Vector3(2.5, 1.0, 1.5))
 	var placements: Array = []
@@ -70,6 +70,7 @@ func _build_world() -> void:
 		_refresh_materials())
 	_add_supplies(world)
 	_add_lamps(world)
+	_add_room_signs(world)
 	_add_materials_hud()
 
 
@@ -177,6 +178,10 @@ func _add_room(kind: String, id: String, door: Node3D) -> void:
 	it.add_child(cs)
 	it.prompt_text = "Enter the " + room.title.to_lower()
 	door.add_child(it)
+	var sign := PocketRoom.sign_label(room.title, 64)
+	sign.position = Vector3(0, 3.0, 0) - Vector3(side.x, 0, side.y) * 0.08
+	sign.rotation.y = atan2(-float(side.x), -float(side.y)) # faces away from the wall
+	door.add_child(sign)
 	it.interacted.connect(func(by: Node) -> void: room.enter(by as HumaidController, front, away_yaw))
 
 
@@ -363,7 +368,7 @@ func _add_potter(world: Node3D) -> void:
 	npc.name = "Khalfan"
 	npc.position = L.POTTER
 	world.add_child(npc)
-	DungeonKit.box(npc, "Body", Vector3(0, 0.75, 0), Vector3(0.6, 1.5, 0.45), 6, true, true) # kandura
+	var body := DungeonKit.box(npc, "Body", Vector3(0, 0.75, 0), Vector3(0.6, 1.5, 0.45), 6, true, true) # kandura
 	var head := MeshInstance3D.new()
 	var sm := SphereMesh.new()
 	sm.radius = 0.22
@@ -372,7 +377,8 @@ func _add_potter(world: Node3D) -> void:
 	head.position = Vector3(0, 1.72, 0)
 	npc.add_child(head)
 	ToonMaterial.apply(head, DungeonKit.PALETTE, 6, true, &"rest") # ghutra
-	var it := _look(world, "TalkKhalfan", L.POTTER + Vector3(0, 1.0, 0), "Talk", "")
+	var it := _look(world, "TalkKhalfan", L.POTTER + Vector3(0, 1.0, 0), "Talk to Khalfan", "")
+	it.ignore_bodies = [body] # his own body must not hide his prompt
 	it.interacted.connect(func(_by: Node) -> void: talk_to_potter(npc, it))
 
 
@@ -404,6 +410,7 @@ func _add_chest(world: Node3D, id: String, at: Vector3) -> void:
 		return
 	var box := DungeonKit.box(world, "Chest_" + id, at + Vector3(0, 0.35, 0), Vector3(1.0, 0.7, 0.7), 1, true, true)
 	var it := _look(world, "Open_" + id, at + Vector3(0, 1.0, 0.9), "Open the chest", "")
+	it.ignore_bodies = [box]
 	it.interacted.connect(func(_by: Node) -> void: open_chest(id, box, it))
 
 
@@ -419,3 +426,16 @@ func open_chest(id: String, box: Node, it: Node) -> void:
 	for n: Node in [box, it]:
 		if n and is_instance_valid(n):
 			n.queue_free()
+
+
+## Placeholder signs over the hand-made rooms' doorways, so each room reads at a glance.
+func _add_room_signs(world: Node3D) -> void:
+	for sgn: Array in [
+			["Old coffee house", Vector3(-6.1, 2.9, 23), PI * 0.5],
+			["Old workshop", Vector3(-26.1, 2.9, -13), PI * 0.5],
+			["Crawler nest", Vector3(-9, -0.2, -40.1), 0.0],
+			["Storeroom loft", Vector3(-2.1, 5.2, 12), PI * 0.5]]:
+		var l := PocketRoom.sign_label(sgn[0], 56)
+		l.position = sgn[1]
+		l.rotation.y = sgn[2]
+		world.add_child(l)
