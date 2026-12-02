@@ -196,6 +196,14 @@ func _physics_process(_delta: float) -> void:
 		show_message("You climb back out of the dark.")
 
 
+## DEV (testing full bags): F9 tops every material in the bag up to a full stack (99).
+func fill_bag() -> void:
+	for id: String in Items.ORDER:
+		if Items.def(id).category != &"consumable":
+			Inventory.add(id, Items.stack_max(id))
+	show_message("DEV: every material is at a full stack (%d)." % Items.stack_max("coral_stone"))
+
+
 ## DEV (until XP levels in M18): change the party level to try the level-gap behaviours.
 func set_party_level(level: int) -> void:
 	Progress.set_level(level)
@@ -234,6 +242,10 @@ func _unhandled_input(event: InputEvent) -> void:
 		if key == KEY_PAGEUP or key == KEY_PAGEDOWN:
 			get_viewport().set_input_as_handled()
 			set_party_level(Progress.level() + (1 if key == KEY_PAGEUP else -1))
+			return
+		if key == KEY_F9:
+			get_viewport().set_input_as_handled()
+			fill_bag()
 			return
 	if event.is_action_pressed("pause") or event.is_action_pressed("ui_cancel"):
 		get_viewport().set_input_as_handled()

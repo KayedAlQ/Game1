@@ -336,3 +336,16 @@ func test_the_bag_waits_for_travel_and_build_placement() -> void:
 	s.build_mode.cancel()
 	assert_true(s.can_open_bag())
 	InputMode.reset()
+
+
+func test_f9_fills_every_material_to_a_full_stack() -> void:
+	var s := _section()
+	await wait_frames(2)
+	var ev := InputEventKey.new()
+	ev.physical_keycode = KEY_F9
+	ev.pressed = true
+	Input.parse_input_event(ev)
+	await wait_frames(3)
+	for id: String in ["old_timber", "rope", "iron_nails", "coral_stone"]:
+		assert_eq(Inventory.count(id), Items.stack_max(id), id)
+	assert_eq(Inventory.count("date_cake"), 3, "cakes untouched")
