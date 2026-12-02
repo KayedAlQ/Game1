@@ -35,15 +35,11 @@ func _give_all() -> void:
 		Inventory.add(id, 10)
 
 
-func test_four_build_sites_start_unbuilt_with_prompts() -> void:
+func test_only_the_rubble_is_a_fixed_site() -> void:
 	var s := _section()
-	for id: StringName in [L.BRIDGE, L.LADDER, L.BRACE, L.REST]:
-		var b: Buildable = s.buildable(id)
-		assert_not_null(b, String(id))
-		assert_false(b.is_built())
-		assert_not_null(b.site(), "has a build prompt")
-	assert_string_contains(s.buildable(L.LADDER).site().prompt_text, "2 old timber, 1 rope")
-	assert_null(s.safe_spot(), "no rest spot until it's built")
+	assert_not_null(s.buildable(L.BRACE))
+	assert_string_contains(s.buildable(L.BRACE).site().prompt_text, "2 iron nails, 2 old timber")
+	assert_null(s.safe_spot(), "no safe room until one is built")
 
 
 func test_debug_supplies_once() -> void:
@@ -54,29 +50,110 @@ func test_debug_supplies_once() -> void:
 	assert_string_contains(s.materials_text(), "8 old timber")
 
 
-func test_building_without_materials_costs_nothing() -> void:
+func _place(s: Node, kind: String, at: Vector3, facing_yaw: float) -> bool:
+	var h: HumaidController = s.humaid()
+	h.global_position = at
+	(h.get_node("Visual") as Node3D).rotation.y = facing_yaw
+	await wait_physics_frames(8)
+	s.build_mode.begin(kind)
+	await wait_physics_frames(2)
+	return s.build_mode.confirm()
+
+
+func test_build_menu_lists_three_kinds_with_costs() -> void:
 	var s := _section()
-	Inventory.add("old_timber", 1)
-	watch_signals(s.buildable(L.LADDER))
-	assert_false(s.buildable(L.LADDER).try_build())
-	assert_signal_emitted(s.buildable(L.LADDER), "message")
+	s.build_mode.open_menu()
+	assert_true(s.build_mode.is_menu_open())
+	assert_string_contains(s.build_mode.menu_button("ladder").text, "2 old timber, 1 rope")
+	assert_string_contains(s.build_mode.menu_button("door").text, "Safe room")
+	s.build_mode.close_menu()
+	assert_false(get_tree().paused)
+
+
+func test_nothing_is_built_without_a_spot_or_materials() -> void:
+	var s := _section()
+	Inventory.add("old_timber", 10)
+	Inventory.add("rope", 10)
+	# In the middle of the plaza facing open floor: no ladder spot.
+	assert_false(await _place(s, "ladder", Vector3(0, 0.05, 24), 0.0))
+	assert_eq(Inventory.count("old_timber"), 10, "nothing paid")
+	s.build_mode.cancel()
+	GameState.data["inventory"] = {"old_timber": 1}
+	# At the chasm's edge facing it: a spot, but too poor.
+	assert_false(await _place(s, "bridge", Vector3(1, 0.05, -5), 0.0))
 	assert_eq(Inventory.count("old_timber"), 1)
-	assert_false(WorldState.is_built(PATH, L.LADDER))
+	s.build_mode.cancel()
 
 
-func test_built_structures_are_permanent_across_visits() -> void:
+func test_free_bridge_over_the_chasm_carries_humaid_and_persists() -> void:
 	_give_all()
 	var s := _section()
-	for id: StringName in [L.BRIDGE, L.LADDER, L.BRACE, L.REST]:
-		assert_true(s.buildable(id).try_build(), String(id))
-	assert_eq(Inventory.count("old_timber"), 10 - 8, "paid: 3 + 2 + 2 + 1 timber")
+	assert_true(await _place(s, "bridge", Vector3(1, 0.05, -5), 0.0), "built at the chasm edge, facing north")
+	var h: HumaidController = s.humaid()
+	h.set_move_input(Vector2(0, 1))
+	await wait_physics_frames(200)
+	h.clear_move_input()
+	assert_lt(h.global_position.z, -13.0, "across onto the ledge")
+	assert_gt(h.global_position.y, -0.5, "never fell")
 	s.queue_free()
 	await wait_frames(2)
 	var again := _section()
-	for id: StringName in [L.BRIDGE, L.LADDER, L.BRACE, L.REST]:
-		assert_true(again.buildable(id).is_built())
-		assert_null(again.buildable(id).site(), "no prompt once built")
-	assert_not_null(again.safe_spot(), "the built rest spot is the safe spot")
+	var kinds: Array[String] = []
+	for id: StringName in WorldState.built_in(PATH):
+		kinds.append(DungeonLayout.placement_kind(String(id)))
+	assert_has(kinds, "bridge")
+	assert_eq(again.get("_structures").size(), 1, "rebuilt from the save")
+
+
+func test_free_ladder_up_the_canal_wall_climbs() -> void:
+	_give_all()
+	var s := _section()
+	# In the canal (x 10..16), facing west toward the junction's wall.
+	assert_true(await _place(s, "ladder", Vector3(11, -2.95, -5), -PI * 0.5 * -1.0))
+	var ladder: LadderClimb = null
+	for id: String in s.get("_structures"):
+		ladder = s.structure(id) as LadderClimb
+	assert_not_null(ladder)
+	var h: HumaidController = s.humaid()
+	assert_true(ladder.climb(h, true))
+	await wait_seconds(LadderClimb.CLIMB_TIME + 0.3)
+	assert_gt(h.global_position.y, -0.2, "up in the junction")
+	assert_true(ladder.climb(h, false))
+	await wait_seconds(LadderClimb.CLIMB_TIME + 0.3)
+	assert_lt(h.global_position.y, -2.5, "back in the canal")
+
+
+func test_safe_room_door_on_a_wall_leads_to_a_separate_room() -> void:
+	_give_all()
+	var s := _section()
+	# Plaza, west wall (x = -6), facing west.
+	assert_true(await _place(s, "door", Vector3(-5, 0.05, 24), PI * 0.5))
+	assert_not_null(s.safe_room, "the room exists")
+	assert_eq(s.safe_spot(), s.safe_room.camp, "its camp is the safe spot")
+	s.build_mode.open_menu()
+	assert_true(s.build_mode.menu_button("door").disabled, "one safe room per area")
+	s.build_mode.close_menu()
+	var h: HumaidController = s.humaid()
+	var outside: Vector3 = h.global_position
+	s.safe_room.enter(h, outside, 0.0)
+	await wait_seconds(SafeRoom.FADE * 2.0 + 0.2)
+	assert_true(s.safe_room.is_inside(h.global_position), "inside the room")
+	s.safe_room.leave(h)
+	await wait_seconds(SafeRoom.FADE * 2.0 + 0.2)
+	assert_lt(h.global_position.distance_to(outside), 0.5, "back at the door")
+	assert_true(h.is_invulnerable(), "a moment's grace stepping out")
+
+
+func test_party_board_in_the_safe_room_changes_the_party() -> void:
+	_give_all()
+	var s := _section()
+	await _place(s, "door", Vector3(-5, 0.05, 24), PI * 0.5)
+	var m: PartyMenu = s.safe_room.party_menu
+	m.open()
+	m.toggle("mahra").button_pressed = false
+	m.toggle("george").button_pressed = true
+	m.done_button().pressed.emit()
+	assert_eq(Party.ids(), ["humaid", "kayed", "george"])
 
 
 func test_rubble_blocks_until_braced() -> void:
@@ -92,38 +169,6 @@ func test_rubble_blocks_until_braced() -> void:
 	await wait_physics_frames(90)
 	assert_gt(h.global_position.z, -27.0, "walked through once braced")
 	h.clear_move_input()
-
-
-func test_bridge_carries_humaid_over_the_chasm() -> void:
-	_give_all()
-	var s := _section()
-	s.buildable(L.BRIDGE).try_build()
-	var h: HumaidController = s.humaid()
-	h.global_position = Vector3(0, 0.05, -4)
-	await wait_physics_frames(3)
-	h.set_move_input(Vector2(0, 1)) # north
-	await wait_physics_frames(200)
-	h.clear_move_input()
-	assert_lt(h.global_position.z, -13.0, "across onto the ledge")
-	assert_gt(h.global_position.y, -0.5, "never fell")
-
-
-func test_ladder_climbs_up_and_down() -> void:
-	_give_all()
-	var s := _section()
-	s.buildable(L.LADDER).try_build()
-	var ladder: LadderClimb = s.buildable(L.LADDER).built_part
-	var h: HumaidController = s.humaid()
-	h.global_position = Vector3(11.2, -2.95, -5)
-	await wait_physics_frames(3)
-	assert_true(ladder.climb(h, true))
-	await wait_seconds(LadderClimb.CLIMB_TIME + 0.3)
-	assert_gt(h.global_position.y, -0.2, "up on the junction")
-	assert_lt(h.global_position.x, 10.0)
-	assert_true(h.input_enabled)
-	assert_true(ladder.climb(h, false))
-	await wait_seconds(LadderClimb.CLIMB_TIME + 0.3)
-	assert_lt(h.global_position.y, -2.5, "back down in the canal")
 
 
 func test_falling_into_the_chasm_puts_humaid_back() -> void:

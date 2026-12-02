@@ -1,16 +1,21 @@
 extends DungeonField
 ## Layer 1, section A: "the old market street" (M08 grey-box). Geometry comes from the layout
-## (Layer1SectionALayout) through the dungeon kit; on top: four build sites (rope bridge over the
-## chasm, brace for the canal rubble, ladder from the canal, rest spot in the junction), the rope
-## back up the Well, a one-time pile of debug supplies (salvage proper arrives in M09) and lamps.
+## (Layer1SectionALayout) through the dungeon kit. FREE BUILDING (M08 playtest): [B] build mode
+## places ladders on any cliff, bridges over any short gap and one safe-room door in any wall;
+## everything placed is rebuilt from the save. The canal rubble is a fixed brace site. Also: the
+## rope back up the Well, a one-time pile of debug supplies (salvage proper arrives in M09), lamps.
 
 const L := preload("res://scripts/dungeon/layer1_section_a_layout.gd")
 const SUPPLIES_FLAG: StringName = &"l1a_debug_supplies"
 const DEBUG_SUPPLIES: Dictionary = {"old_timber": 8, "rope": 4, "iron_nails": 3, "coral_stone": 3}
 
 var layout: DungeonLayout
+var build_mode: BuildMode
+var safe_room: SafeRoom
 var _buildables: Dictionary = {} ## build id → Buildable
+var _structures: Dictionary = {} ## placement id → Node3D
 var _materials: Label
+var _world: Node3D
 
 
 func _build_world() -> void:
@@ -18,12 +23,27 @@ func _build_world() -> void:
 	var world := Node3D.new()
 	world.name = "World"
 	add_child(world)
+	_world = world
 	DungeonKit.build(layout, world)
-	_add_bridge(world)
 	_add_brace(world)
-	_add_ladder(world)
-	_add_rest_spot(world)
 	_add_exit(world)
+	var placements: Array = []
+	for id: StringName in WorldState.built_in(scene_file_path):
+		if DungeonLayout.placement_kind(String(id)) != "":
+			placements.append(String(id))
+	layout.apply_placements(placements)
+	for id: String in placements:
+		_spawn_structure(id, false)
+	build_mode = BuildMode.new()
+	build_mode.name = "BuildMode"
+	build_mode.field = self
+	build_mode.layout = layout
+	add_child(build_mode)
+	build_mode.message.connect(show_message)
+	build_mode.placed.connect(func(id: String) -> void:
+		layout.apply_placements([id])
+		_spawn_structure(id, true)
+		_refresh_materials())
 	_add_supplies(world)
 	_add_lamps(world)
 	_add_materials_hud()
@@ -63,19 +83,6 @@ func _site(world: Node3D, id: StringName, def_path: String, at: Vector3, built_p
 	return b
 
 
-## Rope bridge over the chasm (x −2..2, z −12..−6), deck at street level.
-func _add_bridge(world: Node3D) -> void:
-	var part := Node3D.new()
-	part.name = "Bridge"
-	DungeonKit.box(part, "Deck", Vector3(0, -0.1, 0), Vector3(4, 0.2, 6), DungeonKit.WOOD_COLOR, true, true)
-	for s in [-1.0, 1.0]:
-		DungeonKit.box(part, "Rope", Vector3(2.05 * s, 0.55, 0), Vector3(0.1, 1.1, 6), DungeonKit.ROPE_COLOR, true, false)
-		for z in [-3.0, 3.0]:
-			DungeonKit.box(part, "Post", Vector3(2.05 * s, 0.6, z), Vector3(0.2, 1.2, 0.2), DungeonKit.WOOD_COLOR, false, true)
-	_site(world, L.BRIDGE, "res://data/buildables/rope_bridge.tres", Vector3(0, 0, -9), part, null,
-		Vector3(0, 0.9, 4.0)) # the prompt stands on the junction side of the chasm
-
-
 ## Rubble choking the canal (x 10..16, z −30..−28); braced = a timber frame, way open.
 func _add_brace(world: Node3D) -> void:
 	var rubble := Node3D.new()
@@ -93,28 +100,60 @@ func _add_brace(world: Node3D) -> void:
 		Vector3(0, 0.9, -2.0)) # the prompt stands on the lower-street side
 
 
-## Ladder from the canal up into the junction (cliff face at x = 10, z = −5).
-func _add_ladder(world: Node3D) -> void:
-	var ladder := LadderClimb.make(Vector3(1.2, -3, 0), Vector3(-1.2, 0, 0), Vector3(0.15, 0, 0))
-	_site(world, L.LADDER, "res://data/buildables/ladder.tres", Vector3(10, 0, -5), ladder, null,
-		Vector3(1.2, -2.1, 0)) # built from the canal (below)
+## A placed structure (from build mode or the save). Doors also bring the safe room.
+func _spawn_structure(id: String, animate: bool) -> void:
+	if _structures.has(id):
+		return
+	var node: Node3D = DungeonStructures.make(layout, id)
+	if node == null:
+		return
+	_world.add_child(node)
+	_structures[id] = node
+	if DungeonLayout.placement_kind(id) == "door":
+		_add_safe_room(id, node)
+	if animate:
+		node.scale = Vector3(1.0, 0.05, 1.0)
+		create_tween().tween_property(node, "scale", Vector3.ONE, 0.35) \
+			.set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
 
 
-## Rest spot in a corner of the junction: built = a safe spot (rest, save, way home).
-func _add_rest_spot(world: Node3D) -> void:
-	var spot := SafeSpot.new()
-	spot.name = "RestSpot"
-	spot.title = "Rest spot"
-	var stones := Node3D.new()
-	stones.name = "Stones"
-	for i in 3:
-		DungeonKit.box(stones, "Stone", Vector3(-0.6 + i * 0.6, 0.15, 0.3 * (i % 2)), Vector3(0.4, 0.3, 0.4),
-			DungeonKit.STAIR_COLOR, false, false)
-	var b := _site(world, L.REST, "res://data/buildables/rest_spot.tres", L.REST_SITE, spot, stones,
-		Vector3(0, 0.9, 0), Vector3(1.6, 1.0, 1.2))
-	if b.is_built():
-		adopt_safe_spot(spot)
-	b.built.connect(func(_id: StringName) -> void: adopt_safe_spot(spot))
+func structure(id: String) -> Node3D:
+	return _structures.get(id)
+
+
+## The door's prompt leads into the (one) safe room of this section.
+func _add_safe_room(id: String, door: Node3D) -> void:
+	var p: Dictionary = DungeonLayout.parse_placement(id)
+	var cell: Vector2i = p["a"]
+	var side: Vector2i = p["b"] - p["a"]
+	var h: float = float(layout.cells[cell]["h"])
+	var front: Vector3 = DungeonLayout.center_of(cell, h) - Vector3(side.x, 0, side.y) * 0.2 + Vector3(0, 0.05, 0)
+	var away_yaw: float = atan2(float(side.x), float(side.y)) # facing away from the wall
+	if safe_room == null:
+		safe_room = SafeRoom.new()
+		safe_room.name = "SafeRoom"
+		add_child(safe_room)
+		adopt_safe_spot(safe_room.camp)
+		safe_room.party_menu.changed.connect(func(_ids: Array[String]) -> void:
+			show_message("The party: " + ", ".join(Party.members().map(func(c: CharacterDef) -> String: return c.display_name))))
+	safe_room.set_return(front, away_yaw)
+	var it := Interactable.new()
+	it.name = "EnterSafeRoom"
+	it.position = Vector3(0, 0.9, 0) - Vector3(side.x, 0, side.y) * 0.4
+	var cs := CollisionShape3D.new()
+	var sphere := SphereShape3D.new()
+	sphere.radius = 1.0
+	cs.shape = sphere
+	it.add_child(cs)
+	it.prompt_text = "Enter the safe room"
+	door.add_child(it)
+	it.interacted.connect(func(by: Node) -> void: safe_room.enter(by as HumaidController, front, away_yaw))
+
+
+func _any_menu_open() -> bool:
+	if build_mode and (build_mode.is_menu_open()):
+		return true
+	return safe_room != null and safe_room.party_menu.is_open()
 
 
 # --- the way out, supplies, lamps ---------------------------------------------------------

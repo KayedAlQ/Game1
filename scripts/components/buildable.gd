@@ -103,38 +103,46 @@ func _apply_built(animate: bool) -> void:
 
 ## Translucent copies of the built part's meshes (or a box), no collision.
 func _make_ghost() -> void:
-	_ghost = Node3D.new()
-	_ghost.name = "Ghost"
+	_ghost = ghost_of(built_part, ghost_size)
+	add_child(_ghost)
+
+
+## A translucent, pulsing copy of `part`'s meshes (or a box of `box_size`), no collision.
+## `part` need not be in the tree. Used by build sites and by build mode.
+static func ghost_of(part: Node3D, box_size: Vector3 = Vector3.ZERO) -> Node3D:
+	var ghost := Node3D.new()
+	ghost.name = "Ghost"
 	var mat := StandardMaterial3D.new()
 	mat.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
 	mat.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
 	mat.albedo_color = GHOST_COLOR
 	mat.no_depth_test = false
 	var any: bool = false
-	if built_part:
-		for mi: MeshInstance3D in _meshes(built_part):
+	if part:
+		for mi: MeshInstance3D in _meshes(part):
 			if mi.name == ToonMaterial.HULL_NAME:
 				continue
 			var g := MeshInstance3D.new()
 			g.mesh = mi.mesh
-			g.transform = built_part.transform * _relative(mi, built_part)
+			g.transform = part.transform * _relative(mi, part)
 			g.material_override = mat
 			g.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-			_ghost.add_child(g)
+			ghost.add_child(g)
 			any = true
-	if not any and ghost_size != Vector3.ZERO:
+	if not any and box_size != Vector3.ZERO:
 		var g := MeshInstance3D.new()
 		var bm := BoxMesh.new()
-		bm.size = ghost_size
+		bm.size = box_size
 		g.mesh = bm
-		g.position = Vector3(0, ghost_size.y * 0.5, 0)
+		g.position = Vector3(0, box_size.y * 0.5, 0)
 		g.material_override = mat
 		g.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-		_ghost.add_child(g)
-	add_child(_ghost)
-	var tw := _ghost.create_tween().set_loops()
-	tw.tween_property(mat, "albedo_color:a", 0.12, 0.9)
-	tw.tween_property(mat, "albedo_color:a", GHOST_COLOR.a, 0.9)
+		ghost.add_child(g)
+	ghost.ready.connect(func() -> void:
+		var tw := ghost.create_tween().set_loops()
+		tw.tween_property(mat, "albedo_color:a", 0.12, 0.9)
+		tw.tween_property(mat, "albedo_color:a", GHOST_COLOR.a, 0.9))
+	return ghost
 
 
 static func _meshes(root: Node) -> Array[MeshInstance3D]:

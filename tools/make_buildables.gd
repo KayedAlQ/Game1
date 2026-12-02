@@ -6,7 +6,7 @@ func _initialize() -> void:
 		["ladder", "Ladder", "Build", "a ladder", {"old_timber": 2, "rope": 1}, "The ladder holds. A way back up."],
 		["rope_bridge", "Rope bridge", "Build", "a rope bridge", {"old_timber": 3, "rope": 2}, "The bridge sways, but it holds."],
 		["brace", "Brace", "Brace", "the rubble", {"old_timber": 2, "iron_nails": 2}, "Braced. The way through is open."],
-		["rest_spot", "Rest spot", "Set up", "a rest spot", {"coral_stone": 2, "old_timber": 1}, "A safe corner. You can rest and save here now."],
+		["safe_room", "Safe room", "Build", "a safe room door", {"coral_stone": 3, "old_timber": 2}, "A door in the wall, and behind it a quiet room. Rest, save and change the party there."],
 	]
 	var failed: bool = false
 	for d: Array in defs:

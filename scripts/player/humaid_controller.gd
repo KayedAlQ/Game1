@@ -23,6 +23,8 @@ const ENEMY_MASK: int = 4
 @export var camera_rig: CameraRig
 ## The action button swings the hammer when nothing is in focus (off in town).
 @export var strike_enabled: bool = true
+## While set (e.g. build mode placing a structure), the action button calls this instead.
+var action_override: Callable = Callable()
 
 ## Gameplay input on/off (e.g. while a menu or dialogue is open). Turning it off clears focus.
 var input_enabled: bool = true:
@@ -237,6 +239,9 @@ func _unhandled_input(event: InputEvent) -> void:
 
 ## What the action button does right now (also the test hook).
 func do_action() -> void:
+	if action_override.is_valid():
+		action_override.call()
+		return
 	if _focused != null and is_instance_valid(_focused) and _can_see(_focused):
 		var target: Interactable = _focused
 		target.interact(self)

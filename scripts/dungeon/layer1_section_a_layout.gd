@@ -8,13 +8,14 @@ extends RefCounted
 ##   canal K (−3, east) ── RUBBLE (brace) ── lower street D (−3) ── stairs S3 ── W (north end)
 ##
 ## First time down: P → N → J → W → S3 → D (the long way round).
-## Shortcuts back to the entrance: the BRIDGE over the chasm (D → S1 → L → J → N → P) and,
-## once the rubble is braced, the LADDER up from the canal into the junction (D → K → J → N → P).
+## Shortcuts back to the entrance are BUILT FREELY (M08 playtest): e.g. a bridge over the chasm
+## (D → S1 → L → J → N → P) or, once the rubble is braced, a ladder up the canal wall into the
+## junction (D → K → J → N → P). Ladders fit any cliff, bridges any short gap, safe-room doors any wall.
 
-const BRIDGE: StringName = &"l1a_bridge"
-const LADDER: StringName = &"l1a_ladder"
-const BRACE: StringName = &"l1a_brace"
-const REST: StringName = &"l1a_rest"
+const BRACE: StringName = &"l1a_brace" ## the canal rubble (a fixed site: rubble is where it is)
+## Free-building examples the tests use (build mode can place these and many others).
+const SHORTCUT_BRIDGE: String = "bridge@0,-6>0,-4" ## over the junction chasm
+const SHORTCUT_LADDER: String = "ladder@5,-3>4,-3" ## canal wall up into the junction
 
 const SPAWN: Vector3 = Vector3(1, 0, 25)
 const WELL_EXIT: Vector3 = Vector3(-3, 0, 27)
@@ -37,9 +38,7 @@ static func build() -> DungeonLayout:
 	l.add_stair(-2, -24, 2, -18, -3.0, 0.0, Vector2i(0, 1)) # S1: ledge down to the north
 	l.add_floor(-2, -30, 2, -24, -3.0)     # connector to D
 	l.add_floor(10, -30, 16, 30, -3.0)     # K canal (east side, along J and P)
-	l.add_bridge(BRIDGE, -2, -12, 2, -6, 0.0)
 	l.add_rubble(BRACE, 10, -30, 16, -28)
 	l.add_rail(8, -6, 10, 4, Vector2i(1, 0))   # junction edge over the canal
 	l.add_rail(8, 18, 10, 30, Vector2i(1, 0))  # plaza edge over the canal
-	l.add_ladder(LADDER, DungeonLayout.cell_of(11, -5), DungeonLayout.cell_of(9, -5))
 	return l

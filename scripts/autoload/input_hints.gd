@@ -12,6 +12,7 @@ const HINTS: Dictionary = {
 	&"interact": ["[Space]", "(A)"],
 	&"strike": ["[Space/Click]", "(A)"], ## same button as interact when nothing is in focus
 	&"run": ["[Shift]", "(RB)"],
+	&"build": ["[B]", "(Y)"],
 	&"pause": ["[Esc]", "(Start)"],
 	&"cam_recenter": ["[R]", "(R3)"],
 }

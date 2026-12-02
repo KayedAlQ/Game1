@@ -1,0 +1,14 @@
+[gd_resource type="Resource" script_class="BuildableDef" format=3]
+
+[ext_resource type="Script" path="res://scripts/data/buildable_def.gd" id="1_6kv3j"]
+
+[resource]
+script = ExtResource("1_6kv3j")
+id = &"safe_room"
+display_name = "Safe room"
+object_text = "a safe room door"
+cost = {
+"coral_stone": 3,
+"old_timber": 2
+}
+done_text = "A door in the wall, and behind it a quiet room. Rest, save and change the party there."

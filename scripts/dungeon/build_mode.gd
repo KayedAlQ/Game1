@@ -1,0 +1,239 @@
+class_name BuildMode
+extends Node
+## Free building in a dungeon section (M08 playtest: "build and place things any valid place").
+## [B] / (Y) opens the build menu (ladder, rope bridge, safe room) with costs; pick one and a
+## ghost snaps to the nearest valid spot ahead of Humaid (DungeonLayout.choose_spot) as he moves.
+## The action button builds it there (pays the whole cost or nothing, permanent: the placement id
+## goes into WorldState.built); [B] or Esc cancels. One safe room per section.
+
+signal placed(id: String)
+signal message(text: String)
+
+const KINDS: Array[String] = ["ladder", "bridge", "door"]
+const DEFS: Dictionary = {
+	"ladder": "res://data/buildables/ladder.tres",
+	"bridge": "res://data/buildables/rope_bridge.tres",
+	"door": "res://data/buildables/safe_room.tres",
+}
+const HINT_NONE: Dictionary = {
+	"ladder": "Face the edge of a drop (or the foot of a wall) to place a ladder.",
+	"bridge": "Face a gap (up to 6 m) with level ground on the far side.",
+	"door": "Face a solid wall to build the safe room's door.",
+}
+
+var field: DungeonField
+var layout: DungeonLayout
+var _kind: String = ""
+var _spot: Dictionary = {}
+var _ghost: Node3D
+var _menu: PanelContainer
+var _menu_buttons: Dictionary = {} ## kind → Button
+var _hint: Label
+var _pause_token: int = 0
+var _mode_token: int = 0
+
+
+func _ready() -> void:
+	_build_ui()
+
+
+func is_placing() -> bool:
+	return _kind != ""
+
+
+func is_menu_open() -> bool:
+	return _menu.visible
+
+
+func current_spot() -> Dictionary:
+	return _spot
+
+
+func def_for(kind: String) -> BuildableDef:
+	return load(DEFS[kind]) as BuildableDef
+
+
+func has_safe_room() -> bool:
+	for id: String in WorldState.built_in(field.scene_file_path):
+		if DungeonLayout.placement_kind(id) == "door":
+			return true
+	return false
+
+
+func open_menu() -> void:
+	if is_menu_open() or is_placing():
+		return
+	for kind: String in KINDS:
+		var b: Button = _menu_buttons[kind]
+		var d: BuildableDef = def_for(kind)
+		b.text = "%s — %s" % [d.display_name, BuildRules.cost_text(d.cost)]
+		b.disabled = kind == "door" and has_safe_room()
+		if b.disabled:
+			b.text = "%s — already built in this area" % d.display_name
+	_menu.visible = true
+	_pause_token = PauseLock.acquire(get_tree())
+	_mode_token = InputMode.push(InputMode.MENU)
+	(_menu_buttons["ladder"] as Button).grab_focus()
+
+
+func close_menu() -> void:
+	_menu.visible = false
+	_release()
+
+
+## Starts placing `kind` (also the test hook).
+func begin(kind: String) -> void:
+	close_menu()
+	_kind = kind
+	_spot = {}
+	field.humaid().action_override = confirm
+	_update(true)
+
+
+func cancel() -> void:
+	if not is_placing():
+		return
+	_kind = ""
+	_spot = {}
+	_clear_ghost()
+	_hint.visible = false
+	if field.humaid().action_override == confirm:
+		field.humaid().action_override = Callable()
+
+
+## Builds at the current spot. True if built.
+func confirm() -> bool:
+	if not is_placing():
+		return false
+	if _spot.is_empty():
+		message.emit(HINT_NONE[_kind])
+		return false
+	var d: BuildableDef = def_for(_kind)
+	var miss: Dictionary = BuildRules.missing(d.cost)
+	if not miss.is_empty():
+		message.emit("You need %s more." % BuildRules.cost_text(miss))
+		return false
+	BuildRules.pay(d.cost)
+	var id: String = _spot["id"]
+	WorldState.mark_built(field.scene_file_path, StringName(id))
+	message.emit(d.done_text)
+	cancel()
+	placed.emit(id)
+	return true
+
+
+func _physics_process(_delta: float) -> void:
+	if is_placing():
+		_update(false)
+
+
+func _update(force: bool) -> void:
+	var h: HumaidController = field.humaid()
+	var spot: Dictionary = layout.choose_spot(_kind, h.global_position, h.facing())
+	if not force and spot.get("id", "") == _spot.get("id", ""):
+		return
+	_spot = spot
+	_clear_ghost()
+	var d: BuildableDef = def_for(_kind)
+	if spot.is_empty():
+		_hint.text = "%s  ·  [B] cancel" % HINT_NONE[_kind]
+	else:
+		var part: Node3D = DungeonStructures.make(layout, spot["id"])
+		_ghost = Buildable.ghost_of(part)
+		part.free()
+		field.add_child(_ghost)
+		_hint.text = "%s build %s (%s)  ·  [B] cancel" % [InputHints.hint(&"interact"), d.object_text,
+			BuildRules.cost_text(d.cost)]
+	_hint.visible = true
+
+
+func _clear_ghost() -> void:
+	if _ghost and is_instance_valid(_ghost):
+		_ghost.queue_free()
+	_ghost = null
+
+
+func _unhandled_input(event: InputEvent) -> void:
+	if is_menu_open():
+		if event.is_action_pressed("ui_cancel") or event.is_action_pressed("build") or event.is_action_pressed("pause"):
+			get_viewport().set_input_as_handled()
+			close_menu()
+		return
+	if is_placing() and (event.is_action_pressed("build") or event.is_action_pressed("ui_cancel")
+			or event.is_action_pressed("pause")):
+		get_viewport().set_input_as_handled()
+		cancel()
+		return
+	if event.is_action_pressed("build") and InputMode.is_explore() and field.humaid().input_enabled:
+		get_viewport().set_input_as_handled()
+		open_menu()
+
+
+func _exit_tree() -> void:
+	_release()
+
+
+func _release() -> void:
+	if _mode_token != 0:
+		InputMode.release(_mode_token)
+		_mode_token = 0
+	if _pause_token != 0:
+		PauseLock.release(get_tree(), _pause_token)
+		_pause_token = 0
+
+
+func _build_ui() -> void:
+	var layer := CanvasLayer.new()
+	layer.layer = 51
+	layer.process_mode = Node.PROCESS_MODE_ALWAYS
+	add_child(layer)
+	_menu = PanelContainer.new()
+	_menu.process_mode = Node.PROCESS_MODE_ALWAYS
+	_menu.set_anchors_preset(Control.PRESET_CENTER)
+	_menu.custom_minimum_size = Vector2(520, 0)
+	_menu.position = Vector2(-260, -150)
+	_menu.visible = false
+	layer.add_child(_menu)
+	var box := VBoxContainer.new()
+	box.add_theme_constant_override("separation", 8)
+	_menu.add_child(box)
+	var title := Label.new()
+	title.text = "Build"
+	title.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	title.add_theme_font_size_override("font_size", 28)
+	box.add_child(title)
+	for kind: String in KINDS:
+		var b := Button.new()
+		b.custom_minimum_size = Vector2(480, 46)
+		b.add_theme_font_size_override("font_size", 20)
+		b.pressed.connect(begin.bind(kind))
+		box.add_child(b)
+		_menu_buttons[kind] = b
+	var cancel_b := Button.new()
+	cancel_b.text = "Cancel"
+	cancel_b.custom_minimum_size = Vector2(480, 46)
+	cancel_b.add_theme_font_size_override("font_size", 20)
+	cancel_b.pressed.connect(close_menu)
+	box.add_child(cancel_b)
+	_hint = Label.new()
+	_hint.set_anchors_and_offsets_preset(Control.PRESET_CENTER_BOTTOM)
+	_hint.offset_top = -170.0
+	_hint.offset_bottom = -135.0
+	_hint.offset_left = -600.0
+	_hint.offset_right = 600.0
+	_hint.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	_hint.add_theme_font_size_override("font_size", 22)
+	_hint.add_theme_color_override("font_color", Color(0.6, 0.95, 1.0))
+	_hint.add_theme_color_override("font_outline_color", Color(0.03, 0.03, 0.06))
+	_hint.add_theme_constant_override("outline_size", 6)
+	_hint.visible = false
+	layer.add_child(_hint)
+
+
+## For tests.
+func menu_button(kind: String) -> Button:
+	return _menu_buttons[kind]
+
+
+func hint_text() -> String:
+	return _hint.text

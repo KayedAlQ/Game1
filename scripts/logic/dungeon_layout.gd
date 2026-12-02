@@ -175,3 +175,200 @@ func bounds() -> Rect2i:
 		else:
 			r = r.expand(c).expand(c + Vector2i.ONE)
 	return r
+
+
+# --- free building (M08 playtest: "build and place things any valid place") -------------------
+## Placement ids are stored as text in WorldState.built and say exactly what stands where:
+##   "ladder@bx,bz>tx,tz"  — a ladder from bottom cell b up to top cell t (neighbours, 1.5–5 m up);
+##   "bridge@ax,az>bx,bz"  — a deck over the straight run of pit cells from a to b (1–MAX_BRIDGE);
+##   "door@cx,cz>dx,dz"    — a safe-room door in the rock wall on side d of floor cell c.
+
+const LADDER_MIN: float = 1.5
+const LADDER_MAX: float = 5.0
+const MAX_BRIDGE: int = 3
+const REACH: float = 3.0 ## how far ahead of Humaid a spot may be picked (metres)
+const BRIDGE_REACH: float = 5.0 ## a bridge's middle can be most of a 6 m gap away
+
+var _placed: Dictionary = {} ## placement id → true (applied with apply_placements)
+
+
+static func placement_kind(id: String) -> String:
+	return id.get_slice("@", 0) if id.contains("@") else ""
+
+
+## Adds placed ladders/bridges/doors (ids as above) to the layout; ignores anything else.
+func apply_placements(ids: Array) -> void:
+	for raw: Variant in ids:
+		var id: String = String(raw)
+		var p: Dictionary = parse_placement(id)
+		if p.is_empty() or _placed.has(id):
+			continue
+		_placed[id] = true
+		match p["kind"]:
+			"ladder":
+				add_ladder(StringName(id), p["a"], p["b"])
+			"bridge":
+				var d: Vector2i = (p["b"] - p["a"]).sign()
+				var c: Vector2i = p["a"]
+				var h: float = _bridge_height(p["a"], p["b"])
+				while true:
+					bridges[c] = {"id": StringName(id), "h": h}
+					if c == p["b"]:
+						break
+					c += d
+
+
+## {kind, a: Vector2i, b: Vector2i} or {} if `id` isn't a placement id.
+static func parse_placement(id: String) -> Dictionary:
+	var kind: String = placement_kind(id)
+	if not kind in ["ladder", "bridge", "door"]:
+		return {}
+	var body: String = id.get_slice("@", 1)
+	var parts: PackedStringArray = body.split(">")
+	if parts.size() != 2:
+		return {}
+	var a: Vector2i = _cell_from(parts[0])
+	var b: Vector2i = _cell_from(parts[1])
+	if a == Vector2i(-99999, -99999) or b == Vector2i(-99999, -99999):
+		return {}
+	return {"kind": kind, "a": a, "b": b}
+
+
+static func placement_id(kind: String, a: Vector2i, b: Vector2i) -> String:
+	return "%s@%d,%d>%d,%d" % [kind, a.x, a.y, b.x, b.y]
+
+
+static func _cell_from(text: String) -> Vector2i:
+	var xy: PackedStringArray = text.split(",")
+	if xy.size() != 2 or not xy[0].is_valid_int() or not xy[1].is_valid_int():
+		return Vector2i(-99999, -99999)
+	return Vector2i(int(xy[0]), int(xy[1]))
+
+
+func _floor_h(c: Vector2i) -> float:
+	return float(cells[c]["h"]) if kind(c) == Kind.FLOOR and not rubble.has(c) else NAN
+
+
+func _bridge_height(a: Vector2i, b: Vector2i) -> float:
+	var d: Vector2i = (b - a).sign()
+	var h: float = _floor_h(a - d)
+	return h if not is_nan(h) else 0.0
+
+
+## Every free ladder spot: {id, bottom, top}.
+func ladder_spots() -> Array[Dictionary]:
+	var out: Array[Dictionary] = []
+	for c: Vector2i in cells:
+		var lo: float = _floor_h(c)
+		if is_nan(lo):
+			continue
+		for d in DIRS:
+			var hi: float = _floor_h(c + d)
+			if is_nan(hi) or bridges.has(c + d):
+				continue
+			var rise: float = hi - lo
+			if rise >= LADDER_MIN and rise <= LADDER_MAX:
+				var id: String = placement_id("ladder", c, c + d)
+				if not _placed.has(id):
+					out.append({"id": id, "bottom": c, "top": c + d})
+	return out
+
+
+## Every free bridge spot: {id, a, b, from, to} (a..b the pit cells; from/to the floor ends).
+func bridge_spots() -> Array[Dictionary]:
+	var out: Array[Dictionary] = []
+	var seen: Dictionary = {}
+	for c: Vector2i in cells:
+		var h: float = _floor_h(c)
+		if is_nan(h):
+			continue
+		for d in DIRS:
+			var k: int = 1
+			while k <= MAX_BRIDGE and kind(c + d * k) == Kind.PIT and not bridges.has(c + d * k):
+				k += 1
+			if k == 1 or k > MAX_BRIDGE + 1:
+				continue
+			var end: Vector2i = c + d * k
+			var h2: float = _floor_h(end)
+			if is_nan(h2) or absf(h2 - h) > STEP_TOLERANCE:
+				continue
+			var a: Vector2i = c + d
+			var b: Vector2i = c + d * (k - 1)
+			if b.x < a.x or b.y < a.y:
+				var t: Vector2i = a
+				a = b
+				b = t
+			var id: String = placement_id("bridge", a, b)
+			if seen.has(id) or _placed.has(id):
+				continue
+			seen[id] = true
+			out.append({"id": id, "a": a, "b": b, "from": c, "to": end})
+	return out
+
+
+## Every free safe-room door spot: {id, cell, side} (a floor cell next to solid rock).
+func door_spots() -> Array[Dictionary]:
+	var out: Array[Dictionary] = []
+	for c: Vector2i in cells:
+		if is_nan(_floor_h(c)) or no_build.has(c):
+			continue
+		for d in DIRS:
+			if not cells.has(c + d) and not bridges.has(c + d):
+				out.append({"id": placement_id("door", c, c + d), "cell": c, "side": d})
+	return out
+
+
+var no_build: Dictionary = {} ## cells where no safe-room door may go (e.g. a monster nest)
+
+
+## World point a spot is aimed at (for picking the one in front of Humaid).
+func spot_anchor(kind_name: String, spot: Dictionary) -> Vector3:
+	match kind_name:
+		"ladder":
+			var b: Vector3 = center_of(spot["bottom"], _floor_h(spot["bottom"]))
+			var t: Vector3 = center_of(spot["top"], _floor_h(spot["bottom"]))
+			return (b + t) * 0.5
+		"bridge":
+			var h: float = _floor_h(spot["from"])
+			return (center_of(spot["a"], h) + center_of(spot["b"], h)) * 0.5
+		"door":
+			var c: Vector3 = center_of(spot["cell"], _floor_h(spot["cell"]))
+			return c + Vector3(spot["side"].x, 0, spot["side"].y) * CELL * 0.5
+	return Vector3.INF
+
+
+## The best spot of `kind_name` for Humaid at `pos` facing `facing` (horizontal), or {}.
+## A spot must be reachable from where he stands: he is on one of its end cells (ladder: either
+## end; bridge: either floor end; door: its cell) or right next to it, and it lies ahead of him.
+func choose_spot(kind_name: String, pos: Vector3, facing: Vector3) -> Dictionary:
+	var spots: Array[Dictionary] = []
+	match kind_name:
+		"ladder": spots = ladder_spots()
+		"bridge": spots = bridge_spots()
+		"door": spots = door_spots()
+	var here: Vector2i = cell_of(pos.x, pos.z)
+	var aim: Vector3 = pos + facing.normalized() * 1.5
+	var best: Dictionary = {}
+	var best_d: float = INF
+	for s: Dictionary in spots:
+		var ends: Array = []
+		match kind_name:
+			"ladder": ends = [s["bottom"], s["top"]]
+			"bridge": ends = [s["from"], s["to"]]
+			"door": ends = [s["cell"]]
+		var near: bool = false
+		for e: Vector2i in ends:
+			if absi(e.x - here.x) + absi(e.y - here.y) <= 1:
+				near = true
+		if not near:
+			continue
+		var anchor: Vector3 = spot_anchor(kind_name, s)
+		var flat := Vector3(anchor.x - pos.x, 0, anchor.z - pos.z)
+		var reach: float = BRIDGE_REACH if kind_name == "bridge" else REACH
+		if flat.length() > reach or (flat.length() > 0.3 and flat.normalized().dot(facing.normalized()) < 0.2):
+			continue
+		var d: float = Vector2(anchor.x - aim.x, anchor.z - aim.z).length()
+		if d < best_d:
+			best_d = d
+			best = s
+	return best

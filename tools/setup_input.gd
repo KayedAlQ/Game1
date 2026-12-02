@@ -12,6 +12,7 @@ func _initialize() -> void:
 		"run": [_key(KEY_SHIFT), _button(JOY_BUTTON_LEFT_STICK), _button(JOY_BUTTON_RIGHT_SHOULDER)],
 		# One action button (M06 playtest): uses what Humaid faces, otherwise swings the hammer.
 		"interact": [_key(KEY_SPACE), _key(KEY_E), _mouse(MOUSE_BUTTON_LEFT), _button(JOY_BUTTON_A)],
+		"build": [_key(KEY_B), _button(JOY_BUTTON_Y)], # free building in the dungeon (M08 playtest)
 		"cam_left": [_axis(JOY_AXIS_RIGHT_X, -1.0)],
 		"cam_right": [_axis(JOY_AXIS_RIGHT_X, 1.0)],
 		"cam_up": [_axis(JOY_AXIS_RIGHT_Y, -1.0)],
