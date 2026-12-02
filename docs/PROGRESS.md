@@ -96,6 +96,7 @@
 - **M09 · Materials & inventory (2026-12-02):** ItemDef + item data, Items registry, stack-capped
   Inventory, 10 weekly salvage piles in Layer 1 with "+N" pop-ups, battles use the bag's date cakes
   and add loot, bag screen [I], save v10 (world.salvage). 341 tests.
+  Playtest 1: undiscovered blueprints show as "?????" in the build menu (no spoilers).
 
 ## Next
 - Kayed: follow docs/TOOLING.md §2 on the PC and confirm the Blender/Godot MCP tests pass.

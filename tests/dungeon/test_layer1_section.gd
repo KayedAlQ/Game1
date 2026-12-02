@@ -229,13 +229,15 @@ func test_rooms_need_their_blueprint_from_sketching() -> void:
 	var s := _section()
 	s.build_mode.open_menu()
 	assert_true(s.build_mode.menu_button("maqha").disabled, "no blueprint yet")
-	assert_string_contains(s.build_mode.menu_button("maqha").text, "blueprint")
+	assert_string_contains(s.build_mode.menu_button("maqha").text, "?????", "undiscovered rooms are a mystery")
+	assert_false(s.build_mode.menu_button("maqha").text.contains("Coffee"), "no spoilers")
 	assert_false(s.build_mode.menu_button("door").disabled, "the safe room is known")
 	s.build_mode.close_menu()
 	s.sketch("maqha")
 	assert_true(Blueprints.known("maqha"))
 	s.build_mode.open_menu()
 	assert_false(s.build_mode.menu_button("maqha").disabled)
+	assert_string_contains(s.build_mode.menu_button("maqha").text, "Coffee house", "named once found")
 	s.build_mode.close_menu()
 
 

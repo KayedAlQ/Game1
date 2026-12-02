@@ -67,3 +67,7 @@ Salvage materials in the dungeon, carry them home in an inventory, and see what 
    the bag has one fewer.
 4. Climb out, sleep a week in town, come back: the piles are full again.
 5. Tell me if the pickups feel rewarding.
+
+## Playtest 1 changes (2026-12-02)
+- Kayed: undiscovered blueprints should be a mystery (spoilers). The build menu now shows
+  "????? — a blueprint not yet found" for rooms whose blueprint you haven't sketched: no name, no cost.

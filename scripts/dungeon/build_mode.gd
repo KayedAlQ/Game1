@@ -12,6 +12,7 @@ signal message(text: String)
 ## Structures, then rooms (built through a wall door; one of each per area; rooms other than the
 ## safe room need their blueprint, found by sketching the hand-made rooms — M08 playtest 2).
 const KINDS: Array[String] = ["ladder", "bridge", "door", "pit", "shelter", "maqha", "store"]
+const MYSTERY: String = "?????"
 const DEFS: Dictionary = {
 	"ladder": "res://data/buildables/ladder.tres",
 	"bridge": "res://data/buildables/rope_bridge.tres",
@@ -73,7 +74,7 @@ func has_safe_room() -> bool:
 func why_not(kind: String) -> String:
 	if DungeonLayout.is_room_kind(kind):
 		if not Blueprints.known(kind):
-			return "find its blueprint first"
+			return "a blueprint not yet found"
 		if has_room(kind):
 			return "already built in this area"
 	return ""
@@ -87,7 +88,10 @@ func open_menu() -> void:
 		var d: BuildableDef = def_for(kind)
 		var why: String = why_not(kind)
 		b.disabled = why != ""
-		b.text = "%s — %s" % [d.display_name, why if why != "" else BuildRules.cost_text(d.cost)]
+		# An undiscovered room stays a mystery: no name, no cost (M09 playtest: spoilers).
+		var shown_name: String = d.display_name if not DungeonLayout.is_room_kind(kind) or Blueprints.known(kind) \
+			else MYSTERY
+		b.text = "%s — %s" % [shown_name, why if why != "" else BuildRules.cost_text(d.cost)]
 	_menu.visible = true
 	_pause_token = PauseLock.acquire(get_tree())
 	_mode_token = InputMode.push(InputMode.MENU)
