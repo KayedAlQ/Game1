@@ -71,6 +71,7 @@ func _build_world() -> void:
 		_spawn_structure(id, true)
 		_refresh_materials())
 	_add_supplies(world)
+	_add_salvage(world)
 	_add_lamps(world)
 	_add_room_signs(world)
 	_add_materials_hud()
@@ -481,3 +482,21 @@ func _add_room_signs(world: Node3D) -> void:
 		l.position = sgn[1]
 		l.rotation.y = sgn[2]
 		world.add_child(l)
+
+
+## Salvage piles (M09): they come back every in-game week.
+func _add_salvage(world: Node3D) -> void:
+	for row: Array in L.SALVAGE:
+		var n := SalvageNode.new()
+		n.name = "Salvage_" + String(row[0])
+		n.node_id = StringName(row[0])
+		n.item = row[1]
+		n.amount = row[2]
+		n.scene_key = scene_file_path
+		n.position = row[3]
+		world.add_child(n)
+		n.picked.connect(func(_item: String, _n: int) -> void: _refresh_materials())
+
+
+func salvage(id: String) -> SalvageNode:
+	return get_node_or_null("World/Salvage_" + id) as SalvageNode

@@ -115,3 +115,20 @@ func test_test_battle_from_menu_starts_full() -> void:
 	assert_eq(b.engine().state.party()[0].grit, humaid.max_grit)
 	b.free()
 	GameState.reset()
+
+
+func test_field_battle_uses_the_bag_and_adds_loot() -> void:
+	GameState.reset()
+	Inventory.remove("date_cake", 3)
+	Inventory.add("date_cake", 2)
+	var b := _make()
+	b.carry_vitals = true
+	add_child(b)
+	assert_eq(int(b.engine().state.items.get("date_cake", 0)), 2, "the bag's cakes, not the practice stock")
+	b.engine().state.items["date_cake"] = 1 # one eaten during the fight
+	b.auto_play_party(true)
+	await wait_for_signal(b.finished, 30.0)
+	assert_eq(Inventory.count("date_cake"), 1, "the eaten cake is gone from the bag")
+	assert_gt(Inventory.count("coral_stone"), 0, "crawler loot went into the bag")
+	b.free()
+	GameState.reset()

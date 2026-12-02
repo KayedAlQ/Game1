@@ -28,6 +28,20 @@ const POTTER: Vector3 = Vector3(-33, 0, -12)
 const NEST_CHEST: Vector3 = Vector3(-8, -3, -50)
 const LOFT_CHEST: Vector3 = Vector3(-7, 3, 11)
 
+## Salvage piles (M09): id, item, amount, position. Each comes back next in-game week.
+const SALVAGE: Array = [
+	["l1a_s_timber_plaza", "old_timber", 3, Vector3(5, 0, 20)],
+	["l1a_s_timber_alley", "old_timber", 3, Vector3(-20, 0, 0)],
+	["l1a_s_timber_canal", "old_timber", 3, Vector3(13, -3, 20)],
+	["l1a_s_rope_alley", "rope", 2, Vector3(-24, 0, -20)],
+	["l1a_s_rope_lower", "rope", 2, Vector3(6, -3, -38)],
+	["l1a_s_nails_lower", "iron_nails", 2, Vector3(-14, -3, -38)],
+	["l1a_s_nails_junction", "iron_nails", 2, Vector3(7, 0, 2)],
+	["l1a_s_coral_ledge", "coral_stone", 2, Vector3(0, 0, -16)],
+	["l1a_s_coral_workshop", "coral_stone", 2, Vector3(-34, 0, -9)],
+	["l1a_s_coral_canal", "coral_stone", 2, Vector3(13, -3, -10)],
+]
+
 const SPAWN: Vector3 = Vector3(1, 0, 25)
 const WELL_EXIT: Vector3 = Vector3(-3, 0, 27)
 const SUPPLIES: Vector3 = Vector3(5, 0, 27)

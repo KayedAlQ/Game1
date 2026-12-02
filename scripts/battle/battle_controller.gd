@@ -252,7 +252,14 @@ func _start_battle() -> void:
 	# From the field, HP and Grit carry over between fights and only come back by resting (M06
 	# playtest). A retry re-reads the same saved values, so it starts exactly like the first try.
 	var start: Dictionary = PartyVitals.start_vitals(_party_defs) if carry_vitals else {}
-	_engine = BattleEngine.new(_party_defs, encounter, opening, _seed_used, bal, items, start)
+	# From the field, battle items come out of the real bag (M09); the practice battle keeps its own.
+	var use_items: Dictionary = items
+	if carry_vitals:
+		use_items = {}
+		for e: Dictionary in Inventory.entries():
+			if (e["def"] as ItemDef) and (e["def"] as ItemDef).category == &"consumable":
+				use_items[e["id"]] = int(e["count"])
+	_engine = BattleEngine.new(_party_defs, encounter, opening, _seed_used, bal, use_items, start)
 	_build_arena()
 	_rebuild_party_rows()
 	_victory_panel.hide()
@@ -998,6 +1005,14 @@ func _on_continue() -> void:
 	_auto_continue_timer = -1.0
 	if carry_vitals and _result.get("outcome") == &"victory":
 		PartyVitals.store_after_battle(_engine.state.party())
+		# Items used come out of the bag; loot goes into it (M09).
+		for id: Variant in _engine.state.items:
+			var left: int = int(_engine.state.items[id])
+			var used: int = Inventory.count(String(id)) - left
+			if used > 0:
+				Inventory.remove(String(id), used)
+		for id: Variant in _result.get("loot", {}):
+			Inventory.add(String(id), int(_result["loot"][id]))
 		Progress.add_xp(int(_result.get("xp", 0)))
 	EventBus.battle_finished.emit(_result)
 	finished.emit(_result)

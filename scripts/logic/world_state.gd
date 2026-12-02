@@ -42,3 +42,17 @@ static func built_in(scene_path: String) -> Dictionary:
 	for id: Variant in GameState.data["world"]["built"].get(scene_path, []):
 		out[StringName(String(id))] = true
 	return out
+
+
+
+## Salvage (M09): a salvage node comes back each in-game week (weeks: CalendarRules.week_of).
+static func salvage_available(scene_path: String, node_id: StringName, day: int) -> bool:
+	var taken: Variant = GameState.data["world"]["salvage"].get(scene_path, {}).get(String(node_id))
+	return taken == null or int(taken) < CalendarRules.week_of(day)
+
+
+static func take_salvage(scene_path: String, node_id: StringName, day: int) -> void:
+	var table: Dictionary = GameState.data["world"]["salvage"]
+	var nodes: Dictionary = table.get(scene_path, {})
+	nodes[String(node_id)] = CalendarRules.week_of(day)
+	table[scene_path] = nodes
