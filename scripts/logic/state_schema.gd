@@ -16,7 +16,7 @@ const MAX_DEPTH: int = 32
 
 static func defaults() -> Dictionary:
 	return {
-		"calendar": {"day": 1, "slot": "morning"},
+		"calendar": {"day": 1, "slot": "morning", "chapter": "chapter_1"}, ## chapter: v6 (M07)
 		"flags": {},
 		"party": [],
 		"inventory": {},
@@ -59,8 +59,10 @@ static func validate(state: Variant) -> String:
 	var cal: Dictionary = state["calendar"]
 	if typeof(cal.get("day")) != TYPE_INT or int(cal["day"]) < 1:
 		return "calendar.day must be a whole number ≥ 1"
-	if typeof(cal.get("slot")) != TYPE_STRING:
-		return "calendar.slot must be text"
+	if typeof(cal.get("slot")) != TYPE_STRING or not (StringName(cal["slot"]) in CalendarRules.SLOTS):
+		return "calendar.slot must be morning, afternoon, evening or night"
+	if typeof(cal.get("chapter")) != TYPE_STRING or not String(cal["chapter"]).is_valid_identifier():
+		return "calendar.chapter must be a chapter id"
 	var player_problem: String = _validate_player(state["player"])
 	if player_problem != "":
 		return player_problem

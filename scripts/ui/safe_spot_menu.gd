@@ -1,7 +1,8 @@
 class_name SafeSpotMenu
 extends CanvasLayer
 ## The safe-spot menu (M06 playtest, Kayed).
-##   In the dungeon: Short rest (N left) · Save · Go back to town (long rest, next day) · Leave.
+##   In the dungeon: Short rest (N left) · Save · Go back to town (long rest; the day's trip ends,
+##                   it's evening in town) · Leave.
 ##   In town:        Sleep until tomorrow (long rest) · Save · Leave.
 ## Saving happens ONLY here (the pause menu can load but not save). Pauses the tree while open,
 ## like PauseMenu; owns an InputMode MENU token.
@@ -110,7 +111,8 @@ func _refresh_rest() -> void:
 func _on_rest() -> void:
 	if _in_town:
 		PartyVitals.long_rest()
-		_status.text = "You sleep at home. Day %d. Everyone is fully rested." % int(GameState.data["calendar"]["day"])
+		Calendar.sleep()
+		_status.text = "You sleep at home. Morning, %s. Everyone is fully rested." % CalendarRules.date_label(Calendar.day())
 	elif PartyVitals.short_rest():
 		_status.text = "You catch your breath. Half your HP and Grit come back."
 	else:
@@ -131,6 +133,7 @@ func _on_save() -> void:
 ## menu closes and unpauses, so nothing can engage during the fade (M06 review #3).
 func _on_town() -> void:
 	PartyVitals.long_rest()
+	Calendar.return_from_dungeon()
 	town_requested.emit()
 	close()
 
@@ -150,7 +153,7 @@ func _build() -> void:
 	box.add_child(_title)
 	_rest = _button(box, "Rest", _on_rest)
 	_save = _button(box, "Save", _on_save)
-	_town = _button(box, "Go back to town (next day)", _on_town)
+	_town = _button(box, "Go back to town (ends the day's trip)", _on_town)
 	_leave = _button(box, "Leave", close)
 	_status = Label.new()
 	_status.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER

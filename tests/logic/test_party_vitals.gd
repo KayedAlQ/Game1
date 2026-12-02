@@ -39,18 +39,16 @@ func test_set_is_clamped_and_read_back() -> void:
 	assert_eq(PartyVitals.grit(h), 0)
 
 
-func test_long_rest_refills_resets_short_rests_and_passes_a_day() -> void:
+func test_long_rest_refills_and_resets_short_rests_without_moving_time() -> void:
 	var h := _humaid()
 	PartyVitals.set_grit(h, 2)
 	PartyVitals.set_hp(h, 5)
 	assert_true(PartyVitals.short_rest([h]))
-	watch_signals(EventBus)
 	PartyVitals.long_rest()
 	assert_eq(PartyVitals.grit(h), 12)
 	assert_eq(PartyVitals.hp(h), 60)
 	assert_eq(PartyVitals.short_rests_left(), PartyVitals.SHORT_RESTS_PER_DELVE)
-	assert_eq(GameState.data["calendar"]["day"], 2)
-	assert_signal_emitted_with_parameters(EventBus, "day_advanced", [2])
+	assert_eq(GameState.data["calendar"]["day"], 1, "time is the Calendar's job (M07)")
 
 
 func test_long_rest_brings_beaten_enemies_back() -> void:

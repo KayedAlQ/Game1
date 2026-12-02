@@ -5,7 +5,8 @@ extends RefCounted
 ##   SHORT REST — at a dungeon safe spot, SHORT_RESTS_PER_DELVE per trip down the Well;
 ##                each restores SHORT_REST_FRACTION of every member's max HP and Grit.
 ##   LONG REST  — going back to town (or sleeping at home): everything full, short rests reset,
-##                a day passes, and beaten field enemies come back.
+##                and beaten field enemies come back. The time it costs is the Calendar's job
+##                (M07): back from the Well = the day's trip is spent (evening); sleeping = next morning.
 ## Saved in GameState.data["vitals"] ({id → {"hp", "grit"}}, missing = full; schema v3) and
 ## GameState.data["delve"] ({"short_rests_left"}; schema v5).
 
@@ -74,16 +75,11 @@ static func short_rest(members: Array[CharacterDef] = party()) -> bool:
 	return true
 
 
-## Back in town: everyone full, short rests reset, and the next day begins.
-## (The calendar proper — slots, deadlines — arrives in M07; this only moves the day on.)
+## Everyone full, short rests reset, beaten enemies back. No time passes here.
 static func long_rest() -> void:
 	(GameState.data["vitals"] as Dictionary).clear()
 	GameState.data["delve"]["short_rests_left"] = SHORT_RESTS_PER_DELVE
 	WorldState.respawn_all()
-	var cal: Dictionary = GameState.data["calendar"]
-	cal["day"] = int(cal.get("day", 1)) + 1
-	cal["slot"] = "morning"
-	EventBus.day_advanced.emit(int(cal["day"]))
 
 
 static func _read(def: CombatantDef, key: String, full: int) -> int:
