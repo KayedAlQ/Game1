@@ -35,6 +35,7 @@ var _authored_spawn: Vector3 ## Humaid's spawn as placed in the scene (the last-
 ## Who is moving Humaid right now (a pocket-room door, a ladder). One owner at a time; a battle or
 ## scene hand-off supersedes it (M08 review #3).
 var _travel_owner: Object = null
+var bag: InventoryScreen
 
 @onready var _humaid: HumaidController = %Humaid
 @onready var _message: Label = %MessageLabel
@@ -57,6 +58,9 @@ func _ready() -> void:
 	EventBus.state_loaded.connect(_on_state_loaded)
 	SceneRouter.transition_failed.connect(_on_transition_failed)
 	add_child(CalendarHud.new())
+	bag = InventoryScreen.new()
+	bag.name = "Bag"
+	add_child(bag)
 	_message.modulate.a = 0.0
 	pause_menu = PauseMenu.new()
 	add_child(pause_menu)
@@ -219,7 +223,8 @@ func humaid() -> HumaidController:
 
 
 func _unhandled_input(event: InputEvent) -> void:
-	if pause_menu.is_open() or (_safe_spot and _safe_spot.menu.is_open()) or _any_menu_open():
+	if pause_menu.is_open() or (_safe_spot and _safe_spot.menu.is_open()) or _any_menu_open() \
+			or (bag and bag.is_open()):
 		return
 	if is_busy():
 		return

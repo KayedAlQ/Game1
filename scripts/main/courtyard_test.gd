@@ -50,6 +50,7 @@ func _ready() -> void:
 		if ret.get("loaded", false):
 			show_message("Loaded.")
 	add_child(CalendarHud.new())
+	add_child(InventoryScreen.new())
 	if auto_route:
 		Calendar.ensure_rewind_point() # a new game always has a week start to wake up at
 

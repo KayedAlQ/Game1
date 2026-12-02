@@ -13,6 +13,7 @@ func _initialize() -> void:
 		# One action button (M06 playtest): uses what Humaid faces, otherwise swings the hammer.
 		"interact": [_key(KEY_SPACE), _key(KEY_E), _mouse(MOUSE_BUTTON_LEFT), _button(JOY_BUTTON_A)],
 		"build": [_key(KEY_B), _button(JOY_BUTTON_Y)], # free building in the dungeon (M08 playtest)
+		"inventory": [_key(KEY_I), _button(JOY_BUTTON_BACK)], # the bag (M09)
 		"cam_left": [_axis(JOY_AXIS_RIGHT_X, -1.0)],
 		"cam_right": [_axis(JOY_AXIS_RIGHT_X, 1.0)],
 		"cam_up": [_axis(JOY_AXIS_RIGHT_Y, -1.0)],

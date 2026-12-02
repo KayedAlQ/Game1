@@ -80,7 +80,7 @@ offset_top = -40.0
 offset_right = 1400.0
 offset_bottom = -14.0
 grow_vertical = 0
-text = "WASD/stick move · Shift/RB run · Space/Click/A strike or use · B/Y build · mouse/right stick camera · R/R3 recenter · Esc pause · PgUp/PgDn party level (dev)"
+text = "WASD/stick move · Shift/RB run · Space/Click/A strike or use · B/Y build · I/Back bag · mouse/right stick camera · R/R3 recenter · Esc pause · PgUp/PgDn party level (dev)"
 
 [node name="MessageLabel" type="Label" parent="UI"]
 unique_name_in_owner = true

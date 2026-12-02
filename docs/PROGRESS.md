@@ -93,6 +93,10 @@
   open rails, build rechecks + prepare-before-pay, Esc while paused, travel ownership, safe fall
   recovery, save v9 legacy ids, party validation, spot cache, real-flow tests). 325 tests.
 
+- **M09 · Materials & inventory (2026-12-02):** ItemDef + item data, Items registry, stack-capped
+  Inventory, 10 weekly salvage piles in Layer 1 with "+N" pop-ups, battles use the bag's date cakes
+  and add loot, bag screen [I], save v10 (world.salvage). 341 tests.
+
 ## Next
 - Kayed: follow docs/TOOLING.md §2 on the PC and confirm the Blender/Godot MCP tests pass.
 - Decide on image generation (provider + key), see TOOLING.md §3.
@@ -104,7 +108,8 @@
 - M06 playtests ✅ + Codex review ✅ (fixes need a quick re-check by Kayed).
 - M07 playtest ✅ + Codex review ✅.
 - M08 playtests ✅ + Codex review ✅.
-- Then **M09 · Materials & inventory** on "next".
+- Kayed: playtest M09 + run `docs/reviews/M09_codex_prompt.md`.
+- Then **M10 · Town grey-box** on "next".
 
 ## Known issues
 - Save safety under a *real* Windows file lock (antivirus/OneDrive) is modelled by fault injection, not tested on Windows.
