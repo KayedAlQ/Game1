@@ -62,14 +62,14 @@ Our single `docs/design/GDD.md` isn't found by them.
 At `standard`, each GDD needs: Overview, Player Fantasy, Detailed Rules, Edge Cases, Acceptance Criteria,
 plus Formulas wherever there are numbers.
 **Time:** about 1 session per 2–3 systems.
-- [ ] `design/gdd/systems-index.md`
-- [ ] combat · [ ] calendar · [ ] dungeon-building · [ ] inventory-salvage · [ ] save
+- [x] `design/gdd/systems-index.md`
+- [x] combat · [x] calendar · [x] dungeon-building · [x] inventory-salvage · [x] save
 
 ### 2b. Record the project stage
 **Problem:** `/gate-check`, `/next-step` and the status line can't read the stage, so they infer it each time.
 **Fix:** `/gate-check production`. It writes `project.stage: production` into `project.yaml` (it may report CONCERNS until 2a is done; that's expected).
 **Time:** 5 min
-- [ ] `project.stage` set
+- [ ] `project.stage` set — `/gate-check production` on 2026-12-02: **FAIL** (no `architecture.md`; MVP GDDs for M10–M14 not written; epics/sprints replaced by milestones). Not written; waits on Kayed's call.
 
 ---
 
@@ -78,12 +78,12 @@ plus Formulas wherever there are numbers.
 ### 3a. Register existing requirements (creates tr-registry entries)
 Run `/architecture-review` after Step 2a and 4a. It fills `tr-registry.yaml` from the GDDs and ADRs.
 **Time:** 1 session
-- [ ] tr-registry.yaml populated
+- [x] tr-registry.yaml populated (59 TR-IDs; review verdict CONCERNS, `docs/architecture/architecture-review-2026-12-02.md`)
 
 ### 3b. Create control manifest
 Run `/create-control-manifest`. It writes a short list of must-do and never-do coding rules taken from the ADRs.
 **Time:** 30 min
-- [ ] docs/architecture/control-manifest.md created
+- [x] docs/architecture/control-manifest.md created
 
 ### 3c. Sprint tracking — **optional, not planned**
 `/sprint-plan update` would create `production/sprint-status.yaml`. The milestone docs and `docs/PROGRESS.md`
@@ -103,19 +103,19 @@ SceneRouter single-transition and battle tokens (M06), the save schema and migra
 the Calendar single time path (M07), the DungeonLayout grid and placement ids (M08), and PauseLock.
 Use `/architecture-decision` once per candidate, with the code and the review docs as sources.
 **Time:** about 20 min each
-- [ ] router · [ ] save-migrations · [ ] calendar · [ ] dungeon-layout · [ ] pause-lock
+- [x] router (0001) · [x] input & pause (0002) · [x] save-migrations (0003) · [x] calendar (0004) · [x] dungeon-layout (0005)
 
 ### 4b. Naming and performance budgets into `project.yaml`
 Use `/project-settings` to record the naming conventions (snake_case files, PascalCase classes, as in the code) and the
 GTX 980 / 1080p / 60 fps budgets, so `/perf-profile` and `/asset-audit` can check against them.
 **Time:** 15 min
-- [ ] naming · [ ] performance
+- [x] naming · [x] performance
 
 ### 4c. Move per-milestone docs into `production/` — **optional; needs Kayed's OK**
 Moving `docs/milestones/`, `docs/PROGRESS.md` and the review docs would change paths the project skills
 (milestone, codex-review, playtest-fix) rely on. Recommendation: **leave them where they are**. Moving or deleting files is
 always-ask.
-- [ ] decision recorded
+- [x] decision recorded: leave them where they are
 
 ---
 
@@ -136,3 +136,7 @@ fail open. The update check is off (`updates.check: false`). There are no existi
 
 Run `/adopt` again after Step 2 to confirm the high-priority gaps are closed.
 Review mode resolves to `lean` from `modes.rigor: standard`. Change `modes.rigor` if you want deeper director reviews.
+
+## Progress (2026-12-02)
+
+Steps 2a, 3a, 3b, 4a, 4b, 4c are done. Still open: 2b (stage; gate FAIL, see above), 5a, 5b. Mismatches the agents found are listed in `docs/design/doc-code-mismatches-2026-12-02.md`.
