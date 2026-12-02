@@ -42,3 +42,13 @@ listed every place where the older docs and the code disagree. They changed noth
 - `MASTER_PLAN.md` §5.3: envelope example still v1, "manual save in town".
 - `M07_calendar.md`: lists a `calendar_hud.tscn` that doesn't exist (the HUD is built in code).
 - `M09`: "icon placeholder" is actually `icon_color` (a palette index).
+
+## D. Technical items (Claude, scheduled)
+
+- **3D physics engine isn't pinned.** `physics/3d/physics_engine` reads `DEFAULT`. Godot 4.6+ uses Jolt for
+  new projects and keeps the old setting for existing ones; the engine reference doesn't say which an
+  unset key means here. Pinning it could change collision behaviour, so it stays as is (all tests pass) and
+  gets measured and pinned in M42 (performance). `project.yaml`'s "Godot Physics 3D" is unverified until then.
+- **Architecture review (CONCERNS).** Five more ADRs would close the gaps: data resources & registries,
+  battle attempt commit/rollback, pure battle engine with seeded RNG, field-enemy perception/strikes,
+  render budget with all rooms built. See `docs/architecture/architecture-review-2026-12-02.md`.
