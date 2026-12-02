@@ -37,33 +37,479 @@
 #   its fields sit two columns past the dash. Quote a value that holds ": ". A
 #   line in any other shape is reported as unsupported layout, with its number.
 
-version: 1
-last_updated: ""
+version: 2
+last_updated: "2026-12-02"
 
-requirements: []
+requirements:
+- id: TR-combat-001
+  system: combat
+  gdd: design/gdd/combat.md
+  requirement: "All battle numbers (combatants, abilities, enemies, encounters, balance) are Resource data (.tres) loaded at runtime; ability data is validated and invalid entries are never offered or charged"
+  created: 2026-12-02
+  revised: ""
+  status: active
 
-# --- EXAMPLE ENTRIES (remove when first real entries are added) ---
-#
-# - id: TR-combat-001
-#   system: combat
-#   gdd: design/gdd/combat-system.md
-#   requirement: "Player takes damage from enemies based on attack power minus defence"
-#   created: 2026-03-10
-#   revised: ""
-#   status: active
-#
-# - id: TR-combat-002
-#   system: combat
-#   gdd: design/gdd/combat-system.md
-#   requirement: "Combo window timing is 0.4 seconds between hits"
-#   created: 2026-03-10
-#   revised: "2026-04-01"
-#   status: active
-#
-# - id: TR-combat-003
-#   system: combat
-#   gdd: design/gdd/combat-system.md
-#   requirement: "Old damage formula using raw stats"
-#   created: 2026-03-10
-#   revised: ""
-#   status: "superseded-by: TR-combat-001"
+- id: TR-combat-002
+  system: combat
+  gdd: design/gdd/combat.md
+  requirement: "Battle resolution is deterministic per seed: one seeded RNG per battle drives variance, crits, misses, stun rolls and enemy AI picks; the same seed replays identically, the used seed is reported, and a retry derives a new seed"
+  created: 2026-12-02
+  revised: ""
+  status: active
+
+- id: TR-combat-003
+  system: combat
+  gdd: design/gdd/combat.md
+  requirement: "Battle rules (turn queue with speed order and round-1 opening filter, turn-start status ticks, damage, Grit, available actions, victory/defeat) run as pure logic testable without scenes, separate from the battle presentation"
+  created: 2026-12-02
+  revised: ""
+  status: active
+
+- id: TR-combat-004
+  system: combat
+  gdd: design/gdd/combat.md
+  requirement: "A field strike or contact starts a battle with an opening and returns Humaid to the saved position and yaw, briefly invulnerable; beaten enemies stay gone; no double-triggered battles"
+  created: 2026-12-02
+  revised: ""
+  status: active
+
+- id: TR-combat-005
+  system: combat
+  gdd: design/gdd/combat.md
+  requirement: "Battle input is scoped to the battle: battle actions never also trigger exploration, and menus own input while open"
+  created: 2026-12-02
+  revised: ""
+  status: active
+
+- id: TR-combat-006
+  system: combat
+  gdd: design/gdd/combat.md
+  requirement: "The field freezes before a battle hand-off (Humaid input off, enemy physics off), and enemy contacts while something else owns Humaid are released without starting a battle"
+  created: 2026-12-02
+  revised: ""
+  status: active
+
+- id: TR-combat-007
+  system: combat
+  gdd: design/gdd/combat.md
+  requirement: "A battle attempt is transactional: victory commits exactly once (vitals, consumables used, loot via the bag, XP), while defeat or retry writes nothing, so HP, Grit and items roll back together"
+  created: 2026-12-02
+  revised: ""
+  status: active
+
+- id: TR-combat-008
+  system: combat
+  gdd: design/gdd/combat.md
+  requirement: "A field defeat routes to the game-over scene with reason defeat, from which the player rewinds to the start of the week"
+  created: 2026-12-02
+  revised: ""
+  status: active
+
+- id: TR-combat-009
+  system: combat
+  gdd: design/gdd/combat.md
+  requirement: "Party, per-member vitals, party level and XP, short rests left and defeated field enemies persist across save/load (party, vitals, progress, delve, world.defeated) and are validated on load"
+  created: 2026-12-02
+  revised: ""
+  status: active
+
+- id: TR-combat-010
+  system: combat
+  gdd: design/gdd/combat.md
+  requirement: "A long rest refills vitals, resets short rests and respawns every defeated field enemy, alongside the calendar move that the rest costs"
+  created: 2026-12-02
+  revised: ""
+  status: active
+
+- id: TR-combat-011
+  system: combat
+  gdd: design/gdd/combat.md
+  requirement: "Field enemies perceive Humaid by sight range, view cone and a clear world ray, and run a PATROL/ALERT/CHASE/FLEE/GIVE_UP state machine with chase speed below walk speed and stuck detection while fleeing"
+  created: 2026-12-02
+  revised: ""
+  status: active
+
+- id: TR-combat-012
+  system: combat
+  gdd: design/gdd/combat.md
+  requirement: "Strike resolution: a swing needs a clear world ray to the enemy and resolves at most one enemy (claim_strike); contact from the rear arc is an ambush; the level gap decides flee, rout or deadly alert"
+  created: 2026-12-02
+  revised: ""
+  status: active
+
+- id: TR-combat-013
+  system: combat
+  gdd: design/gdd/combat.md
+  requirement: "A stored party is valid only as Humaid plus 2 distinct roster ids; a malformed stored party falls back to the default"
+  created: 2026-12-02
+  revised: ""
+  status: active
+
+- id: TR-calendar-001
+  system: calendar
+  gdd: design/gdd/calendar.md
+  requirement: "Every change of time goes through one calendar path; no system writes the calendar day or slot directly"
+  created: 2026-12-02
+  revised: ""
+  status: active
+
+- id: TR-calendar-002
+  system: calendar
+  gdd: design/gdd/calendar.md
+  requirement: "On a day change the moon deadline is decided before any gameplay signal; a miss latches, fires moon_missed once, and refuses all time changes and activities until a load or rewind"
+  created: 2026-12-02
+  revised: ""
+  status: active
+
+- id: TR-calendar-003
+  system: calendar
+  gdd: design/gdd/calendar.md
+  requirement: "A missed moon goes to game over through the single terminal scene transition, which cancels any pending battle hand-off or fade"
+  created: 2026-12-02
+  revised: ""
+  status: active
+
+- id: TR-calendar-004
+  system: calendar
+  gdd: design/gdd/calendar.md
+  requirement: "Time changes are broadcast on EventBus in one order (day_advanced, then slot_changed) and listeners (HUD, salvage) react to them; nothing is sent on the day of a miss"
+  created: 2026-12-02
+  revised: ""
+  status: active
+
+- id: TR-calendar-005
+  system: calendar
+  gdd: design/gdd/calendar.md
+  requirement: "A weekly checkpoint is written to slot 0 at each week start, and on field-scene entry when no usable one exists, only when eligible (no latched or overdue moon, no scene transition) and only after the player is placed"
+  created: 2026-12-02
+  revised: ""
+  status: active
+
+- id: TR-calendar-006
+  system: calendar
+  gdd: design/gdd/calendar.md
+  requirement: "The rewind point is vetted exactly as a load would apply it (primary, staged, backup), must be from the current chapter and not overdue, and a refused rewind leaves live state untouched"
+  created: 2026-12-02
+  revised: ""
+  status: active
+
+- id: TR-calendar-007
+  system: calendar
+  gdd: design/gdd/calendar.md
+  requirement: "Multi-day skips (montages) step one day at a time so the checkpoint lands on the week boundary and the skip stops at a miss"
+  created: 2026-12-02
+  revised: ""
+  status: active
+
+- id: TR-calendar-008
+  system: calendar
+  gdd: design/gdd/calendar.md
+  requirement: "Activity rules per slot (dungeon, town outdoor/indoor, social, sleep) and the summer-afternoon rule decide can_do and spend, with player-readable refusals"
+  created: 2026-12-02
+  revised: ""
+  status: active
+
+- id: TR-calendar-009
+  system: calendar
+  gdd: design/gdd/calendar.md
+  requirement: "Chapters are registered ChapterDef resources with a moon day; a save may name only a registered chapter; the moon task is a moon_done_<chapter> flag"
+  created: 2026-12-02
+  revised: ""
+  status: active
+
+- id: TR-calendar-010
+  system: calendar
+  gdd: design/gdd/calendar.md
+  requirement: "Calendar state (day, slot, chapter) persists with schema v6 migration; the missed-moon latch and game-over reason are not saved"
+  created: 2026-12-02
+  revised: ""
+  status: active
+
+- id: TR-calendar-011
+  system: calendar
+  gdd: design/gdd/calendar.md
+  requirement: "The game-over reason (moon or defeat) is handed to the game-over scene once and consumed on arrival"
+  created: 2026-12-02
+  revised: ""
+  status: active
+
+- id: TR-calendar-012
+  system: calendar
+  gdd: design/gdd/calendar.md
+  requirement: "The calendar test scene is a sandbox: real state and save folder are set aside and restored, checkpoints go to a throwaway folder, and game-over routing is off"
+  created: 2026-12-02
+  revised: ""
+  status: active
+
+- id: TR-dungeon-001
+  system: dungeon
+  gdd: design/gdd/dungeon-building.md
+  requirement: "A dungeon section is pure data on a 2 m grid (cells, overlays, ladders, rails) and its geometry is built by a code kit, not hand-placed scenes"
+  created: 2026-12-02
+  revised: ""
+  status: active
+
+- id: TR-dungeon-002
+  system: dungeon
+  gdd: design/gdd/dungeon-building.md
+  requirement: "Reachability, the way back and shortcut gains are proved by breadth-first path tests on the layout data"
+  created: 2026-12-02
+  revised: ""
+  status: active
+
+- id: TR-dungeon-003
+  system: dungeon
+  gdd: design/gdd/dungeon-building.md
+  requirement: "Free building at any valid spot: ladder, bridge and room-door validity rules, and spot selection that snaps a ghost to the best spot in front of Humaid"
+  created: 2026-12-02
+  revised: ""
+  status: active
+
+- id: TR-dungeon-004
+  system: dungeon
+  gdd: design/gdd/dungeon-building.md
+  requirement: "Player-built structures are saved forever as canonical placement ids per section in world.built; saved ids are untrusted and validated against the layout before any geometry is built"
+  created: 2026-12-02
+  revised: ""
+  status: active
+
+- id: TR-dungeon-005
+  system: dungeon
+  gdd: design/gdd/dungeon-building.md
+  requirement: "Legacy fixed-site build ids from the first M08 build migrate to placements, with the unplaceable rest spot refunded (save v9)"
+  created: 2026-12-02
+  revised: ""
+  status: active
+
+- id: TR-dungeon-006
+  system: dungeon
+  gdd: design/gdd/dungeon-building.md
+  requirement: "Building is transactional: confirm rechecks blueprint, room limit, occupancy, pose and hand-offs; payment is all or nothing; materials are refunded if the layout refuses after payment"
+  created: 2026-12-02
+  revised: ""
+  status: active
+
+- id: TR-dungeon-007
+  system: dungeon
+  gdd: design/gdd/dungeon-building.md
+  requirement: "Build mode is a modal: it opens only in free control, pauses the tree, takes the menu input mode, never opens over another modal, and Esc, B or pause close it"
+  created: 2026-12-02
+  revised: ""
+  status: active
+
+- id: TR-dungeon-008
+  system: dungeon
+  gdd: design/gdd/dungeon-building.md
+  requirement: "Ladder climbs and room-door fades take Humaid through a single travel owner; hand-offs supersede travel; pause, enemy contacts and the fall guard are off while it is held"
+  created: 2026-12-02
+  revised: ""
+  status: active
+
+- id: TR-dungeon-009
+  system: dungeon
+  gdd: design/gdd/dungeon-building.md
+  requirement: "Built rooms are pocket rooms placed far outside the map, entered by a fade through a wall door, one room of each kind per section and one door per wall face, so no enemy can follow"
+  created: 2026-12-02
+  revised: ""
+  status: active
+
+- id: TR-dungeon-010
+  system: dungeon
+  gdd: design/gdd/dungeon-building.md
+  requirement: "Fall guard: below -12 m Humaid returns, without damage, to the last safe pose, verified by ray and capsule queries for real ground and room for his capsule"
+  created: 2026-12-02
+  revised: ""
+  status: active
+
+- id: TR-dungeon-011
+  system: dungeon
+  gdd: design/gdd/dungeon-building.md
+  requirement: "Static collision (merged box slabs, stair ramp colliders, rails) and the fall guard's physics queries behave the same under whichever 3D physics engine the project runs"
+  created: 2026-12-02
+  revised: ""
+  status: active
+
+- id: TR-dungeon-012
+  system: dungeon
+  gdd: design/gdd/dungeon-building.md
+  requirement: "Learned blueprints, lost-people states, daily room uses and one-time chests persist as GameState flags under fixed naming (blueprint_<kind>, person_<id>, <room>:<section>)"
+  created: 2026-12-02
+  revised: ""
+  status: active
+
+- id: TR-dungeon-013
+  system: dungeon
+  gdd: design/gdd/dungeon-building.md
+  requirement: "A section with every room built stays within the render budget on the GTX 980 target (Compatibility renderer, 60 fps)"
+  created: 2026-12-02
+  revised: ""
+  status: active
+
+- id: TR-inventory-001
+  system: inventory
+  gdd: design/gdd/inventory-salvage.md
+  requirement: "Items are registered ItemDef resources loaded by id from data/items; an id without a definition is not an item anywhere (bag, storage, saves)"
+  created: 2026-12-02
+  revised: ""
+  status: active
+
+- id: TR-inventory-002
+  system: inventory
+  gdd: design/gdd/inventory-salvage.md
+  requirement: "One bag everywhere: inventory maps item id to count, capped per item stack (99 materials, 9 date cakes), holding only registered items"
+  created: 2026-12-02
+  revised: ""
+  status: active
+
+- id: TR-inventory-003
+  system: inventory
+  gdd: design/gdd/inventory-salvage.md
+  requirement: "One-time rewards never vanish: what does not fit in the bag goes to the storeroom and the message says so; salvage leftovers stay behind and are lost"
+  created: 2026-12-02
+  revised: ""
+  status: active
+
+- id: TR-inventory-004
+  system: inventory
+  gdd: design/gdd/inventory-salvage.md
+  requirement: "The storeroom stash persists (storage, save v8) with no stack cap"
+  created: 2026-12-02
+  revised: ""
+  status: active
+
+- id: TR-inventory-005
+  system: inventory
+  gdd: design/gdd/inventory-salvage.md
+  requirement: "Salvage piles refill each in-game week: the week taken is saved per scene and node, and a saved week later than the saved day's week is rejected"
+  created: 2026-12-02
+  revised: ""
+  status: active
+
+- id: TR-inventory-006
+  system: inventory
+  gdd: design/gdd/inventory-salvage.md
+  requirement: "Salvage piles refresh idempotently on ready, on day_advanced and on state_loaded, so an open section updates when the week turns or a save loads"
+  created: 2026-12-02
+  revised: ""
+  status: active
+
+- id: TR-inventory-007
+  system: inventory
+  gdd: design/gdd/inventory-salvage.md
+  requirement: "Field battles take consumables from the bag, snapshot them at each attempt's start, and measure consumption from that snapshot, never the live bag"
+  created: 2026-12-02
+  revised: ""
+  status: active
+
+- id: TR-inventory-008
+  system: inventory
+  gdd: design/gdd/inventory-salvage.md
+  requirement: "The bag screen opens only in explore mode with the tree unpaused, no scene fade, and the owning scene's can_open predicate; while open it holds a pause token and the menu input mode and restores mouse capture correctly"
+  created: 2026-12-02
+  revised: ""
+  status: active
+
+- id: TR-inventory-009
+  system: inventory
+  gdd: design/gdd/inventory-salvage.md
+  requirement: "The v9 to v10 migration drops unknown items and caps stacks, moving the excess to the storeroom so nothing is lost"
+  created: 2026-12-02
+  revised: ""
+  status: active
+
+- id: TR-save-001
+  system: save
+  gdd: design/gdd/save.md
+  requirement: "A save is a versioned JSON envelope (schema_version, game_version, saved_at, state); the version lives only on the envelope"
+  created: 2026-12-02
+  revised: ""
+  status: active
+
+- id: TR-save-002
+  system: save
+  gdd: design/gdd/save.md
+  requirement: "Version detection is strict: unknown shapes are refused and never treated as legacy, and saves from a newer version are refused"
+  created: 2026-12-02
+  revised: ""
+  status: active
+
+- id: TR-save-003
+  system: save
+  gdd: design/gdd/save.md
+  requirement: "Migrations step one version at a time to CURRENT on a deep copy, only add or convert, and preserve unknown fields"
+  created: 2026-12-02
+  revised: ""
+  status: active
+
+- id: TR-save-004
+  system: save
+  gdd: design/gdd/save.md
+  requirement: "Every decode is sanitised (bounded depth 32, safe-range ints, finite floats, text keys) and validated before it replaces live state; load, peek and list_slots share one decode"
+  created: 2026-12-02
+  revised: ""
+  status: active
+
+- id: TR-save-005
+  system: save
+  gdd: design/gdd/save.md
+  requirement: "Writes are crash-safe: staging file, verify by re-reading, rotate a valid primary to .bak, promote; load falls back primary, newest staging, .bak and reports a recovery"
+  created: 2026-12-02
+  revised: ""
+  status: active
+
+- id: TR-save-006
+  system: save
+  gdd: design/gdd/save.md
+  requirement: "Any new GameState key requires a CURRENT bump, a migration step, validation and defaults, and a migration test"
+  created: 2026-12-02
+  revised: ""
+  status: active
+
+- id: TR-save-007
+  system: save
+  gdd: design/gdd/save.md
+  requirement: "All persistent game state lives in one GameState.data dictionary, one top-level key per system"
+  created: 2026-12-02
+  revised: ""
+  status: active
+
+- id: TR-save-008
+  system: save
+  gdd: design/gdd/save.md
+  requirement: "EventBus.before_save lets scenes write runtime state (player scene, position, yaw) before a save; EventBus.state_loaded fires only after a validated swap"
+  created: 2026-12-02
+  revised: ""
+  status: active
+
+- id: TR-save-009
+  system: save
+  gdd: design/gdd/save.md
+  requirement: "Player saves happen only at safe spots into slot 1; slot 0 is reserved for the weekly checkpoint; a section has no save point until a safe room is built"
+  created: 2026-12-02
+  revised: ""
+  status: active
+
+- id: TR-save-010
+  system: save
+  gdd: design/gdd/save.md
+  requirement: "A load is refused during a scene transition; after a load the game resumes at the saved field scene and position, or falls back to town when the place is unusable"
+  created: 2026-12-02
+  revised: ""
+  status: active
+
+- id: TR-save-011
+  system: save
+  gdd: design/gdd/save.md
+  requirement: "Each player save publishes a 320x180 thumbnail atomically and removes a stale thumbnail when none is given"
+  created: 2026-12-02
+  revised: ""
+  status: active
+
+- id: TR-save-012
+  system: save
+  gdd: design/gdd/save.md
+  requirement: "Saving survives real Windows file locks (antivirus, OneDrive) during rename and remove on the target platform"
+  created: 2026-12-02
+  revised: ""
+  status: active
+
