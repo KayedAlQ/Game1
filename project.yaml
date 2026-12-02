@@ -42,3 +42,17 @@ modes:
 
 updates:
   check: false
+
+naming:
+  classes: PascalCase
+  variables: snake_case
+  constants: UPPER_SNAKE_CASE
+  signals: snake_case (past tense)
+  files: snake_case
+  scenes: snake_case
+
+performance:
+  target_framerate: 60
+  frame_budget_ms: 16.6
+  draw_call_limit: 500
+  memory_ceiling_mb: 4096
