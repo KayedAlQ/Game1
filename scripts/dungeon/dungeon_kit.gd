@@ -15,6 +15,8 @@ const BOTTOM: float = -14.0
 const WALL_TOP: float = 4.5
 const STEPS_PER_CELL: int = 4
 const RAIL_HEIGHT: float = 1.1
+const RAMP_THICKNESS: float = 0.2
+const RAMP_SINK: float = 0.03 ## the ramp surface sits this far below the stair line (no lip)
 const C: float = DungeonLayout.CELL
 ## palette indices (assets/textures/palettes/town.png)
 const FLOOR_COLOR: int = 7 ## mud-brick
@@ -157,13 +159,17 @@ static func stair_cell(parent: Node3D, c: Vector2i, cell: Dictionary) -> void:
 	body.name = "Ramp"
 	body.collision_layer = 1
 	body.collision_mask = 0
+	# The ramp's TOP SURFACE must pass exactly through (low edge, lo) and (high edge, hi), a hair
+	# below: a raised lip at the top edge stopped Humaid walking DOWN (M08 playtest: "can't go
+	# down the stairs"; going up worked because he stepped up onto it).
 	var slope_len: float = sqrt(C * C + (hi - lo) * (hi - lo))
 	var cs := CollisionShape3D.new()
 	var bs := BoxShape3D.new()
-	bs.size = Vector3(C, 0.2, slope_len)
+	bs.size = Vector3(C, RAMP_THICKNESS, slope_len + 0.04)
 	cs.shape = bs
 	body.add_child(cs)
-	var mid := center + Vector3(0, (lo + hi) * 0.5 - 0.1 + 0.125, 0)
+	var normal: Vector3 = (Vector3.UP * C - fwd * (hi - lo)) / slope_len
+	var mid: Vector3 = center + Vector3(0, (lo + hi) * 0.5 - RAMP_SINK, 0) - normal * RAMP_THICKNESS * 0.5
 	var basis := Basis.looking_at(-(fwd * C + Vector3(0, hi - lo, 0)).normalized(), Vector3.UP)
 	body.transform = Transform3D(basis, mid)
 	holder.add_child(body)
