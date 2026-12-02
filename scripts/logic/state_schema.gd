@@ -23,7 +23,7 @@ static func defaults() -> Dictionary:
 		"town": {},
 		"bonds": {},
 		"player": {},
-		"world": {"defeated": {}}, ## v2 (M06): scene path → [defeated field-enemy ids]
+		"world": {"defeated": {}, "built": {}}, ## v2 (M06) defeated: scene → [enemy ids]; v7 (M08) built: scene → [build ids]
 		"vitals": {}, ## v3 (M06 playtest): character id → {"grit": n}; missing = full
 		"progress": {"level": 1, "xp": 0}, ## v4 (M06 playtest): party level + XP (curve in M18)
 		"delve": {"short_rests_left": 3}, ## v5 (M06 playtest): short rests left this trip down
@@ -66,15 +66,19 @@ static func validate(state: Variant) -> String:
 	var player_problem: String = _validate_player(state["player"])
 	if player_problem != "":
 		return player_problem
-	var defeated: Variant = (state["world"] as Dictionary).get("defeated")
-	if typeof(defeated) != TYPE_DICTIONARY:
-		return "world.defeated must be an object"
-	for scene: Variant in defeated:
-		if typeof(defeated[scene]) != TYPE_ARRAY:
-			return "world.defeated entries must be lists"
-		for id: Variant in defeated[scene]:
-			if typeof(id) != TYPE_STRING:
-				return "world.defeated ids must be text"
+	for key: String in ["defeated", "built"]:
+		var table: Variant = (state["world"] as Dictionary).get(key)
+		if typeof(table) != TYPE_DICTIONARY:
+			return "world.%s must be an object" % key
+		for scene: Variant in table:
+			if typeof(table[scene]) != TYPE_ARRAY:
+				return "world.%s entries must be lists" % key
+			for id: Variant in table[scene]:
+				if typeof(id) != TYPE_STRING:
+					return "world.%s ids must be text" % key
+	for item: Variant in state["inventory"]:
+		if typeof(state["inventory"][item]) != TYPE_INT or int(state["inventory"][item]) < 1:
+			return "inventory counts must be whole numbers ≥ 1"
 	var prog: Dictionary = state["progress"]
 	if typeof(prog.get("level")) != TYPE_INT or int(prog["level"]) < 1 or int(prog["level"]) > Progress.MAX_LEVEL:
 		return "progress.level must be a whole number from 1 to %d" % Progress.MAX_LEVEL
