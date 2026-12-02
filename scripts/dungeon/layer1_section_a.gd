@@ -48,7 +48,7 @@ func _build_world() -> void:
 	_add_chest(world, "l1a_loft_chest", L.LOFT_CHEST)
 	# Blueprints: sketch each hand-made room to be able to build one like it (M08 playtest 2).
 	_add_sketch(world, "maqha", Vector3(L.COFFEE_HOUSE.get_center().x + 2.5, 1.0, L.COFFEE_HOUSE.get_center().y - 2.0))
-	_add_sketch(world, "shelter", Vector3(L.PEOPLE_ROOM.position.x + 1.2, 1.0, L.PEOPLE_ROOM.position.y + 1.2))
+	_add_sketch(world, "shelter", Vector3(L.PEOPLE_ROOM.end.x - 2.0, 1.0, L.PEOPLE_ROOM.end.y - 1.6)) # by the doorway
 	_add_sketch(world, "pit", L.NEST_CHEST + Vector3(3.0, 1.0, 1.0))
 	_add_sketch(world, "store", L.LOFT_CHEST + Vector3(2.5, 1.0, 1.5))
 	var placements: Array = []
@@ -196,18 +196,53 @@ func _any_menu_open() -> bool:
 
 
 ## "Sketch this room": learn its blueprint (build one like it anywhere, through a wall door).
+## A blueprint you can see from across the room (M08 playtest 4: "can't find the shelter
+## blueprint" — the bare prompt only showed up when you were right next to it): a drafting stand
+## with a blue sheet, a soft blue glow and a floating "Blueprint" label.
 func _add_sketch(world: Node3D, kind: String, at: Vector3) -> void:
 	if Blueprints.known(kind):
 		return
-	var it := _look(world, "Sketch_" + kind, at, "Sketch this room (blueprint)", "")
+	var marker := Node3D.new()
+	marker.name = "BlueprintMarker_" + kind
+	marker.position = at - Vector3(0, 1.0, 0)
+	world.add_child(marker)
+	DungeonKit.box(marker, "Stand", Vector3(0, 0.45, 0), Vector3(0.1, 0.9, 0.1), DungeonKit.WOOD_COLOR, false, true)
+	var sheet := MeshInstance3D.new()
+	var bm := BoxMesh.new()
+	bm.size = Vector3(0.7, 0.03, 0.5)
+	sheet.mesh = bm
+	sheet.position = Vector3(0, 0.95, 0)
+	sheet.rotation.x = -0.5
+	marker.add_child(sheet)
+	ToonMaterial.apply(sheet, DungeonKit.PALETTE, 3, true, &"rest") # teal: the blueprint
+	var glow := OmniLight3D.new()
+	glow.light_color = Color(0.45, 0.8, 1.0)
+	glow.light_energy = 1.2
+	glow.omni_range = 3.5
+	glow.position = Vector3(0, 1.4, 0)
+	marker.add_child(glow)
+	var label := Label3D.new()
+	label.text = "Blueprint"
+	label.font_size = 48
+	label.pixel_size = 0.006
+	label.outline_size = 14
+	label.modulate = Color(0.6, 0.9, 1.0)
+	label.billboard = BaseMaterial3D.BILLBOARD_ENABLED
+	label.position = Vector3(0, 1.9, 0)
+	marker.add_child(label)
+	var bob := label.create_tween().set_loops()
+	bob.tween_property(label, "position:y", 2.05, 0.9).set_trans(Tween.TRANS_SINE)
+	bob.tween_property(label, "position:y", 1.9, 0.9).set_trans(Tween.TRANS_SINE)
+	var it := _look(world, "Sketch_" + kind, at, "Sketch this room (blueprint: %s)" % Blueprints.NAMES[kind], "")
 	it.interacted.connect(func(_by: Node) -> void: sketch(kind, it))
 
 
 func sketch(kind: String, it: Node = null) -> void:
 	if Blueprints.learn(kind):
 		show_message("You sketch the room. Blueprint: %s — build one with [B] → Rooms." % Blueprints.NAMES[kind])
-	if it and is_instance_valid(it):
-		it.queue_free()
+	for n: Node in [it, get_node_or_null("World/BlueprintMarker_" + kind)]:
+		if n and is_instance_valid(n):
+			n.queue_free()
 
 
 # --- the way out, supplies, lamps ---------------------------------------------------------

@@ -308,3 +308,13 @@ func test_storeroom_stashes_and_returns_materials_and_saves() -> void:
 	assert_eq(out["state"]["storage"], {}, "v7 saves get an empty stash")
 	assert_eq(Storage.take_all(), 4)
 	assert_eq(Inventory.count("rope"), 4)
+
+
+func test_blueprints_are_visible_markers_until_sketched() -> void:
+	var s := _section()
+	for k: String in ["maqha", "shelter", "pit", "store"]:
+		assert_not_null(s.get_node_or_null("World/BlueprintMarker_" + k), k + " marker visible")
+	s.sketch("shelter", s.get_node_or_null("World/Sketch_shelter"))
+	await wait_frames(2)
+	assert_null(s.get_node_or_null("World/BlueprintMarker_shelter"), "gone once sketched")
+	assert_true(Blueprints.known("shelter"))

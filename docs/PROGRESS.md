@@ -88,6 +88,7 @@
   house (daily Grit) or storeroom (stash; save v8) through any wall, one of each per area. 310 tests.
   Playtest 3: Khalfan talkable (prompt was inside his body; ignore_bodies + every-prompt sweep test),
   visible exit doors, room names/colours/door signs (placeholders). 311 tests.
+  Playtest 4: blueprints are visible stands with a glow + label (were bare prompts). 312 tests.
 
 ## Next
 - Kayed: follow docs/TOOLING.md §2 on the PC and confirm the Blender/Godot MCP tests pass.

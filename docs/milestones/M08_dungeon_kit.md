@@ -121,3 +121,8 @@ room is what (placeholders are fine)".
 - **Which room is what (placeholder signage):** the room's name in big letters on its far wall, a name
   sign over each built door outside, its own floor/wall colours per kind, and signs over the hand-made
   rooms' doorways (Old coffee house, Old workshop, Crawler nest, Storeroom loft).
+
+## Playtest 4 changes (2026-12-02)
+- "Can't find the shelter blueprint" / "it shouldn't be invisible": blueprints are now visible objects
+  (a drafting stand with a teal sheet, a soft blue glow and a floating "Blueprint" label) until
+  sketched; the shelter's moved from a far corner to beside the workshop doorway. Test.
