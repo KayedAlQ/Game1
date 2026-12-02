@@ -55,12 +55,14 @@ static func problem(p: Array) -> String:
 		return ""
 	if p.size() != SIZE:
 		return "a party is %d people" % SIZE
+	# Types and roster first, so nothing is coerced before it's known to be text (M08 review #9).
+	for id: Variant in p:
+		if typeof(id) != TYPE_STRING or not ROSTER.has(String(id)):
+			return "unknown party member"
 	if String(p[0]) != LEADER:
 		return "Humaid leads the party"
 	var seen: Dictionary = {}
 	for id: Variant in p:
-		if typeof(id) != TYPE_STRING or not ROSTER.has(String(id)):
-			return "unknown party member"
 		if seen.has(id):
 			return "someone is in the party twice"
 		seen[id] = true

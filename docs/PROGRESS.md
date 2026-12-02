@@ -89,6 +89,9 @@
   Playtest 3: Khalfan talkable (prompt was inside his body; ignore_bodies + every-prompt sweep test),
   visible exit doors, room names/colours/door signs (placeholders). 311 tests.
   Playtest 4: blueprints are visible stands with a glow + label (were bare prompts). 312 tests.
+  Codex review: 11 findings, all valid, all fixed (validated placements, floor-end bridges, ladders
+  open rails, build rechecks + prepare-before-pay, Esc while paused, travel ownership, safe fall
+  recovery, save v9 legacy ids, party validation, spot cache, real-flow tests). 325 tests.
 
 ## Next
 - Kayed: follow docs/TOOLING.md §2 on the PC and confirm the Blender/Godot MCP tests pass.
@@ -100,7 +103,7 @@
 - M05 playtest ✅ + Codex review ✅.
 - M06 playtests ✅ + Codex review ✅ (fixes need a quick re-check by Kayed).
 - M07 playtest ✅ + Codex review ✅.
-- Kayed: playtest M08 (Layer 1 test) + run `docs/reviews/M08_codex_prompt.md`.
+- M08 playtests ✅ + Codex review ✅.
 - Then **M09 · Materials & inventory** on "next".
 
 ## Known issues

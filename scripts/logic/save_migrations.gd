@@ -14,10 +14,13 @@ extends RefCounted
 ##   v6 (M07): calendar has "chapter" (default "chapter_1").
 ##   v7 (M08): world has "built" (permanent dungeon structures).
 ##   v8 (M08 playtest 2): state has "storage" (the storeroom stash).
+##   v9 (M08 review #8): the first M08 build's fixed build sites become free-building placements
+##       (l1a_bridge → a bridge over the junction chasm, l1a_ladder → the canal ladder); the old
+##       rest spot (now a built safe room, whose wall can't be guessed) is refunded.
 ## Anything else is UNKNOWN (damaged or foreign) and is refused, never treated as legacy
 ## (M04 review #6: "{}" used to load as v0 and wipe progress).
 
-const CURRENT: int = 8
+const CURRENT: int = 9
 const UNKNOWN: int = -1
 
 
@@ -69,6 +72,8 @@ static func migrate(data: Dictionary) -> Dictionary:
 				env = _v6_to_v7(env)
 			7:
 				env = _v7_to_v8(env)
+			8:
+				env = _v8_to_v9(env)
 			_:
 				return {} # no path from this version
 		version += 1
@@ -138,5 +143,36 @@ static func _v7_to_v8(env: Dictionary) -> Dictionary:
 	var state: Dictionary = env["state"]
 	if not state.has("storage"):
 		state["storage"] = {}
+	env["state"] = state
+	return env
+
+
+const L1A_PATH: String = "res://scenes/dungeon/layer_1/section_a.tscn"
+const L1A_LEGACY: Dictionary = {"l1a_bridge": "bridge@0,-7>0,-3", "l1a_ladder": "ladder@5,-3>4,-3"}
+const L1A_REST_REFUND: Dictionary = {"coral_stone": 2, "old_timber": 1}
+
+
+static func _v8_to_v9(env: Dictionary) -> Dictionary:
+	var state: Dictionary = env["state"]
+	var world: Variant = state.get("world")
+	if typeof(world) != TYPE_DICTIONARY or typeof((world as Dictionary).get("built")) != TYPE_DICTIONARY:
+		return env
+	var ids: Variant = world["built"].get(L1A_PATH)
+	if typeof(ids) != TYPE_ARRAY:
+		return env
+	var out: Array = []
+	for id: Variant in ids:
+		var text: String = String(id) if typeof(id) == TYPE_STRING else ""
+		if L1A_LEGACY.has(text):
+			if not out.has(L1A_LEGACY[text]):
+				out.append(L1A_LEGACY[text])
+		elif text == "l1a_rest":
+			if typeof(state.get("inventory")) != TYPE_DICTIONARY:
+				state["inventory"] = {}
+			for item: String in L1A_REST_REFUND:
+				state["inventory"][item] = int(state["inventory"].get(item, 0)) + int(L1A_REST_REFUND[item])
+		else:
+			out.append(id)
+	world["built"][L1A_PATH] = out
 	env["state"] = state
 	return env
