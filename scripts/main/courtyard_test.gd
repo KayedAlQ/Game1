@@ -22,6 +22,7 @@ var _message_tween: Tween
 var _crate: Interactable
 const HOME_SAFE_SPOT: Vector3 = Vector3(4.0, 0.0, 4.0) ## stand-in for Humaid's home
 const DUNGEON_SCENE: String = "res://scenes/dungeon/test_room.tscn"
+const WELL_POINT_HEIGHT: float = 1.3 ## rim top is 0.9
 
 @onready var _message: Label = %MessageLabel
 
@@ -175,7 +176,9 @@ func _build_world() -> void:
 		_cylinder(world, "Pillar", Vector3(p.x, 1.5, p.y), 0.4, 3.0, 1, false)
 	# The Well.
 	_cylinder(world, "Well", Vector3(0, 0.45, 0), 1.2, 0.9, 6, true)
-	var well := _interactable(Vector3(0, 0.9, 0), "Go down the Well", "")
+	# The focus point sits ABOVE the rim: on the rim, Humaid's line-of-sight ray hit the well's
+	# own collider and the Well could never be focused (M07 playtest).
+	var well := _interactable(Vector3(0, WELL_POINT_HEIGHT, 0), "Go down the Well", "")
 	well.interacted.connect(func(_by: Node) -> void: go_down_the_well())
 	# Crate.
 	_box(world, "Crate", Vector3(-5, 0.4, 2), Vector3(0.8, 0.8, 0.8), 7, true)

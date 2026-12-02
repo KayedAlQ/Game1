@@ -69,6 +69,7 @@
   autoload (spend/sleep/return-from-Well/montage skip, weekly autosave, missed moon → game over →
   rewind), calendar HUD (date, slot, week, moon icon, countdown), Calendar test scene, "Go down the
   Well" in town, save schema v6. Fixed: town ignored a load made in another scene. 243 tests.
+  Playtest 1: the Well could never be focused (focus point on the rim blocked line of sight). Fixed. 244 tests.
 
 ## Next
 - Kayed: follow docs/TOOLING.md §2 on the PC and confirm the Blender/Godot MCP tests pass.

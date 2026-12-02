@@ -72,3 +72,8 @@ Time exists: days with Morning, Afternoon, Evening and Night slots, chapter date
 3. In town (Courtyard): "Go down the Well" works in the morning/afternoon only; come back up from
    the jar and it's evening; sleep at home → next morning.
 4. Tell me if the HUD is readable at a glance.
+
+## Playtest 1 changes (2026-12-02)
+- "Can't go down the Well": the Well's focus point sat exactly on the rim, so Humaid's line-of-sight
+  ray always hit the well's own collider and it never came into focus (this also hid the old
+  M03 "Look down the Well"). Point raised above the rim; regression test walks up and goes down.

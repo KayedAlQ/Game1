@@ -114,3 +114,20 @@ func test_courtyard_places_humaid_from_a_load_made_elsewhere() -> void:
 	var h := c.get_node("%Humaid") as Node3D
 	assert_lt(h.global_position.distance_to(Vector3(3, 0.05, -2)), 0.2)
 	assert_true(SceneRouter.pending_return().is_empty(), "consumed")
+
+
+func test_humaid_can_focus_the_well_and_go_down() -> void:
+	# M07 playtest: the Well's focus point sat on the rim, so the line-of-sight ray always hit the
+	# well itself and it could never be used.
+	var c: Node = COURTYARD.instantiate()
+	c.set(&"auto_route", false)
+	add_child_autofree(c)
+	var h := c.get_node("%Humaid") as HumaidController
+	h.global_position = Vector3(0, 0.05, 1.8)
+	await wait_physics_frames(6)
+	var it: Interactable = h.focused_interactable()
+	assert_not_null(it, "the Well is in focus next to it")
+	assert_eq(it.prompt_text if it else "", "Go down the Well")
+	watch_signals(c)
+	h.do_action()
+	assert_signal_emitted(c, "well_entered")
