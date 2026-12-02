@@ -8,10 +8,14 @@ static func count(id: String) -> int:
 	return int((GameState.data["storage"] as Dictionary).get(id, 0))
 
 
-## Moves every material from the inventory into storage. Returns how many items moved.
+## Moves every material from the inventory into storage; battle items (date cakes) stay in the
+## bag so Humaid never walks into a fight without them. Returns how many items moved.
 static func store_all() -> int:
 	var moved: int = 0
 	for id: Variant in (GameState.data["inventory"] as Dictionary).keys():
+		var d: ItemDef = Items.def(String(id))
+		if d and d.category == &"consumable":
+			continue
 		var n: int = Inventory.count(String(id))
 		if n > 0 and Inventory.remove(String(id), n):
 			GameState.data["storage"][String(id)] = count(String(id)) + n
