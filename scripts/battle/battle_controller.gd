@@ -1000,6 +1000,8 @@ func _on_continue() -> void:
 	EventBus.battle_finished.emit(_result)
 	finished.emit(_result)
 	if _from_field:
+		if _result.get("outcome") != &"victory":
+			Calendar.game_over_reason = &"defeat"
 		SceneRouter.finish_battle(_result, _battle_token) # back to the field (victory) or game over (defeat)
 	elif auto_route:
 		SceneRouter.go_to(BOOT_SCENE)

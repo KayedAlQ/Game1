@@ -5,6 +5,7 @@ extends Node3D
 ## EventBus.before_save and re-applied on EventBus.state_loaded.
 
 signal back_requested
+signal well_entered ## went down the Well (to the dungeon)
 
 const CRATE_FLAG: StringName = &"courtyard_crate_inspected"
 
@@ -20,6 +21,7 @@ var pause_menu: PauseMenu
 var _message_tween: Tween
 var _crate: Interactable
 const HOME_SAFE_SPOT: Vector3 = Vector3(4.0, 0.0, 4.0) ## stand-in for Humaid's home
+const DUNGEON_SCENE: String = "res://scenes/dungeon/test_room.tscn"
 
 @onready var _message: Label = %MessageLabel
 
@@ -40,6 +42,36 @@ func _ready() -> void:
 	EventBus.before_save.connect(_on_before_save)
 	EventBus.state_loaded.connect(_on_state_loaded)
 	_refresh_crate()
+	# Arriving from elsewhere with a place to stand (a load made in another scene, M07 fix).
+	var ret: Dictionary = SceneRouter.take_return(scene_file_path)
+	if not ret.is_empty():
+		_place_humaid(ret["position"], float(ret["yaw"]))
+		if ret.get("loaded", false):
+			show_message("Loaded.")
+	add_child(CalendarHud.new())
+	if auto_route:
+		Calendar.ensure_rewind_point() # a new game always has a week start to wake up at
+
+
+## Down the Well: only in the morning or afternoon (a trip takes the day).
+func go_down_the_well() -> void:
+	var why: String = Calendar.can_do(&"dungeon")
+	if why != "":
+		show_message(why)
+		return
+	well_entered.emit()
+	if auto_route:
+		SceneRouter.fade_to(DUNGEON_SCENE)
+
+
+func _place_humaid(pos: Vector3, yaw: float) -> void:
+	var h: HumaidController = %Humaid
+	h.global_position = pos
+	h.velocity = Vector3.ZERO
+	(h.get_node("Visual") as Node3D).rotation.y = yaw
+	h.reset_physics_interpolation()
+	if h.camera_rig:
+		h.camera_rig.snap_to_target()
 
 
 func _unhandled_input(event: InputEvent) -> void:
@@ -143,7 +175,8 @@ func _build_world() -> void:
 		_cylinder(world, "Pillar", Vector3(p.x, 1.5, p.y), 0.4, 3.0, 1, false)
 	# The Well.
 	_cylinder(world, "Well", Vector3(0, 0.45, 0), 1.2, 0.9, 6, true)
-	_interactable(Vector3(0, 0.9, 0), "Look down the Well", "The Well is deep. Something echoes far below...")
+	var well := _interactable(Vector3(0, 0.9, 0), "Go down the Well", "")
+	well.interacted.connect(func(_by: Node) -> void: go_down_the_well())
 	# Crate.
 	_box(world, "Crate", Vector3(-5, 0.4, 2), Vector3(0.8, 0.8, 0.8), 7, true)
 	_crate = _interactable(Vector3(-5, 0.9, 2), "Inspect the crate", "")

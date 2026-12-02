@@ -64,6 +64,12 @@
   fallback, PauseLock, one claim per swing, no strikes through walls, flee/chase unstuck, range
   validation, click capture, tests). See docs/reviews/M06_codex_review.md. 214 tests.
 
+- **M07 · Calendar & day slots (2026-12-02):** CalendarRules (dates from 1 Sep, slots, weeks, summer
+  afternoons, activity rules, moon phase, deadline), ChapterDef + chapter 1 (moon 15 Oct), Calendar
+  autoload (spend/sleep/return-from-Well/montage skip, weekly autosave, missed moon → game over →
+  rewind), calendar HUD (date, slot, week, moon icon, countdown), Calendar test scene, "Go down the
+  Well" in town, save schema v6. Fixed: town ignored a load made in another scene. 243 tests.
+
 ## Next
 - Kayed: follow docs/TOOLING.md §2 on the PC and confirm the Blender/Godot MCP tests pass.
 - Decide on image generation (provider + key), see TOOLING.md §3.
@@ -73,7 +79,8 @@
 - Kayed: playtest M04 (pause menu save/load in the courtyard). Codex review done ✅.
 - M05 playtest ✅ + Codex review ✅.
 - M06 playtests ✅ + Codex review ✅ (fixes need a quick re-check by Kayed).
-- Then **M07 · Calendar & day slots** on "next".
+- Kayed: playtest M07 (Calendar test + courtyard Well) + run `docs/reviews/M07_codex_prompt.md`.
+- Then **M08 · Dungeon kit** on "next".
 
 ## Known issues
 - Save safety under a *real* Windows file lock (antivirus/OneDrive) is modelled by fault injection, not tested on Windows.

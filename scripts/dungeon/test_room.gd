@@ -45,6 +45,9 @@ func _ready() -> void:
 	EventBus.before_save.connect(_on_before_save)
 	EventBus.state_loaded.connect(_on_state_loaded)
 	SceneRouter.transition_failed.connect(_on_transition_failed)
+	add_child(CalendarHud.new())
+	if auto_route:
+		Calendar.ensure_rewind_point()
 	_message.modulate.a = 0.0
 	pause_menu = PauseMenu.new()
 	add_child(pause_menu)

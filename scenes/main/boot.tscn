@@ -75,6 +75,14 @@ size_flags_horizontal = 4
 theme_override_font_sizes/font_size = 24
 text = "Dungeon test room"
 
+[node name="CalendarButton" type="Button" parent="Center"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(320, 56)
+layout_mode = 2
+size_flags_horizontal = 4
+theme_override_font_sizes/font_size = 24
+text = "Calendar test"
+
 [node name="BattleButton" type="Button" parent="Center"]
 unique_name_in_owner = true
 custom_minimum_size = Vector2(320, 56)
