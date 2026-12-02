@@ -53,6 +53,12 @@ func test_long_rest_refills_resets_short_rests_and_passes_a_day() -> void:
 	assert_signal_emitted_with_parameters(EventBus, "day_advanced", [2])
 
 
+func test_long_rest_brings_beaten_enemies_back() -> void:
+	WorldState.mark_defeated("res://a.tscn", &"e1")
+	PartyVitals.long_rest()
+	assert_false(WorldState.is_defeated("res://a.tscn", &"e1"))
+
+
 func test_short_rest_restores_half_and_is_limited() -> void:
 	var h := _humaid(12) # 60 HP, 12 Grit
 	PartyVitals.set_hp(h, 10)

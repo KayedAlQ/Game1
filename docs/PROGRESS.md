@@ -59,6 +59,7 @@
   Grit), long rest = back to town or sleep at home (full, next day). Save schema v5 (delve). 196 tests.
   Playtest 5 (Kayed): rests confirmed working. Ally targeting (Date Cake) was unreadable → camera turns to face the
   party, prompt line "Date Cake → Mahra (HP x/y)", target's panel outlined green with ». 197 tests.
+  Kayed: beaten enemies come back after a long rest (WorldState.respawn_all). 198 tests.
 
 ## Next
 - Kayed: follow docs/TOOLING.md §2 on the PC and confirm the Blender/Godot MCP tests pass.

@@ -5,7 +5,7 @@ extends RefCounted
 ##   SHORT REST — at a dungeon safe spot, SHORT_RESTS_PER_DELVE per trip down the Well;
 ##                each restores SHORT_REST_FRACTION of every member's max HP and Grit.
 ##   LONG REST  — going back to town (or sleeping at home): everything full, short rests reset,
-##                and a day passes.
+##                a day passes, and beaten field enemies come back.
 ## Saved in GameState.data["vitals"] ({id → {"hp", "grit"}}, missing = full; schema v3) and
 ## GameState.data["delve"] ({"short_rests_left"}; schema v5).
 
@@ -79,6 +79,7 @@ static func short_rest(members: Array[CharacterDef] = party()) -> bool:
 static func long_rest() -> void:
 	(GameState.data["vitals"] as Dictionary).clear()
 	GameState.data["delve"]["short_rests_left"] = SHORT_RESTS_PER_DELVE
+	WorldState.respawn_all()
 	var cal: Dictionary = GameState.data["calendar"]
 	cal["day"] = int(cal.get("day", 1)) + 1
 	cal["slot"] = "morning"
