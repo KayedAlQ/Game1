@@ -24,6 +24,12 @@ var _return_point: Vector3
 var _return_yaw: float
 var _fade: ColorRect
 var _busy: bool = false
+var _tween: Tween
+
+
+func _exit_tree() -> void:
+	if _tween and _tween.is_valid():
+		_tween.kill()
 
 
 func origin() -> Vector3:
@@ -79,12 +85,21 @@ func set_return(p: Vector3, yaw: float) -> void:
 	_return_yaw = yaw
 
 
+## Moves Humaid through the door under the field's travel lock (M08 review #3): refused while
+## anything else owns him; if a hand-off takes over mid-fade, he is not moved and not given back.
 func _move(h: HumaidController, to: Vector3, yaw: float, done: Callable) -> void:
+	var field := get_parent() as DungeonField
+	if field and not field.begin_travel(self):
+		return
+	if field == null:
+		h.input_enabled = false
 	_busy = true
-	h.input_enabled = false
-	var tw := create_tween()
+	_tween = create_tween()
+	var tw := _tween
 	tw.tween_property(_fade, "color:a", 1.0, FADE)
 	tw.tween_callback(func() -> void:
+		if field and field.travel_owner() != self:
+			return
 		h.global_position = to
 		h.velocity = Vector3.ZERO
 		(h.get_node("Visual") as Node3D).rotation.y = yaw
@@ -93,8 +108,13 @@ func _move(h: HumaidController, to: Vector3, yaw: float, done: Callable) -> void
 			h.camera_rig.snap_to_target())
 	tw.tween_property(_fade, "color:a", 0.0, FADE)
 	tw.tween_callback(func() -> void:
-		h.input_enabled = true
 		_busy = false
+		if field:
+			if field.travel_owner() != self:
+				return # superseded: whoever took over owns Humaid now
+			field.end_travel(self)
+		else:
+			h.input_enabled = true
 		done.call())
 
 

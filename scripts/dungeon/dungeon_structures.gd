@@ -35,11 +35,13 @@ static func ladder(layout: DungeonLayout, bottom: Vector2i, top: Vector2i) -> La
 	return l
 
 
-static func bridge(layout: DungeonLayout, a: Vector2i, b: Vector2i) -> Node3D:
-	var d: Vector2i = (b - a).sign()
-	if d == Vector2i.ZERO:
-		d = Vector2i(0, 1)
-	var h: float = float(layout.cells[a - d]["h"]) if layout.cells.has(a - d) else 0.0
+## A deck between floor ends f and t (canonical bridge id): direction and height come from them,
+## so a one-cell bridge keeps both (M08 review #4).
+static func bridge(layout: DungeonLayout, f: Vector2i, t: Vector2i) -> Node3D:
+	var d: Vector2i = (t - f).sign()
+	var a: Vector2i = f + d
+	var b: Vector2i = t - d
+	var h: float = float(layout.cells[f]["h"]) if layout.cells.has(f) else 0.0
 	var n: int = maxi(absi(b.x - a.x), absi(b.y - a.y)) + 1
 	var length: float = n * DungeonLayout.CELL
 	var along := Vector3(absf(d.x), 0, absf(d.y))

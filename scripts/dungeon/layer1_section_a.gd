@@ -30,6 +30,7 @@ var _buildables: Dictionary = {} ## build id → Buildable
 var _structures: Dictionary = {} ## placement id → Node3D
 var _materials: Label
 var _world: Node3D
+var _rails: Dictionary = {} ## rail key → rail body (a new ladder removes its rail)
 var _potter_line: int = 0
 
 
@@ -39,7 +40,14 @@ func _build_world() -> void:
 	world.name = "World"
 	add_child(world)
 	_world = world
-	DungeonKit.build(layout, world)
+	# Saved placements are untrusted: validated and canonicalised BEFORE any geometry, so a ladder
+	# can open its rail and nothing invalid is ever spawned (M08 review #1).
+	var saved: Array = []
+	for id: StringName in WorldState.built_in(scene_file_path):
+		if DungeonLayout.placement_kind(String(id)) != "":
+			saved.append(String(id))
+	var placements: Array[String] = layout.apply_placements(saved)
+	_rails = DungeonKit.build(layout, world)
 	_add_brace(world)
 	_add_exit(world)
 	_add_coffee_house(world)
@@ -51,11 +59,6 @@ func _build_world() -> void:
 	_add_sketch(world, "shelter", Vector3(L.PEOPLE_ROOM.end.x - 2.0, 1.0, L.PEOPLE_ROOM.end.y - 1.6)) # by the doorway
 	_add_sketch(world, "pit", L.NEST_CHEST + Vector3(3.0, 1.0, 1.0))
 	_add_sketch(world, "store", L.LOFT_CHEST + Vector3(2.5, 1.0, 1.5))
-	var placements: Array = []
-	for id: StringName in WorldState.built_in(scene_file_path):
-		if DungeonLayout.placement_kind(String(id)) != "":
-			placements.append(String(id))
-	layout.apply_placements(placements)
 	for id: String in placements:
 		_spawn_structure(id, false)
 	build_mode = BuildMode.new()
@@ -65,7 +68,6 @@ func _build_world() -> void:
 	add_child(build_mode)
 	build_mode.message.connect(show_message)
 	build_mode.placed.connect(func(id: String) -> void:
-		layout.apply_placements([id])
 		_spawn_structure(id, true)
 		_refresh_materials())
 	_add_supplies(world)
@@ -132,6 +134,11 @@ func _spawn_structure(id: String, animate: bool) -> void:
 	var node: Node3D = DungeonStructures.make(layout, id)
 	if node == null:
 		return
+	if DungeonLayout.placement_kind(id) == "ladder":
+		var p: Dictionary = DungeonLayout.parse_placement(id)
+		var rail: Node = _rails.get(DungeonLayout.rail_key(p["b"], p["a"] - p["b"]))
+		if rail and is_instance_valid(rail):
+			rail.queue_free() # the ladder replaces this stretch of rail (M08 review #5)
 	_world.add_child(node)
 	_structures[id] = node
 	if DungeonLayout.is_room_kind(DungeonLayout.placement_kind(id)):

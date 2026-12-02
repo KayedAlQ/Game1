@@ -14,7 +14,7 @@ extends RefCounted
 
 const BRACE: StringName = &"l1a_brace" ## the canal rubble (a fixed site: rubble is where it is)
 ## Free-building examples the tests use (build mode can place these and many others).
-const SHORTCUT_BRIDGE: String = "bridge@0,-6>0,-4" ## over the junction chasm
+const SHORTCUT_BRIDGE: String = "bridge@0,-7>0,-3" ## over the junction chasm (ledge ↔ junction)
 const SHORTCUT_LADDER: String = "ladder@5,-3>4,-3" ## canal wall up into the junction
 
 ## Fun rooms (M08 playtest): the old coffee house (design), a lost potter (people), a crawler

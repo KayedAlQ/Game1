@@ -27,9 +27,10 @@ const ROPE_COLOR: int = 5 ## brass/straw
 const RUBBLE_COLOR: int = 10 ## charcoal
 
 
-## Builds floors, rock, stairs and rails of `layout` under `parent`. Returns the number of pieces.
-static func build(layout: DungeonLayout, parent: Node3D) -> int:
-	var count: int = 0
+## Builds floors, rock, stairs and rails of `layout` under `parent`. Returns the rail bodies by
+## DungeonLayout.rail_key (a ladder built later opens its rail). Rails already opened are skipped.
+static func build(layout: DungeonLayout, parent: Node3D) -> Dictionary:
+	var rails: Dictionary = {}
 	# Floors, merged per height.
 	var by_height: Dictionary = {}
 	for c: Vector2i in layout.cells:
@@ -41,7 +42,6 @@ static func build(layout: DungeonLayout, parent: Node3D) -> int:
 	for h: float in by_height:
 		for r: Rect2i in merge_rects(by_height[h]):
 			slab(parent, "Floor", r, BOTTOM, h, FLOOR_COLOR)
-			count += 1
 	# Rock: everything else inside the bounds, one ring wider.
 	var b: Rect2i = layout.bounds().grow(1)
 	var rock: Dictionary = {}
@@ -52,23 +52,23 @@ static func build(layout: DungeonLayout, parent: Node3D) -> int:
 				rock[c] = true
 	for r: Rect2i in merge_rects(rock):
 		slab(parent, "Rock", r, BOTTOM, WALL_TOP, ROCK_COLOR)
-		count += 1
 	# Stairs.
 	for c: Vector2i in layout.cells:
 		if layout.kind(c) == DungeonLayout.Kind.STAIR:
 			stair_cell(parent, c, layout.cells[c])
-			count += 1
 	# Rails.
 	for rail: Dictionary in layout.rails:
 		var cell: Vector2i = rail["cell"]
 		var side: Vector2i = rail["side"]
+		var key: String = DungeonLayout.rail_key(cell, side)
+		if layout.opened_rails.has(key):
+			continue # a ladder stands here (M08 review #5)
 		var h: float = float(layout.cells[cell]["h"]) if layout.cells.has(cell) else 0.0
 		var center: Vector3 = DungeonLayout.center_of(cell, h + RAIL_HEIGHT * 0.5) \
 			+ Vector3(side.x, 0, side.y) * (C * 0.5 - 0.15)
 		var size := Vector3(0.3, RAIL_HEIGHT, C) if side.x != 0 else Vector3(C, RAIL_HEIGHT, 0.3)
-		box(parent, "Rail", center, size, ROCK_COLOR, true, true)
-		count += 1
-	return count
+		rails[key] = box(parent, "Rail", center, size, ROCK_COLOR, true, true)
+	return rails
 
 
 ## Greedy merge of a set of cells ({Vector2i → true}) into rectangles (grid units).

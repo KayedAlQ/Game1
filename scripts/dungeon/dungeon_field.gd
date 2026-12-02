@@ -30,13 +30,18 @@ var _handoff: bool = false
 var _engaged_foe: FieldEnemy
 var _safe_spot: SafeSpot
 var _last_safe_ground: Vector3 = Vector3.INF
-var _arrival: Vector3 ## where Humaid stood when the scene became ready (fall-guard fallback)
+var _arrival: Vector3 = Vector3.INF ## a SAFE pose from when the scene became ready (fall fallback)
+var _authored_spawn: Vector3 ## Humaid's spawn as placed in the scene (the last-resort fallback)
+## Who is moving Humaid right now (a pocket-room door, a ladder). One owner at a time; a battle or
+## scene hand-off supersedes it (M08 review #3).
+var _travel_owner: Object = null
 
 @onready var _humaid: HumaidController = %Humaid
 @onready var _message: Label = %MessageLabel
 
 
 func _ready() -> void:
+	_authored_spawn = (get_node("%Humaid") as Node3D).position
 	# Layer 1 look: the town of a generation ago, sunk and rotting → town materials, half-withered
 	# (ART_STYLE: dungeons dark and desaturated, one accent: the crawlers' pale eyes).
 	ToonMaterial.set_group_withered(GROUP, 0.55)
@@ -77,7 +82,8 @@ func _ready() -> void:
 			show_message("Victory!")
 		elif ret.get("loaded", false):
 			show_message("Loaded.")
-	_arrival = _humaid.global_position
+	if _pose_is_safe(_humaid.global_position):
+		_arrival = _humaid.global_position
 	# Checkpoint only AFTER Humaid is placed; it also waits out the fade (M07 review #6).
 	if auto_route:
 		Calendar.ensure_rewind_point()
@@ -120,15 +126,65 @@ func _ground_below(p: Vector3) -> bool:
 	return not get_world_3d().direct_space_state.intersect_ray(q).is_empty()
 
 
+## Ground below AND room for Humaid's capsule (M08 review #6).
+func _pose_is_safe(p: Vector3) -> bool:
+	if not _ground_below(p):
+		return false
+	var cs := _humaid.get_node_or_null("CollisionShape3D") as CollisionShape3D
+	var cap := cs.shape as CapsuleShape3D if cs else null
+	if cap == null:
+		return true
+	var q := PhysicsShapeQueryParameters3D.new()
+	var probe := CapsuleShape3D.new()
+	probe.radius = cap.radius * 0.95
+	probe.height = cap.height * 0.95
+	q.shape = probe
+	q.transform = Transform3D(Basis(), p + Vector3.UP * (cap.height * 0.5 + 0.08))
+	q.collision_mask = 1
+	q.exclude = [_humaid.get_rid()]
+	return get_world_3d().direct_space_state.intersect_shape(q, 1).is_empty()
+
+
+# --- travel ownership (M08 review #3) ------------------------------------------------------
+
+## Takes control of Humaid for a move (room door, ladder). False if anything else owns him.
+func begin_travel(owner: Object) -> bool:
+	if is_busy():
+		return false
+	_travel_owner = owner
+	_humaid.input_enabled = false
+	_humaid.clear_move_input()
+	return true
+
+
+## Gives control back, but only if `owner` still has it (a hand-off may have taken over).
+func end_travel(owner: Object) -> void:
+	if _travel_owner != owner:
+		return
+	_travel_owner = null
+	if not _handoff:
+		_humaid.input_enabled = true
+
+
+func travel_owner() -> Object:
+	return _travel_owner
+
+
+## True while anything owns Humaid: a hand-off, a move, or a scene transition.
+func is_busy() -> bool:
+	return _handoff or _travel_owner != null or SceneRouter.is_transitioning()
+
+
 ## Fall guard: pits put Humaid back on the last ground he stood on (no damage, a short message).
 func _physics_process(_delta: float) -> void:
-	if _humaid == null or _handoff:
+	if _humaid == null or _handoff or _travel_owner != null:
 		return
-	if _humaid.is_on_floor() and _ground_below(_humaid.global_position):
+	if _humaid.is_on_floor() and _pose_is_safe(_humaid.global_position):
 		_last_safe_ground = _humaid.global_position
 	elif _humaid.global_position.y < FALL_LIMIT:
 		# Never stood anywhere yet? Back to where he arrived.
-		var back: Vector3 = _last_safe_ground if _last_safe_ground.is_finite() else _arrival
+		var back: Vector3 = _last_safe_ground if _last_safe_ground.is_finite() \
+			else (_arrival if _arrival.is_finite() else _authored_spawn)
 		_humaid.global_position = back + Vector3.UP * 0.1
 		_humaid.velocity = Vector3.ZERO
 		_humaid.reset_physics_interpolation()
@@ -165,7 +221,7 @@ func humaid() -> HumaidController:
 func _unhandled_input(event: InputEvent) -> void:
 	if pause_menu.is_open() or (_safe_spot and _safe_spot.menu.is_open()) or _any_menu_open():
 		return
-	if _handoff or SceneRouter.is_transitioning():
+	if is_busy():
 		return
 	if event is InputEventKey and event.pressed and not event.echo and InputMode.is_explore():
 		var key: Key = (event as InputEventKey).physical_keycode
@@ -207,6 +263,7 @@ func is_in_handoff() -> bool:
 
 func _begin_handoff() -> void:
 	_handoff = true
+	_travel_owner = null # a hand-off supersedes any move in progress
 	_humaid.input_enabled = false
 	_humaid.clear_move_input()
 	for e: FieldEnemy in enemies():
@@ -247,8 +304,8 @@ func _on_state_loaded() -> void:
 
 
 func _on_engaged(foe: FieldEnemy, opening: StringName) -> void:
-	if _battle_started or _handoff:
-		foe.release_engagement() # another hand-off owns the field; this one never happened
+	if _battle_started or _handoff or _travel_owner != null:
+		foe.release_engagement() # someone else owns Humaid right now; this contact never happened
 		return
 	if opening == &"rout":
 		_rout(foe)

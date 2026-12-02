@@ -40,6 +40,8 @@ var _mode_token: int = 0
 
 
 func _ready() -> void:
+	# The menu pauses the tree, so this node must keep handling Esc / [B] while paused (M08 review #2).
+	process_mode = Node.PROCESS_MODE_ALWAYS
 	_build_ui()
 
 
@@ -60,10 +62,7 @@ func def_for(kind: String) -> BuildableDef:
 
 
 func has_room(kind: String) -> bool:
-	for id: String in WorldState.built_in(field.scene_file_path):
-		if DungeonLayout.placement_kind(id) == kind:
-			return true
-	return false
+	return layout.has_room(kind)
 
 
 func has_safe_room() -> bool:
@@ -100,13 +99,18 @@ func close_menu() -> void:
 	_release()
 
 
-## Starts placing `kind` (also the test hook).
-func begin(kind: String) -> void:
+## Starts placing `kind` (also the test hook). Refused when the kind isn't available.
+func begin(kind: String) -> bool:
 	close_menu()
+	var why: String = why_not(kind)
+	if why != "" or field.is_busy():
+		message.emit("Can't build that: %s." % (why if why != "" else "not right now"))
+		return false
 	_kind = kind
 	_spot = {}
 	field.humaid().action_override = confirm
 	_update(true)
+	return true
 
 
 func cancel() -> void:
@@ -116,24 +120,43 @@ func cancel() -> void:
 	_spot = {}
 	_clear_ghost()
 	_hint.visible = false
-	if field.humaid().action_override == confirm:
-		field.humaid().action_override = Callable()
+	var h: HumaidController = field.humaid() if field else null
+	if h and is_instance_valid(h) and h.action_override == confirm:
+		h.action_override = Callable()
 
 
-## Builds at the current spot. True if built.
+## Builds at the spot Humaid is facing NOW. Everything is rechecked here (blueprint, one room per
+## kind, occupancy, his pose, hand-offs), the structure is prepared BEFORE payment, and only a
+## successful payment is recorded (M08 review #7). True if built.
 func confirm() -> bool:
 	if not is_placing():
 		return false
-	if _spot.is_empty():
+	if field.is_busy():
+		return false
+	var why: String = why_not(_kind)
+	if why != "":
+		message.emit("Can't build that: %s." % why)
+		cancel()
+		return false
+	var h: HumaidController = field.humaid()
+	var spot: Dictionary = layout.choose_spot(_kind, h.global_position, h.facing())
+	if spot.is_empty() or not layout.can_place(spot["id"]):
 		message.emit(_hint_none())
 		return false
-	var d: BuildableDef = def_for(_kind)
-	var miss: Dictionary = BuildRules.missing(d.cost)
-	if not miss.is_empty():
-		message.emit("You need %s more." % BuildRules.cost_text(miss))
+	var id: String = layout.canonical_placement(spot["id"])
+	var probe: Node3D = DungeonStructures.make(layout, id)
+	if probe == null:
 		return false
-	BuildRules.pay(d.cost)
-	var id: String = _spot["id"]
+	probe.free()
+	var d: BuildableDef = def_for(_kind)
+	if not BuildRules.pay(d.cost):
+		message.emit("You need %s more." % BuildRules.cost_text(BuildRules.missing(d.cost)))
+		return false
+	var accepted: Array[String] = layout.apply_placements([id])
+	if accepted.is_empty(): # can't happen after can_place; never keep the materials if it does
+		for item: Variant in d.cost:
+			Inventory.add(String(item), int(d.cost[item]))
+		return false
 	WorldState.mark_built(field.scene_file_path, StringName(id))
 	message.emit(d.done_text)
 	cancel()
@@ -142,7 +165,7 @@ func confirm() -> bool:
 
 
 func _physics_process(_delta: float) -> void:
-	if is_placing():
+	if is_placing() and not get_tree().paused:
 		_update(false)
 
 
@@ -187,12 +210,14 @@ func _unhandled_input(event: InputEvent) -> void:
 		get_viewport().set_input_as_handled()
 		cancel()
 		return
-	if event.is_action_pressed("build") and InputMode.is_explore() and field.humaid().input_enabled:
+	if event.is_action_pressed("build") and InputMode.is_explore() and field.humaid().input_enabled \
+			and not get_tree().paused and not field.is_busy():
 		get_viewport().set_input_as_handled()
 		open_menu()
 
 
 func _exit_tree() -> void:
+	cancel() # never leave the action override or a ghost behind
 	_release()
 
 

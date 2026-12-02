@@ -100,7 +100,7 @@ func test_bridge_spots_span_one_to_three_pit_cells_between_level_floors() -> voi
 	l.add_floor(8, 0, 10, 2, 0.0)
 	var spots := l.bridge_spots()
 	assert_eq(spots.size(), 1, "one 3-cell bridge (found from both ends, kept once)")
-	assert_eq(spots[0]["id"], "bridge@1,0>3,0")
+	assert_eq(spots[0]["id"], "bridge@0,0>4,0", "stored by its floor ends")
 	var wide := DungeonLayout.new()
 	wide.add_floor(0, 0, 2, 2, 0.0)
 	wide.add_pit(2, 0, 10, 2)

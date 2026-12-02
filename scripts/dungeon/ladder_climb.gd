@@ -50,8 +50,12 @@ func is_climbing() -> bool:
 func climb(h: HumaidController, up: bool) -> bool:
 	if _climbing or h == null:
 		return false
+	var field: DungeonField = _field()
+	if field and not field.begin_travel(self):
+		return false # someone else owns Humaid (M08 review #3/#5)
+	if field == null:
+		h.input_enabled = false
 	_climbing = true
-	h.input_enabled = false
 	h.set_physics_process(false)
 	var from: Vector3 = h.global_position
 	var mid: Vector3 = to_global(face) + Vector3(0, (top.y if up else foot.y), 0)
@@ -62,12 +66,22 @@ func climb(h: HumaidController, up: bool) -> bool:
 	tw.tween_property(h, "global_position", to, CLIMB_TIME * 0.2)
 	tw.tween_callback(func() -> void:
 		h.velocity = Vector3.ZERO
-		h.set_physics_process(true)
-		h.input_enabled = true
+		h.set_physics_process(true) # always: physics must come back even if superseded
 		h.reset_physics_interpolation()
 		_climbing = false
+		if field:
+			field.end_travel(self)
+		else:
+			h.input_enabled = true
 		climbed.emit(up))
 	return true
+
+
+func _field() -> DungeonField:
+	var n: Node = get_parent()
+	while n and not (n is DungeonField):
+		n = n.get_parent()
+	return n as DungeonField
 
 
 func _add_point(node_name: String, pos: Vector3, label: String, up: bool) -> void:
