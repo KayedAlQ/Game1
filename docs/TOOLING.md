@@ -133,3 +133,15 @@ Provisional; finalised in MASTER_PLAN.
 - Target 60 fps at 1080p: under about 150k visible tris, under 500 draw calls, shadows from 1 directional light, 2048 shadow atlas.
 - Outlines: inverted-hull on characters and key props only; terrain stays flat-shaded.
 - Textures: 256–512 px palette/gradient atlases, no PBR maps.
+
+
+## 4. Asset pipeline tools (Claude Code skills in `.claude/skills/`, added 2026-12-02)
+| Tool | Where | Status | Skill |
+|---|---|---|---|
+| Blender MCP | Kayed's PC | set up per §2.2 | `blender-mcp` |
+| GarmentCode / pygarment | cloud + PC | ✅ verified in cloud (numpy 2.1.x pin, repo checkout) | `garmentcode` |
+| QRemeshify (QuadWild Bi-MDF) | Kayed's PC (Windows-tested) | to install in Blender | `qremeshify` |
+| BlenderProc | cloud + PC | ✅ quickstart rendered in cloud (own Blender 4.2.1; `--no-deps` install on Py 3.13) | `blenderproc` |
+| OpenCV | cloud + PC | ✅ `opencv-python-headless` in cloud | `opencv` |
+
+Cloud installs are temporary: each skill lists the exact commands to reinstall in a new session.
