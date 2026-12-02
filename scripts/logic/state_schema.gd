@@ -61,8 +61,8 @@ static func validate(state: Variant) -> String:
 		return "calendar.day must be a whole number ≥ 1"
 	if typeof(cal.get("slot")) != TYPE_STRING or not (StringName(cal["slot"]) in CalendarRules.SLOTS):
 		return "calendar.slot must be morning, afternoon, evening or night"
-	if typeof(cal.get("chapter")) != TYPE_STRING or not String(cal["chapter"]).is_valid_identifier():
-		return "calendar.chapter must be a chapter id"
+	if typeof(cal.get("chapter")) != TYPE_STRING or not Chapters.exists(String(cal["chapter"])):
+		return "calendar.chapter must be a known chapter"
 	var player_problem: String = _validate_player(state["player"])
 	if player_problem != "":
 		return player_problem

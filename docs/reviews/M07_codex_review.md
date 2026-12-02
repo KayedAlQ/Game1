@@ -1,0 +1,18 @@
+# M07 Codex review: results & resolution (2026-12-02)
+
+Reviewer: Codex (cloud), commit `2d50166`. 244 tests + 8 smoke scenes + flow passed; screenshots
+skipped (no Xvfb). Codex reproduced #1, #2, #4, #5, #7. Claude verified every finding against the
+code, wrote regression tests, then fixed. 244 → 262 tests.
+
+| # | Finding (severity) | Verdict | Resolution |
+|---|---|---|---|
+| 1 | Rewind reports OK without getting the player back (busy router) (high) | **Valid, reproduced** | `rewind()` checks the router is free and the checkpoint is valid BEFORE loading; returns ERR_BUSY / ERR_FILE_NOT_FOUND without touching state; the game-over UI shows each case and disables the button once on the way. Tests |
+| 2 | Slot 0 can hold an unusable/unrelated checkpoint; offer checks only the primary file (high) | **Valid, reproduced** | `SaveService.peek(slot)` = exactly what load would apply (primary → staging → backup). A checkpoint is offered only if peek is valid, from the CURRENT chapter and not overdue; `autosave()` refuses when the moon is missed/overdue or a hand-off is in flight (`can_checkpoint`). Tests (overdue, wrong chapter, backup-only) |
+| 3 | Missed moon repeatable; clears unrelated hand-offs; reason lingers (medium) | Valid | The miss is **latched**: all time changes refuse until a rewind/load; `moon_missed` fires once. `SceneRouter.force_to()` is the explicit terminal transition (cancels a fade/hand-off on purpose). The reason is consumed by the game-over scene (`take_game_over_reason`). Tests |
+| 4 | Montage saves the last day, not the week boundary; a skip into a miss saves nothing (medium) | **Valid, reproduced** | `skip_days` goes one day at a time through the single time path, so the checkpoint is written ON the boundary (day 8, day 43) and survives a later miss. Tests |
+| 5 | Sleep and montage emit signals in different orders; listeners run before the deadline (medium) | **Valid, reproduced** | One path `_move_to`: deadline decided first (a miss sends no gameplay signals), then `day_advanced` → `slot_changed`, never a no-op `slot_changed`. Tests (order, no listener on the missed day) |
+| 6 | Dungeon checkpoints the entrance before restoring the saved position (medium) | Valid | `ensure_rewind_point()` runs after placement and waits for the fade to finish (`transition_finished`). Test |
+| 7 | Unknown chapter id = two chapter identities (medium) | **Valid, reproduced** | `Chapters` registry; the schema accepts only registered ids; deadline and completion flag both use the registry id. Test |
+| 8 | Calendar test changes real progress and can write the real rewind slot; fake slot signals (medium) | Valid | Calendar test is a **sandbox**: real state and save folder set aside on entry, restored on exit; its own checkpoints in a throwaway folder; missed moon shows an in-scene panel that rewinds within the sandbox; debug jump goes through `Calendar.debug_jump_to`; no fake signals. Tests |
+| 9 | HUD misses "task done"; moon orientation wrong across cycles (low) | Valid | HUD refreshes on `flag_set`; waxing/waning derived from the same lunar age as the illumination (`CalendarRules.moon_waxing`). Tests |
+| 10 | Tests skip the real transition; missing fixtures (medium) | Valid | Added: busy-router rewind, terminal transition over a pending battle (real fades via `simulate_fades`), backup-only and wrong-chapter checkpoints, exact week boundary, skip into a miss, latch, signal order, v0–v5 → v6 upgrades validated, sandbox isolation, HUD on task done, reason consumed, dungeon checkpoint position. Scene-replacing tests with `navigate = true` are not possible inside GUT (they would replace the test runner), so the real tweens run with `simulate_fades`. |

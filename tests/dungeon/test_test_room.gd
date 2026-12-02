@@ -167,3 +167,25 @@ func test_refused_battle_gives_control_back() -> void:
 	assert_true(h.input_enabled, "control returned")
 	assert_false(room.is_in_handoff())
 	assert_false(e.is_engaged(), "the enemy can engage again later")
+
+
+func test_checkpoint_records_the_restored_position_not_the_entrance() -> void:
+	# M07 review #6: arriving by a load with no checkpoint yet used to save the default spawn.
+	GameState.reset()
+	SaveService.save_dir = "user://test_saves_room_checkpoint"
+	Calendar.clear_failure()
+	GameState.data["player"] = {"scene": ROOM_PATH, "position": [4.0, 0.05, -3.0], "yaw": 0.0}
+	assert_eq(SceneRouter.resume_saved(), &"resumed")
+	var room: Node = ROOM.instantiate() # auto_route on: it makes the checkpoint itself
+	add_child_autofree(room)
+	await wait_physics_frames(3)
+	var st: Dictionary = SaveService.peek(SaveService.AUTOSAVE_SLOT)
+	assert_false(st.is_empty(), "a checkpoint was made")
+	var pos: Array = st["player"]["position"] if not st.is_empty() else [0, 0, 0]
+	assert_almost_eq(float(pos[0]), 4.0, 0.2, "where Humaid was placed")
+	assert_almost_eq(float(pos[2]), -3.0, 0.2)
+	for f in DirAccess.get_files_at(SaveService.save_dir):
+		DirAccess.remove_absolute(SaveService.save_dir + "/" + f)
+	DirAccess.remove_absolute(SaveService.save_dir)
+	SaveService.save_dir = SaveService.DEFAULT_DIR
+	GameState.reset()

@@ -102,14 +102,30 @@ func save(slot: int, thumbnail: Image = null) -> Error:
 	return OK
 
 
-func load(slot: int) -> Error:
-	_last_error = ""
-	_last_warning = ""
+## The state `load(slot)` WOULD apply (same candidates, same order, same checks), without
+## touching GameState. {} if no candidate is usable. Used to vet a checkpoint before loading it.
+func peek(slot: int) -> Dictionary:
+	for c: Dictionary in _load_candidates(slot):
+		if FileAccess.file_exists(c["path"]):
+			var decoded: Dictionary = _decode_file(c["path"])
+			if decoded["status"] == "ok":
+				return decoded["state"]
+	return {}
+
+
+func _load_candidates(slot: int) -> Array[Dictionary]:
 	var path: String = slot_path(slot)
 	var candidates: Array[Dictionary] = [{"path": path, "label": ""}]
 	for staged: String in _staged_files(slot):
 		candidates.append({"path": staged, "label": "an unfinished save"})
 	candidates.append({"path": path + ".bak", "label": "the backup"})
+	return candidates
+
+
+func load(slot: int) -> Error:
+	_last_error = ""
+	_last_warning = ""
+	var candidates: Array[Dictionary] = _load_candidates(slot)
 	var found_any: bool = false
 	var first_problem: Dictionary = {}
 	for c: Dictionary in candidates:

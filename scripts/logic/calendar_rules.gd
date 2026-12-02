@@ -88,10 +88,20 @@ static func slot_cost(activity: StringName) -> int:
 	return int(COST.get(activity, 0))
 
 
+## Days since the last new moon (0 … SYNODIC); full (SYNODIC/2) exactly on `moon_day`.
+static func moon_age(day: int, moon_day: int) -> float:
+	return fposmod(SYNODIC * 0.5 - float(moon_day - day), SYNODIC)
+
+
 ## 0 = new moon … 1 = full; full exactly on `moon_day`.
 static func moon_illumination(day: int, moon_day: int) -> float:
-	var age: float = fposmod(SYNODIC * 0.5 - float(moon_day - day), SYNODIC)
-	return (1.0 - cos(TAU * age / SYNODIC)) * 0.5
+	return (1.0 - cos(TAU * moon_age(day, moon_day) / SYNODIC)) * 0.5
+
+
+## Growing (new → full) or shrinking (full → new): from the SAME age as the illumination
+## (M07 review #9: it used "before the deadline" and drew a waning moon as waxing).
+static func moon_waxing(day: int, moon_day: int) -> bool:
+	return moon_age(day, moon_day) < SYNODIC * 0.5
 
 
 ## True once the night of the full moon has passed without the chapter's task done.

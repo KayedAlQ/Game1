@@ -21,6 +21,7 @@ const TOWN_SCENE: String = "res://scenes/main/courtyard_test.tscn"
 const FADE_TIME: float = 0.25
 
 signal transition_failed(scene_path: String)
+signal transition_finished(scene_path: String) ## the fade-in after a scene change completed
 
 ## Scenes a save may point at (resume_saved maps anything else to town).
 const FIELD_SCENES: PackedStringArray = [
@@ -90,8 +91,22 @@ func fade_to(scene_path: String) -> bool:
 	_transition.tween_property(_fade, "color:a", 1.0, FADE_TIME)
 	_transition.tween_callback(func() -> void: _arrive(scene_path))
 	_transition.tween_property(_fade, "color:a", 0.0, FADE_TIME)
-	_transition.tween_callback(func() -> void: _busy = false)
+	_transition.tween_callback(func() -> void:
+		_busy = false
+		transition_finished.emit(scene_path))
 	return true
+
+
+## TERMINAL transition (game over): the one exception to "one transition at a time". Cancels any
+## transition in flight and any pending hand-off, then goes to `scene_path` (M07 review #3).
+func force_to(scene_path: String) -> bool:
+	if _transition and _transition.is_valid():
+		_transition.kill()
+	_transition = null
+	_busy = false
+	_pending_battle = {}
+	_pending_return = {}
+	return fade_to(scene_path)
 
 
 func _arrive(scene_path: String) -> bool:

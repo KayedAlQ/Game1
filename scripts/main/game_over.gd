@@ -1,5 +1,5 @@
 extends Control
-## Game over (M06 → M07). Why it happened comes from Calendar.game_over_reason:
+## Game over (M06 → M07). Why it happened comes from Calendar.take_game_over_reason() (consumed):
 ##   &"moon"   — the full moon passed with the chapter's task undone (GDD §5);
 ##   &"defeat" — the party fell in battle.
 ## "Wake at the start of the week" rewinds to the weekly autosave (Calendar.rewind); "Back to
@@ -15,7 +15,8 @@ var _status: Label
 
 
 func _ready() -> void:
-	var reason: StringName = Calendar.game_over_reason if TEXT.has(Calendar.game_over_reason) else &"defeat"
+	var taken: StringName = Calendar.take_game_over_reason()
+	var reason: StringName = taken if TEXT.has(taken) else &"defeat"
 	(%Title as Label).text = TEXT[reason][0]
 	(%Body as Label).text = TEXT[reason][1]
 	var rewind := %RewindButton as Button
@@ -33,5 +34,14 @@ func rewind_button() -> Button:
 
 
 func _on_rewind() -> void:
-	if Calendar.rewind() != OK:
-		(%Body as Label).text = "The week's memory is lost: " + SaveService.last_error()
+	var err: Error = Calendar.rewind()
+	match err:
+		OK:
+			(%RewindButton as Button).disabled = true # on the way; never twice
+		ERR_BUSY:
+			(%Body as Label).text = "Not yet... try again in a moment."
+		ERR_FILE_NOT_FOUND:
+			(%Body as Label).text = "There is no start of the week to wake at."
+			(%RewindButton as Button).visible = false
+		_:
+			(%Body as Label).text = "The week's memory is lost: " + SaveService.last_error()

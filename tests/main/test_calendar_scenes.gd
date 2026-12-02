@@ -13,6 +13,7 @@ func before_each() -> void:
 	SceneRouter.navigate = false
 	SceneRouter.clear_handoff()
 	Calendar.route_game_over = false
+	Calendar.clear_failure()
 
 
 func after_each() -> void:
@@ -24,7 +25,7 @@ func after_each() -> void:
 	SceneRouter.navigate = true
 	SceneRouter.clear_handoff()
 	Calendar.route_game_over = true
-	Calendar.game_over_reason = &""
+	Calendar.clear_failure()
 	get_tree().paused = false
 	GameState.reset()
 
@@ -75,7 +76,7 @@ func test_game_over_for_the_moon_offers_rewind_to_the_week() -> void:
 	GameState.data["calendar"]["day"] = 43
 	Calendar.autosave()
 	GameState.data["calendar"]["day"] = 46
-	Calendar.game_over_reason = &"moon"
+	Calendar.set_game_over_reason(&"moon")
 	var g: Control = GAME_OVER.instantiate()
 	add_child_autofree(g)
 	assert_eq((g.get_node("%Title") as Label).text, "The Well takes what it holds.")
@@ -131,3 +132,53 @@ func test_humaid_can_focus_the_well_and_go_down() -> void:
 	watch_signals(c)
 	h.do_action()
 	assert_signal_emitted(c, "well_entered")
+
+
+
+# --- M07 review --------------------------------------------------------------------------
+
+func test_calendar_test_is_a_sandbox() -> void:
+	GameState.data["calendar"]["day"] = 20
+	GameState.set_flag(&"real_progress", true)
+	var s: Node = CAL_TEST.instantiate()
+	s.set(&"auto_route", false)
+	add_child(s)
+	assert_eq(Calendar.day(), 1, "starts fresh")
+	assert_ne(SaveService.save_dir, DIR, "saves go to the sandbox")
+	(s.call(&"button", "Skip 7 days (montage)") as Button).pressed.emit()
+	(s.call(&"button", "Mark the moon's task done") as Button).pressed.emit()
+	s.free()
+	assert_eq(Calendar.day(), 20, "real day back")
+	assert_true(GameState.get_flag(&"real_progress", false), "real flags back")
+	assert_false(Calendar.is_moon_done(), "the sandbox's 'done' didn't leak")
+	assert_eq(SaveService.save_dir, DIR, "real save folder back")
+	assert_false(FileAccess.file_exists(SaveService.slot_path(SaveService.AUTOSAVE_SLOT)), "real rewind slot untouched")
+
+
+func test_calendar_test_missed_moon_shows_panel_and_rewinds_in_sandbox() -> void:
+	var s: Node = CAL_TEST.instantiate()
+	s.set(&"auto_route", false)
+	add_child_autofree(s)
+	(s.call(&"button", "Jump to 2 days before the moon") as Button).pressed.emit()
+	for i in 3:
+		(s.call(&"button", "Sleep until tomorrow") as Button).pressed.emit()
+	assert_true(s.call(&"game_over_shown"))
+	(s.call(&"rewind_button") as Button).pressed.emit()
+	assert_false(s.call(&"game_over_shown"))
+	assert_false(Calendar.has_failed())
+	assert_eq(Calendar.day(), 43, "woke at that week's start")
+
+
+func test_hud_refreshes_when_the_moon_task_is_done() -> void:
+	var s: Node = CAL_TEST.instantiate()
+	s.set(&"auto_route", false)
+	add_child_autofree(s)
+	Calendar.mark_moon_done() # no time change at all
+	assert_eq(_hud(s).moon_text(), "The moon's task is done")
+
+
+func test_game_over_reason_is_consumed_on_arrival() -> void:
+	Calendar.set_game_over_reason(&"moon")
+	var g: Control = GAME_OVER.instantiate()
+	add_child_autofree(g)
+	assert_eq(Calendar.take_game_over_reason(), &"", "consumed by the game-over scene")

@@ -46,8 +46,6 @@ func _ready() -> void:
 	EventBus.state_loaded.connect(_on_state_loaded)
 	SceneRouter.transition_failed.connect(_on_transition_failed)
 	add_child(CalendarHud.new())
-	if auto_route:
-		Calendar.ensure_rewind_point()
 	_message.modulate.a = 0.0
 	pause_menu = PauseMenu.new()
 	add_child(pause_menu)
@@ -73,6 +71,9 @@ func _ready() -> void:
 			show_message("Victory!")
 		elif ret.get("loaded", false):
 			show_message("Loaded.")
+	# Checkpoint only AFTER Humaid is placed; it also waits out the fade (M07 review #6).
+	if auto_route:
+		Calendar.ensure_rewind_point()
 
 
 func safe_spot() -> SafeSpot:

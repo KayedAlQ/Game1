@@ -1,7 +1,7 @@
 class_name CalendarHud
 extends CanvasLayer
 ## Calendar HUD (M07), top-right: date + slot, week (+ summer), moon icon + days to the full moon.
-## Reads Calendar.current(); refreshes on slot_changed / day_advanced / state_loaded.
+## Reads Calendar.current(); refreshes on slot_changed / day_advanced / state_loaded / flag_set.
 
 const MOON_SIZE: float = 44.0
 
@@ -18,6 +18,7 @@ func _ready() -> void:
 	EventBus.slot_changed.connect(func(_s: StringName) -> void: refresh())
 	EventBus.day_advanced.connect(func(_d: int) -> void: refresh())
 	EventBus.state_loaded.connect(refresh)
+	EventBus.flag_set.connect(func(_f: StringName, _v: Variant) -> void: refresh()) # moon task done
 	refresh()
 
 
@@ -39,7 +40,7 @@ func refresh() -> void:
 	_moon_label.add_theme_color_override("font_color",
 		Color(1.0, 0.55, 0.45) if left <= 3 and not c["moon_done"] else Color(0.92, 0.9, 0.82))
 	_moon.illumination = float(c["moon"])
-	_moon.waxing = left >= 0
+	_moon.waxing = bool(c["moon_waxing"])
 	_moon.queue_redraw()
 
 

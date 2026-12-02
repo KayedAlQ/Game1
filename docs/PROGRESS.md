@@ -70,6 +70,9 @@
   rewind), calendar HUD (date, slot, week, moon icon, countdown), Calendar test scene, "Go down the
   Well" in town, save schema v6. Fixed: town ignored a load made in another scene. 243 tests.
   Playtest 1: the Well could never be focused (focus point on the rim blocked line of sight). Fixed. 244 tests.
+  Codex review: 10 findings, all valid, all fixed (one time path with deadline-first + latch, vetted
+  checkpoints via SaveService.peek, safe rewind, terminal game-over transition, chapter registry,
+  sandboxed calendar test, HUD/moon fixes). See docs/reviews/M07_codex_review.md. 262 tests.
 
 ## Next
 - Kayed: follow docs/TOOLING.md §2 on the PC and confirm the Blender/Godot MCP tests pass.
@@ -80,7 +83,7 @@
 - Kayed: playtest M04 (pause menu save/load in the courtyard). Codex review done ✅.
 - M05 playtest ✅ + Codex review ✅.
 - M06 playtests ✅ + Codex review ✅ (fixes need a quick re-check by Kayed).
-- Kayed: playtest M07 (Calendar test + courtyard Well) + run `docs/reviews/M07_codex_prompt.md`.
+- M07 playtest ✅ + Codex review ✅.
 - Then **M08 · Dungeon kit** on "next".
 
 ## Known issues
