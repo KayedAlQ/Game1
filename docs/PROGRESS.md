@@ -74,6 +74,12 @@
   checkpoints via SaveService.peek, safe rewind, terminal game-over transition, chapter registry,
   sandboxed calendar test, HUD/moon fixes). See docs/reviews/M07_codex_review.md. 262 tests.
 
+- **M08 · Dungeon kit & building shortcuts (2026-12-02):** DungeonField base (from the test room),
+  DungeonLayout (2 m grid data + path checks), DungeonKit v0, Buildable (ghost, cost, permanent),
+  ladder/bridge/brace/rest spot, Layer 1 section A (long way round; bridge and ladder shortcuts proven
+  shorter: 108 m → 60 m / 80 m), rope up the Well, fall guard, inventory + build rules, save v7
+  (world.built). Courtyard Well → Layer 1. 284 tests.
+
 ## Next
 - Kayed: follow docs/TOOLING.md §2 on the PC and confirm the Blender/Godot MCP tests pass.
 - Decide on image generation (provider + key), see TOOLING.md §3.
@@ -84,7 +90,8 @@
 - M05 playtest ✅ + Codex review ✅.
 - M06 playtests ✅ + Codex review ✅ (fixes need a quick re-check by Kayed).
 - M07 playtest ✅ + Codex review ✅.
-- Then **M08 · Dungeon kit** on "next".
+- Kayed: playtest M08 (Layer 1 test) + run `docs/reviews/M08_codex_prompt.md`.
+- Then **M09 · Materials & inventory** on "next".
 
 ## Known issues
 - Save safety under a *real* Windows file lock (antivirus/OneDrive) is modelled by fault injection, not tested on Windows.
