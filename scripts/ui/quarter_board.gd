@@ -30,6 +30,7 @@ var _choice: String = "" ## "" | "home" | "work" | "role": the list open on a pe
 var _pause_token: int = 0
 var _mode_token: int = 0
 var _root: Control
+var in_person: bool = false ## talking to `person` (assigning allowed), not reading the board
 var _content: Control
 var _status: Label
 var _title: Label
@@ -46,9 +47,12 @@ func is_open() -> bool:
 	return _root.visible
 
 
-func open(at_page: String = "overview", who: String = "") -> void:
+## `face_to_face`: opened by talking to `who` (M12 playtest 3, Kayed: "we can see it on the board but
+## talking to them we can assign"). Only then are a home, work, a trade or a role offered.
+func open(at_page: String = "overview", who: String = "", face_to_face: bool = false) -> void:
 	page = at_page
 	person = who
+	in_person = face_to_face and who != ""
 	_choice = ""
 	_status.text = ""
 	if not is_open():
@@ -105,6 +109,8 @@ func _unhandled_input(event: InputEvent) -> void:
 		if page == "people" and person != "" and _choice != "":
 			_choice = ""
 			refresh()
+		elif page == "people" and person != "" and in_person:
+			close() # the talk ends
 		elif page == "people" and person != "":
 			person = ""
 			refresh()
@@ -259,6 +265,14 @@ func _person_page() -> void:
 	if bond > 0:
 		_text(card, "Bond: %d" % bond, 18, FADED)
 	var actions := _hbox(card, 10)
+	if not in_person:
+		# The board only reads (M12 playtest 3): homes, work and roles are given face to face.
+		_text(card, "To give %s a home or work, find them and talk to them: %s." % [r.display_name, _where(st, person)],
+			18, FADED).autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+		_paper_button(actions, "Back", func() -> void:
+			person = ""
+			refresh())
+		return
 	_paper_button(actions, "Choose a home", func() -> void: _choose("home"))
 	if String(r.work_type) in ResidentRules.LEAD_JOBS:
 		var trade: String = "the quarter's builder" if r.work_type == &"builder" else "the quarter's falaj keeper"
@@ -271,9 +285,7 @@ func _person_page() -> void:
 		_paper_button(actions, "Choose work", func() -> void: _choose("work"))
 	elif r.life_stage != &"adult":
 		_paper_button(actions, "Choose a role", func() -> void: _choose("role"))
-	_paper_button(actions, "Back", func() -> void:
-		person = ""
-		refresh())
+	_paper_button(actions, "Goodbye", close)
 	if _choice != "":
 		var list := _card(row, 2, Vector2(620, 560), 0.9)
 		_choice_list(list)
@@ -323,6 +335,18 @@ func _choice_list(list: Control) -> void:
 				b.disabled = ResidentRules.role_of(st, person) == role
 			if ResidentRules.role_of(st, person) != "":
 				_paper_button(list, "No role", func() -> void: _do(ResidentRules.set_role(st, person, ""), "Done."))
+
+
+## Where to find someone in town (matches where al_nadra.gd stands them).
+func _where(st: Dictionary, id: String) -> String:
+	if id == "juma":
+		return "at the site he's building, or by his door"
+	if id == "hamdan":
+		return "by his planning board, or at the channel he's digging"
+	var home: String = ResidentRules.home_of(st, id)
+	if home != "":
+		return "by the door of the " + TownRules.building_name(TownRules.built_on(st, home)).to_lower()
+	return "waiting in the square"
 
 
 func _open_person(id: String) -> void:
@@ -386,6 +410,7 @@ func _build() -> void:
 		var b := _paper_button(header, tab[1], func() -> void:
 			page = key
 			person = ""
+			in_person = false
 			_choice = ""
 			_status.text = ""
 			refresh())

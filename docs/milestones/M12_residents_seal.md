@@ -71,3 +71,11 @@ from saved state (not stored twice). Lived-in houses can be replaced once everyo
   never reached the cards or tabs. Fixed once for every menu: `CameraRig` frees a captured pointer
   whenever a menu or battle takes input (`InputMode` leaves explore) and takes it back when exploring
   resumes, only if it had it. Tests: tests/player/test_camera_rig.gd (2 new). 524 tests.
+
+## Playtest 3 changes (Kayed, 2026-12-03)
+- "We shouldn't be able to give jobs at the board, you have to find and talk to them… we can see it on the
+  board but talking to them we can assign." The board now only reads: a profile opened from the board shows
+  everything but offers no home / work / trade / role, and says where to find the person. Talking to someone
+  opens their card with the choices (`QuarterBoard.open(page, who, face_to_face)`; "Goodbye" / Esc ends the
+  talk). Tests in tests/town/test_quarter.gd. 524 tests.
+- "Eventually we need to be able to go in the houses." Recorded for M37 (town environment): house interiors.

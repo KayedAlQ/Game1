@@ -262,7 +262,7 @@ Big story milestones may be split further in Phase 4.
 
 ### Art pass
 - **M36 · Characters:** Blender models, the shared rig, animations for the party, the elders, Barghash and Maitha.
-- **M37 · Town environment:** Al-Nadra buildings, falaj, palms, fort, souq, withered/restored states.
+- **M37 · Town environment:** Al-Nadra buildings, falaj, palms, fort, souq, withered/restored states; **house interiors you can walk into** (Kayed, 2026-12-03), residents at home inside.
 - **M38 · Dungeon layers:** modular art kits for the 4 layers.
 - **M39 · Painted art:** portraits, UI frames and icons, skies, title/key art.
 - **M40 · Audio:** music, SFX, voice barks, ambient soundscape.

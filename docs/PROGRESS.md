@@ -129,7 +129,7 @@
   District checklist (wish chains, needs, story, a hidden goal revealed by an old drawing in Layer 1): live
   ticks that can be lost, one-time rewards (bond points, the arish seat). Seal = ramp water gate × (70% fit +
   30% checklist) − capped penalty. Al-Muhsin's blueprint overlay ([B]/(Y)), alignment derived and hidden.
-  The M10 stand-in helpers are real residents now. Save v13. 519 tests. Playtest 1: bulletin-board UI (cards + badges), everyone starts jobless (Juma/Hamdan taken on in person), profiles show what suits them. 522 tests. Playtest 2: menus free a captured mouse (board tabs/cards clickable). 524 tests.
+  The M10 stand-in helpers are real residents now. Save v13. 519 tests. Playtest 1: bulletin-board UI (cards + badges), everyone starts jobless (Juma/Hamdan taken on in person), profiles show what suits them. 522 tests. Playtest 2: menus free a captured mouse (board tabs/cards clickable). 524 tests. Playtest 3: the board only shows; homes/work are given by talking to the person.
 
 ## Next
 - Kayed: follow docs/TOOLING.md §2 on the PC and confirm the Blender/Godot MCP tests pass.

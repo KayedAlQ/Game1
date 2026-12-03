@@ -550,9 +550,10 @@ func open_quarter_board() -> void:
 	quarter.open("overview")
 
 
-## Talk to a resident (M12): their card on the board, with a home / work / role to give.
+## Talk to a resident (M12): their card, with a home / work / role to give (only face to face —
+## the board itself just reads, M12 playtest 3).
 func talk_to(id: String) -> void:
-	quarter.open("people", id)
+	quarter.open("people", id, true)
 
 
 ## Opens Hamdan's planner (from his planning board). Humaid stands still and his prompts hide.
