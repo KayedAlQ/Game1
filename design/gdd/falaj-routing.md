@@ -797,7 +797,7 @@ A recommended option is marked ★.
 
 **New questions raised by the head cap and the crates** — all **`[Proposal — Kayed to decide]`**
 
-33. **Which buildings stay dry when a head is full?** ★A the ones furthest along the channel (ties by plot id), and
+33. **Answered (Kayed, 2026-12-03): water reaches the buildings nearest the source first, so the furthest stay dry (= A); the Well ranks like any destination.** Which buildings stay dry when a head is full? ★A the ones furthest along the channel (ties by plot id), and
     the Well ranks like any destination (F2b). B the ones whose water arrived last ("planned last"; needs a saved
     order stamp per destination). C as A, but the Well is always served first (connecting it always costs a home,
     never leaves the Well dry).
@@ -807,7 +807,7 @@ A recommended option is marked ★.
     Hamdan only, exactly like small buildings.
 35. **A builder helping outside his trade.** ★A Hamdan on a building, or Ustad Juma on a falaj job, counts as one
     helper (1 point) and takes a helper place. B he works at his full 2 points (a second lead).
-36. **Gate or cistern on a finished cell.** ★A it becomes a one-cell replacement plan with its own crate; the old
+36. **Answered (Kayed, 2026-12-03): yes, as a small job (= A).** Gate or cistern on a finished cell. ★A it becomes a one-cell replacement plan with its own crate; the old
     piece carries water until that job starts, then comes down (half refund) and the cell is dry until it finishes.
     B only planned cells can take a gate or cistern; to add one to finished channel, remove the stretch and plan it
     again.

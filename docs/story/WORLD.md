@@ -1,4 +1,4 @@
-# WORLD — v1.4 APPROVED by Kayed (2026-11-30)
+# WORLD — v1.5 APPROVED by Kayed (2026-11-30; v1.5 2026-12-03)
 
 > Decisions marked **[Kayed]** were chosen by Kayed. Items marked **[proposal]** are
 > Claude's suggestions, open to change. Placeholder names are in *italics*.
@@ -47,8 +47,9 @@ Plain, everyday words. Locals don't give their well a grand name.
   creepier than the last.
 - **Cultural care [proposal]:** the setting is drawn respectfully from Gulf heritage.
   Religious places and practices are never used as dungeons, enemies or horror imagery.
-  The creepy side draws on folklore (jinn-like spirits, old desert tales) and on the
-  town's own buried past.
+  The creepy side draws on folklore and on the town's own buried past. **[Kayed, 2026-12-03]**
+  This is a fantasy world: jinn, ghouls (*ghūl*), *si'lah* and other Arabian folk-creature
+  words are plain fantasy creature names here, used the way Western fantasy uses "demons".
 
 ## The Withering (the current threat) [Kayed]
 - Rot is spreading outward from the Well: palms blacken, the falaj runs dry, colour drains
@@ -70,6 +71,7 @@ Two threads that meet at the bottom.
      3. **The founders' town:** the first ancient settlement (stone towers, round tombs, early aflaj) and the building of the seal.
      4. **Before the founders:** whatever stood here before, and the prisoner's own place.
    - Clues (murals, letters, remnants) tell the story **in reverse**. The deepest layer is the truth.
+   - The deep past (Layers 3–4, folklore, scripts) is detailed in `docs/story/DEEP_PAST.md`.
 2. **The elders are hiding things.** Surviving elders know parts of what the town did.
    Rebuilding their homes, shops and lives earns their trust, and each one confesses a
    piece. Their versions can contradict the dungeon's evidence.
@@ -105,3 +107,4 @@ Two threads that meet at the bottom.
 - 2026-11-30 v1.2: setting narrowed to specifically Emirati-coded (Kayed). Re-approved.
 - 2026-11-30 v1.3: Magic section added (Kayed's decisions).
 - 2026-11-30 v1.4: names: Al-Nadra, al-bir, al-yabas (Kayed).
+- 2026-12-03 v1.5: Kayed: fantasy framing of Arabian creature words; deep-past layer framing (pointer to DEEP_PAST.md).

@@ -11,7 +11,7 @@ listed every place where the older docs and the code disagree. They changed noth
 | A1 | Should the "Sketch this room" prompt hide the room's name until it's sketched (like the "?????" build menu)? | The prompt shows the name, which is a small spoiler. | **Yes, hide it** (2026-12-03). Code change pending — see E. |
 | A2 | Is "one room of each kind per area" per *section* or per *layer*? | Per section (only Layer 1 section A exists). | **Per section** (2026-12-03). Code already matches. |
 | A3 | Can built structures be removed or moved? | No. | **No — dungeon structures are permanent** (2026-12-03). Code already matches. (Town buildings and falaj can be replaced, refunding half.) |
-| A4 | Should ladders be allowed on rubble once it's braced? | No. | Not answered yet. |
+| A4 | Should ladders be allowed on rubble once it's braced? | No. | **Yes** (2026-12-03). Code change pending — see E7. |
 | A5 | A rout (enemies flee) gives XP but no loot. Keep? | XP, no loot. | **No — a rout gives full loot** (2026-12-03). Code change pending — see E. |
 | A6 | Contact counts as an ambush only from behind (more than 135° from Humaid's facing); the GDD says "get hit first → ambush". Keep? | Rear-only. | **Keep rear-only** (2026-12-03). Code already matches. |
 | A7 | Field defeats offer an unlimited Retry that rolls the attempt back. Keep? | Unlimited. | **No Retry** — a field loss always rewinds to the start of the week (2026-12-03). Code change pending — see E. |
@@ -72,3 +72,4 @@ pending"; the code still does the old thing until Claude implements each one (te
    layout. Code identifiers and save flags (`blueprint_<kind>`) can keep their names. —
    `design/gdd/dungeon-building.md`
 6. ~~**Fix the M26 prologue "moon in 10 days"** to match day 45 (A8).~~ Done in 15ab6f4. — `docs/milestones/M26_prologue.md`
+7. **Ladders on braced rubble** (A4): a braced rubble cell becomes a valid ladder spot. — `design/gdd/dungeon-building.md`

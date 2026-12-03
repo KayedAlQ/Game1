@@ -301,7 +301,8 @@ horizontal facing; `max_grit`: a character's maximum Grit.
 
 **Observed in code, not decided**
 - A ladder cannot stand on a rubble cell even after the rubble is braced (rubble cells never count as floor for
-  placements).
+  placements). **Decided 2026-12-03 — code change pending:** once braced, a rubble cell counts as a valid ladder
+  spot (bracing makes it solid). Unbraced rubble still can't take one.
 - The world prompt "Sketch this room (blueprint: <name>)" names the room before it is sketched, while the build menu
   hides it as "?????". Kayed decided 2026-12-03 that the prompt hides the name — code change pending.
 - The daily room flags are keyed per section scene, so a second section would have its own pit chest and coffee.
@@ -410,7 +411,7 @@ Each criterion is covered by an existing test (GUT), run by `bash tools/check.sh
 1. ~~Can built structures ever be removed or moved?~~ **Answered 2026-12-03 (Kayed): no — dungeon structures are permanent.** No code change.
 2. ~~With several sections per layer, is "one of each room per area" per section or per layer?~~ **Answered 2026-12-03 (Kayed): per section.** No code change.
 3. ~~Should the world sketch prompt hide the room's name until sketched, like the build menu?~~ **Answered 2026-12-03 (Kayed): yes.** Code change pending.
-4. Should ladders be allowed on braced rubble cells?
+4. ~~Should ladders be allowed on braced rubble cells?~~ **Answered (Kayed, 2026-12-03): yes** — code change pending.
 
 ## Version History
 
