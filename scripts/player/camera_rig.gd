@@ -37,6 +37,12 @@ var _distance: float = 4.5 ## actual boom length after collision
 var _tween: Tween
 var _probe := SphereShape3D.new()
 
+## The pointer mode, through a seam (headless Godot can't capture the mouse; tests swap these).
+var mouse_mode_get: Callable = func() -> int: return Input.mouse_mode
+var mouse_mode_set: Callable = func(m: int) -> void: Input.mouse_mode = m as Input.MouseMode
+## True while a menu/battle has the pointer we freed; we take it back when exploring resumes.
+var _freed_for_menu: bool = false
+
 @onready var _yaw: Node3D = $Yaw
 @onready var _pitch: Node3D = $Yaw/Pitch
 @onready var _camera: Camera3D = $Yaw/Pitch/Camera3D
@@ -49,6 +55,20 @@ func _ready() -> void:
 	if target:
 		global_position = _target_pivot()
 	_update_boom()
+	InputMode.changed.connect(_on_input_mode_changed)
+
+
+## M12 playtest 2 ("nothing is clicking" on the quarter board): a menu opened while the camera had
+## the mouse captured never got clicks. Any menu or battle now gets a free pointer; the camera takes
+## it back when exploring resumes, but only if it had it before.
+func _on_input_mode_changed(mode: StringName) -> void:
+	if mode != InputMode.EXPLORE:
+		if int(mouse_mode_get.call()) == Input.MOUSE_MODE_CAPTURED:
+			mouse_mode_set.call(Input.MOUSE_MODE_VISIBLE)
+			_freed_for_menu = true
+	elif _freed_for_menu:
+		_freed_for_menu = false
+		capture_mouse()
 
 
 func _process(delta: float) -> void:
@@ -85,17 +105,19 @@ func _unhandled_input(event: InputEvent) -> void:
 
 
 func _exit_tree() -> void:
+	if InputMode.changed.is_connected(_on_input_mode_changed):
+		InputMode.changed.disconnect(_on_input_mode_changed)
 	release_mouse()
 
 
 func capture_mouse() -> void:
-	Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
+	mouse_mode_set.call(Input.MOUSE_MODE_CAPTURED)
 
 
 ## Returns true if the mouse was captured (and is now released).
 func release_mouse() -> bool:
-	if Input.mouse_mode == Input.MOUSE_MODE_CAPTURED:
-		Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
+	if int(mouse_mode_get.call()) == Input.MOUSE_MODE_CAPTURED:
+		mouse_mode_set.call(Input.MOUSE_MODE_VISIBLE)
 		return true
 	return false
 

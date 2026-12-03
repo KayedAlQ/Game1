@@ -106,3 +106,25 @@ func test_manual_look_cancels_recenter() -> void:
 	var yaw_after_look: float = rig.yaw()
 	await wait_seconds(0.35)
 	assert_almost_eq(rig.yaw(), yaw_after_look, 0.01, "recenter didn't drag the view back")
+
+
+# M12 playtest 2 ("I can't look through the tabs, nothing is clicking"): a menu opened while the
+# camera had the mouse captured left the pointer captured, so clicks never reached the menu.
+# The rig now frees the pointer when any menu/battle takes input and takes it back afterwards.
+func test_a_menu_frees_the_captured_mouse_and_gives_it_back() -> void:
+	var mode: Array[int] = [Input.MOUSE_MODE_CAPTURED]
+	rig.mouse_mode_get = func() -> int: return mode[0]
+	rig.mouse_mode_set = func(m: int) -> void: mode[0] = m
+	var token: int = InputMode.push(InputMode.MENU)
+	assert_eq(mode[0], Input.MOUSE_MODE_VISIBLE, "pointer freed for the menu")
+	InputMode.release(token)
+	assert_eq(mode[0], Input.MOUSE_MODE_CAPTURED, "camera has the mouse again after the menu")
+
+
+func test_a_menu_opened_with_a_free_pointer_leaves_it_free() -> void:
+	var mode: Array[int] = [Input.MOUSE_MODE_VISIBLE]
+	rig.mouse_mode_get = func() -> int: return mode[0]
+	rig.mouse_mode_set = func(m: int) -> void: mode[0] = m
+	var token: int = InputMode.push(InputMode.MENU)
+	InputMode.release(token)
+	assert_eq(mode[0], Input.MOUSE_MODE_VISIBLE, "not captured just because a menu closed")

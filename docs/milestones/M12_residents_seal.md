@@ -64,3 +64,10 @@ from saved state (not stored twice). Lived-in houses can be replaced once everyo
   keeper too; nothing is built/dug until Humaid asks Ustad Juma / Hamdan to take up their trade (their card
   offers it; the waiting reason says so). Profiles show "Suits work", "Home" and "Likes living near".
   Old saves keep the leads working (migration). 522 tests.
+
+## Playtest 2 changes (Kayed, 2026-12-03)
+- "I can't look through the tabs, nothing is clicking." Real cause: in town the camera captures the mouse
+  (first click), and the quarter board, unlike the bag, never freed it, so a captured pointer's clicks
+  never reached the cards or tabs. Fixed once for every menu: `CameraRig` frees a captured pointer
+  whenever a menu or battle takes input (`InputMode` leaves explore) and takes it back when exploring
+  resumes, only if it had it. Tests: tests/player/test_camera_rig.gd (2 new). 524 tests.
