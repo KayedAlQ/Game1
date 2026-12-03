@@ -9,9 +9,12 @@ still does the old thing, the change is marked **Decided 2026-12-03 — code cha
   the storeroom, never lost). The code gives no loot on a rout yet. Code change pending.
 - **No Retry after a field loss.** A field defeat always rewinds to the start of the week, so the bag is
   never "retried"; a lost battle still spends nothing. Code change pending (the Retry button still exists).
-- **Town builds pay "bag first, then storeroom".** When work on a town building starts, its materials come
-  from the bag first and then the storeroom; if both together are short, the plan waits. This is how the
-  storeroom will be "shared with town" — town building is not built yet (M10+).
+- **Town builds use site crates** (DECISIONS 2026-12-03 "Site crates"; replaces the earlier "bag first, then
+  storeroom when work starts"). Each planned building (and each falaj plan) gets a small site crate. Humaid
+  fills it by hand from the bag, or with one "fill from storeroom" button; nothing is ever taken from the bag
+  or storeroom automatically. What is in a crate is **reserved** for that plan: it no longer counts in the bag
+  or the storeroom and cannot be spent on anything else. The bag screen shows one line "In site crates: …"
+  (totals per item). Rules: `design/gdd/town-district.md` R6a/F5. Town building is not built yet (M10+).
 
 ---
 **Status**: Implemented (M09) — Reverse-Documented
@@ -135,7 +138,9 @@ rewarding"; his answer is not recorded in the sources.
     the rest stays stored; says "Took N."
 - The bag screen footer shows the storeroom total ("In the storeroom: N"), hidden when 0.
 - "Shared with town later" (code comment). **Decided 2026-12-03 (Kayed), not built yet (M10+):** town
-  building pays materials when work starts, **bag first, then storeroom**; if short, the plan waits.
+  building and falaj plans take materials through **site crates**, filled by hand from the bag or with one
+  "fill from storeroom" button; crate contents are reserved and leave the bag/storeroom counts; the bag
+  screen shows "In site crates: …" (`design/gdd/town-district.md` R6a).
 
 ### R4. Salvage piles
 - Layer 1 section A has **10 piles** (`SALVAGE` table): 3 old timber piles of 3, 2 rope piles of 2,
@@ -384,3 +389,4 @@ the storeroom is needed; the refill period sets how often a layer is worth revis
 |---|---|---|
 | 2026-12-02 | Claude (reverse-doc) | Initial reverse-documentation from M09 code, decisions and review |
 | 2026-12-03 | Claude | Kayed's decisions: rout = full loot, no field Retry (code changes pending); town builds pay bag then storeroom (M10+) |
+| 2026-12-03 | Claude | Superseded by Kayed's "Site crates" decision: materials go into per-plan site crates (by hand or "fill from storeroom"), reserved; bag screen line "In site crates: …" |

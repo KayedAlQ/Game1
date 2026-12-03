@@ -87,7 +87,7 @@ its start (DECISIONS 2026-12-03).
 `[Proposal — Kayed to decide]` (the sources give the feeling of the whole game, not of one week; this
 paragraph applies them to a week). A week in Al-Nadra should feel like a small, complete life. Humaid
 wakes and steps out into the Well quarter; there is no menu, just the town — the Well at the square,
-the old mason waiting at a building site, the broken majlis. A morning deep under the town with the
+Ustad Juma, the old mason, waiting at a building site, the broken majlis. A morning deep under the town with the
 hammer; coming up at dusk with a full bag and a neighbour found below. A morning placing plans and
 watching the mason start on the majlis, then coming back two days later to find the lanterns lit. An
 evening over coffee and dates listening to Mahra or Umm Saif. "Warm lantern-lit evenings in the majlis;
@@ -108,7 +108,7 @@ standing still.
 |---|---|---|
 | S1 | A day has Morning, Afternoon, Evening, then Night. | GDD §5; `calendar.md` rule 1 |
 | S2 | A dungeon trip = Morning + Afternoon, and **starts in the morning only**. Climbing out (or "Go back to town" at a safe spot) is a long rest and lands on the **evening of the same day**. | GDD §5; DECISIONS 2026-12-02 (Kayed confirmed), **2026-12-03 (morning only)**; `calendar.md` rule 8 |
-| S3 | Town work (helping on a building site, crafting, requests) costs 1 slot each. **Plans are free**; materials are paid when work starts (bag first, then storeroom; if short, the plan waits). Small buildings need a builder; big ones a builder plus any helpers, who speed it up. Humaid assigns the work and goes; he can also help for a slot. Build time depends on size (small ~1 day, house ~2, big 3+). | GDD §5; `calendar.md` slot table; DECISIONS 2026-12-03 (town building); rules owned by `town-district.md` |
+| S3 | Town work (helping on a building site, crafting, requests) costs 1 slot each. **Plans are free**; each plan gets a **site crate** that Humaid fills by hand from the bag or with one "fill from storeroom" button (crate contents are reserved for that plan; nothing is taken automatically); work starts once the word is given, the crate is full and a builder is free, otherwise the plan waits. Organising (planning, filling crates, giving the word) costs no slot. Small buildings need a builder; big ones a builder plus any helpers, who speed it up. Humaid assigns the work and goes; he can also help for a slot. Build time depends on size (small ~1 day, house ~2, big 3+). | GDD §5; `calendar.md` slot table; DECISIONS 2026-12-03 (town building); rules owned by `town-district.md` |
 | S4 | **Evening = the majlis or one town task.** The majlis takes the `social` activity (evening only, 1 slot). The majlis **starts in ruins**; rebuilding it is an early town goal. | GDD §4, §5; DECISIONS 2026-12-03 (daily rhythm, majlis); `calendar.md` slot table; `majlis-bonds.md` |
 | S5 | **Night = day summary, then sleep**; sleeping goes to the next morning. On day 7 the night adds a **week summary**. (Echo drain / Obaid recovery at night are M15, not M14.) | GDD §5; DECISIONS 2026-12-03 (daily rhythm); `calendar.md` |
 | S6 | Summer (May–Sep): afternoons are too hot for outdoor work — rest or indoor work only; **town workers don't work afternoons, so building is slower**. Week 1 (1–7 Sep) is summer. | GDD §5; DECISIONS 2026-12-02, **2026-12-03 (summer is slower)**; `calendar.md` rule 4 |
@@ -126,7 +126,7 @@ standing still.
 | S18 | Systems talk through `GameState` (data) and `EventBus` (signals), never by reaching into each other's nodes. | `docs/MASTER_PLAN.md` §4 |
 | S19 | Any new `GameState` key ⇒ bump `SaveMigrations.CURRENT` (now 10), add a migration + validation + test. | CLAUDE.md; `save.md` |
 | S20 | A **rout** (party ≥ 5 levels above a fleeing enemy, first strike) now gives **full loot** as well as XP. | DECISIONS 2026-12-01 (rout), **2026-12-03 (full loot)**; `combat.md` (to be updated by its owner) |
-| S21 | The town is a real scene (from M10): the Well quarter (Fereej al-Bir), many townsfolk living there from day 1, about 15–20 residents when fully built. One builder (an older mason) lives in town from day 1. | DECISIONS 2026-12-03 |
+| S21 | The town is a real scene (from M10): the Well quarter (Fereej al-Bir), many townsfolk living there from day 1, about 15–20 residents when fully built. One builder, the mason **Ustad Juma**, lives in town from day 1. | DECISIONS 2026-12-03 |
 
 ### 2. The day loop (states)
 
@@ -156,8 +156,9 @@ the majlis door) carry a small marker while usable.
 
 **2b. Which town acts cost a slot** `[Proposal — Kayed to decide]`. Kayed: plans are free; Humaid
 "assigns the work and goes"; he "can also help for a slot" (DECISIONS 2026-12-03).
-- **Free (0 slots, menu acts in the district view):** placing, moving or cancelling a plan; assigning a
-  builder or helpers; housing a resident and giving them a job; dragging a falaj path plan; replacing a
+- **Free (0 slots, menu acts in the district view):** placing, moving or cancelling a plan; filling a site
+  crate; giving the word / assigning a builder or helpers (organising is free: Kayed 2026-12-03 "Humaid on
+  site"); housing a resident and giving them a job; dragging a falaj path plan; replacing a
   building (the refund is town-district's rule). These can be done at any slot when Humaid is in town.
 - **1 slot:** Humaid helping on a building or falaj site; crafting (M20); a request/wish errand that the
   checklist marks as taking time (`residents-seal.md`).
@@ -264,7 +265,7 @@ evening.
 ### 4. Sample week — the playtest script (week 1, 1–7 September, summer)
 
 Party: Humaid + 2 of Mahra / Kayed / George (`dungeon-building.md` R10). Majlis characters: Mahra and Umm
-Saif (M13 test conversations). Builder: the older mason (in town from day 1, S21). Slots marked ☀ are summer
+Saif (M13 test conversations). Builder: Ustad Juma, the mason (in town from day 1, S21). Slots marked ☀ are summer
 afternoons: no outdoor work, **builders do not work** (S6). Delves start in the morning only (S2). Build times
 and costs are **illustrative** — they follow `town-district.md`'s rules. Reading "house ~2 days" as 4 working
 slots (F8, N5), a house takes the mason 4 summer mornings alone, or 3 with Humaid helping once. This is a
@@ -273,11 +274,11 @@ week his own way (M14 "How Kayed tests this", step 1).
 
 | Day | Morning | Afternoon ☀ | Evening | Night | What it proves |
 |---|---|---|---|---|---|
-| 1 (1 Sep) | Wake; reminder line. Down the Well: section A, salvage piles, meet Khalfan (no shelter yet) | (in the Well) build a safe-room door + a short rest; climb out | Haul summary → majlis is **in ruins** (refused) → free acts in the district view: **place the plan "Rebuild the majlis"**, assign the mason → rest | **Day summary** (materials, plan placed, "starts tomorrow") → sleep | town is the menu; morning delve; same-evening return; plans free; ruined majlis |
-| 2 | Mason **starts the majlis** (materials paid from bag, then storeroom); Humaid **helps on the site** (1 slot) | Builders stop (summer). Humaid tries the Well → refused "morning only" (C1); free acts in the district view (reads the checklist), then rest (P2, P11) | Majlis still in ruins; builders have gone home (§2c) → rest | Day summary: "Majlis — 2 of 4 work" → sleep | materials paid at start; helping costs a slot; summer slowdown; no afternoon delve |
+| 1 (1 Sep) | Wake; reminder line. Down the Well: section A, salvage piles, meet Khalfan (no shelter yet) | (in the Well) build a safe-room door + a short rest; climb out | Haul summary → majlis is **in ruins** (refused) → free acts in the district view: **place the plan "Rebuild the majlis"**, fill its site crate (from the bag, then "fill from storeroom"), give Ustad Juma the word → rest | **Day summary** (materials, plan placed, "starts tomorrow") → sleep | town is the menu; morning delve; same-evening return; plans free; ruined majlis |
+| 2 | Mason **starts the majlis** (its full site crate is used up); Humaid **helps on the site** (1 slot) | Builders stop (summer). Humaid tries the Well → refused "morning only" (C1); free acts in the district view (reads the checklist), then rest (P2, P11) | Majlis still in ruins; builders have gone home (§2c) → rest | Day summary: "Majlis — 2 of 4 work" → sleep | crate used up at start; helping costs a slot; summer slowdown; no afternoon delve |
 | 3 | Down the Well: pit chest + coffee (daily, S13); **rout** a weak enemy (full loot, S20). Mason works the majlis alone | (in the Well) climb out | Haul summary (rout loot listed) → **one town task**: a neighbour's wish errand from the checklist (1 slot) | Day summary: "Majlis — 3 of 4", checklist item done → sleep | builders work while Humaid delves; rout loot; evening = one town task |
 | 4 | Down the Well: build a shelter; Khalfan moves in; salvage piles empty (taken this week, S12). Mason **finishes the majlis** | (in the Well) climb out | Haul summary → "finished while you were away: the majlis" → Khalfan comes home (S14) → free acts: house him in a spare home, give him a job; place a plan for a new house → majlis open: first sitting, **Mahra** | Day summary (majlis built, resident housed, seal change, Mahra's word + number) → sleep | lost person → resident; home + job; majlis opens |
-| 5 | Mason starts the new house: materials short → **plan waits**; Humaid replaces an unused shed (half refund), the house starts; Humaid helps (1 slot) | Builders stop. Rest / indoor task | Majlis: **Umm Saif** | Day summary: "House — 2 of 4" → sleep | plan waits when short; replace = half refund |
+| 5 | New house: its site crate is not full → **plan waits**; Humaid removes an unused shed (instant, half to the storeroom), presses "fill from storeroom", the crate is full and the house starts; Humaid helps (1 slot) | Builders stop. Rest / indoor task | Majlis: **Umm Saif** | Day summary: "House — 2 of 4" → sleep | plan waits while its crate isn't full; remove = half refund |
 | 6 | Down the Well: fight respawned enemies (S7). Mason works the house alone | (in the Well) climb out | Haul summary → **one town task**: Mahra's wish errand (1 slot) → wish done, Mahra's bond rises; free acts: drag a **falaj path plan**, assign Hamdan | Day summary: house 3 of 4, wish done, falaj planned → sleep | respawn after long rest; wish → bond; falaj planned like a building |
 | 7 | Mason **finishes the house**; Hamdan starts digging the falaj and Humaid helps (1 slot) | Builders stop. Rest | Majlis: **Mahra** | **Day summary → week summary** (week's materials, majlis + house built, falaj started, Khalfan housed, seal and bonds over the week, checklist items done) → sleep | week summary on day 7 only |
 | 8 (8 Sep) | Wake: weekly checkpoint written (S9); salvage piles back (S12); falaj digging continues | — | — | — | week boundary; end of script |
@@ -308,7 +309,7 @@ week his own way (M14 "How Kayed tests this", step 1).
 
 ### 6. Cultural care
 
-The week shows daily life in Al-Nadra: the majlis over coffee and dates and its rebuilding, an older mason
+The week shows daily life in Al-Nadra: the majlis over coffee and dates and its rebuilding, Ustad Juma the mason
 and the falaj keeper at work, homes for neighbours (`.claude/skills/cultural-care`). Slots are named Morning /
 Afternoon / Evening / Night only; no religious practice is a mechanic, a slot, a timer or a reward. Summary,
 reminder and notice text uses the Gulf vocabulary the game already uses (majlis, falaj, al-bir, fereej),
@@ -364,7 +365,7 @@ Week 1 → 45 − 7 = 38 days; week 6 → 3 days (HUD red ≤ 3); week 7 contain
 `gain[id] = (bag_end[id] + store_end[id]) − (bag_start[id] + store_start[id])`, shown only where `gain[id] ≠ 0`.
 
 - `bag_*`, `store_*` from `Inventory` / `Storage` (`inventory-salvage.md`); counts 0–99 per stack, storeroom uncapped.
-- Spent materials show as negative (building costs paid when work starts, S3; refunds from replacing show as
+- Spent materials show as negative (materials put into site crates leave the bag/storeroom on the day they go in, S3; refunds from replacing show as
   positive), so the line reads as the day's net.
 - Rout loot (S20) counts like any loot.
 - Worked example (day 1): start 0 timber; salvage +5 timber, build safe-room door −2 → `gain = +3 old timber`.
@@ -566,7 +567,7 @@ headless autoplay, or a scripted playtest step. Criteria that depend on a propos
 - **AC4 — Delves start in the morning only.** Going down in the morning and climbing out lands on the evening of
   the same day; HP/Grit full, short rests reset (S2, S7). Trying the Well in the afternoon is refused with the
   morning-only text and spends nothing (C1). Integration test.
-- **AC5 — Town task costs one slot; plans are free.** Placing a plan and assigning a builder leave the slot
+- **AC5 — Town task costs one slot; plans are free.** Placing a plan, filling its site crate and giving the word leave the slot
   unchanged; helping on a site spends exactly 1 slot; a summer-afternoon outdoor task is refused with the
   calendar's text and spends nothing (S3, S6, §2b). Integration test.
 - **AC6 — Evening = majlis or one town task.** In the evening, after one town task the majlis is refused for the
@@ -648,7 +649,8 @@ with the answer added.
 
 **New questions raised by the 2026-12-03 decisions:**
 
-- **N1. Which town acts cost a slot** (§2b). `[Proposal — Kayed to decide]` Recommended: plans, assigning
+- **N1. Which town acts cost a slot** (§2b). **Answered for organising (Kayed 2026-12-03 "Humaid on site"):**
+  planning, filling crates and giving the word cost no slot; helping costs one. Still `[Proposal]` for the rest. Recommended: plans, assigning
   builders/helpers, housing and jobs, falaj path plans and replacing are free acts; only Humaid helping on a site,
   crafting and timed wish errands cost a slot. Alternative: assigning workers also costs a slot.
 - **N2. The options reminder** (§2a). `[Proposal — Kayed to decide]` A one-line reminder for ~4 s that then

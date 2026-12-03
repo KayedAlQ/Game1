@@ -164,8 +164,10 @@ who Humaid is, and some answers simply mean more to that person than others.
 ### R2. The majlis building: starts in ruins (Kayed, 2026-12-03)
 1. **The majlis starts in ruins; rebuilding it is an early town goal** (DECISIONS 2026-12-03). It is
    a town building rebuilt through the town construction system in `design/gdd/town-district.md`:
-   the player places a plan (free), materials are paid when work starts (bag first, then storeroom;
-   if short, the plan waits), a builder works on it over days, helpers speed up big buildings, Humaid
+   the player places a plan (free), fills its **site crate** by hand from the bag or with one "fill
+   from storeroom" button (crate contents are reserved for it; work starts once the word is given, the
+   crate is full and a builder is free, otherwise the plan waits; organising costs no slot), the mason
+   **Ustad Juma** works on it over days, helpers speed up big buildings, Humaid
    can help for a slot, and summer is slower because workers don't work afternoons (DECISIONS
    2026-12-03, town building). This document does not redefine any of that.
 2. The ruined majlis stands on its own plot in the district from day 1 (the town's majlis has always
@@ -400,7 +402,7 @@ Equal to a threshold counts as reached. A missing character has `P_c = 0` → ti
 
 ### Worked example (defaults; week 1, majlis rebuilt on day 4 as in `one-week.md`'s sample week)
 Mahra starts at `P = 0`, "Stranger" (tier 0).
-- Days 1–3: the majlis is in ruins (plan placed day 1, the mason works days 2–4); no sittings. `P = 0`.
+- Days 1–3: the majlis is in ruins (plan placed day 1, Ustad Juma works days 2–4); no sittings. `P = 0`.
 - Evening of day 4: conversation `mahra_01`, choice with `d = +2` → `gain = 2 + 2 = 4` → `P = 4`, tier 0.
 - Day 6: the evening town task completes Mahra's wish on the checklist → `+G_wish = 4` → `P = 8`. The bond
   view shows "Stranger · 8 (2 to the next)".
@@ -530,7 +532,7 @@ All in `data/balance/bonds.tres` `[Proposal — Kayed to decide]` unless noted.
 | `wish_gain` (`G_wish`) | 4 | 2–10 | how much the checklist feeds bonds vs the majlis; at 10 wishes dominate |
 | `tier_words` (`WORDS`, n + 1 entries) | Stranger · Known · Friendly · Close · Trusted · Like family | any plain-English words, checked with cultural-care | how the bond view reads; tone of the relationship display |
 | number of tiers (`n`, = length of `T`) | 5 | 3–6 per character (later per-character in `BondDef`, M22) | depth of each personal story |
-| Majlis size class, cost, build time | house-sized, ~2 working days | owned by `town-district.md` | how early in week 1 sittings begin; with the ~2-day default and summer mornings only, it stands by about day 4 (3 summer mornings of the mason + 1 of Humaid's help) |
+| Majlis size class, cost, build time | house-sized, ~2 working days | owned by `town-district.md` | how early in week 1 sittings begin; with the ~2-day default and summer mornings only, it stands by about day 4 (3 summer mornings of Ustad Juma + 1 of Humaid's help) |
 
 Rule of thumb for tuning: a week of evenings spent on one person, plus one of their wishes, should
 reach tier 1 but not tier 2; tier 2 should need several weeks or gifts and shared work too (M22). Real

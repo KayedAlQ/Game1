@@ -137,7 +137,7 @@ meaningful."*
   `favoured: bool` (one of Al-Muhsin's chosen families, R6), `arrives: "day1" | "rescued"`,
   `person_id` (for rescued residents: the `People` id, e.g. Khalfan).
 - **Roster.** The Well quarter holds **about 15–20 residents when full** (DECISIONS 2026-12-03). Known
-  so far: **one builder, an older mason, living in town from day 1**; **Hamdan, the falaj keeper**
+  so far: **one builder, the mason Ustad Juma, living in town from day 1**; **Hamdan, the falaj keeper**
   (`falaj-routing.md`); **Khalfan the potter**, the first rescued resident. Everyone else's names,
   crafts and stories come from Kayed / the narrative team, following cultural care (Gulf names, real
   crafts, full people). `[Proposal — Kayed to decide]` split: ~12 from day 1, ~6 rescued (OQ 5, OQ 31).
@@ -580,8 +580,8 @@ Integration / visual (retained screenshots in `production/qa/evidence/`):
 4. `ResidentDef` fields (R2). — **Partly answered 2026-12-03:** every resident needs a home + one job
    (`home_type`, `work_type` stay; `builder` is a job). Still open: `household_id`, `favoured`, what
    "likes" are, and the new `arrives` / wish fields.
-5. Who is on the district 1 roster? — **Partly answered 2026-12-03:** ~15–20 residents when full; an
-   older mason (builder) from day 1; Khalfan is the first rescued; Hamdan is the falaj keeper. Still
+5. Who is on the district 1 roster? — **Partly answered 2026-12-03:** ~15–20 residents when full; the
+   mason Ustad Juma (builder) from day 1; Khalfan is the first rescued; Hamdan is the falaj keeper. Still
    open: everyone else's names, crafts and households (narrative, under cultural care).
 6. Where residents come from. — **Answered 2026-12-03:** option A. Many live there from day 1; more come
    home as rescued lost people.
