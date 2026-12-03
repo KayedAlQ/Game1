@@ -30,6 +30,7 @@ EXTRA_SHOTS=(
   "res://scenes/town/al_nadra.tscn|falaj_planner|falaj_demo=true"
   "res://scenes/town/al_nadra.tscn|blueprints|blueprint_demo=true"
   "res://scenes/town/al_nadra.tscn|quarter_board|board_demo=true"
+  "res://scenes/town/al_nadra.tscn|quarter_people|board_demo=true board_page=2"
 )
 # Render assertions on those shots: "mode|a|b|arg"  (see tools/image_compare.gd)
 IMAGE_CHECKS=(

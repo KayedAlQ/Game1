@@ -31,6 +31,8 @@ var auto_route: bool = true
 ## Screenshot setups (M12): the blueprint overlay over a part-built quarter; the quarter board open.
 @export var blueprint_demo: bool = false
 @export var board_demo: bool = false
+@export var board_page: int = 0 ## screenshot: 0 overview, 1 checklist, 2 people
+@export var board_person: int = -1 ## screenshot: whose card (index into the people present)
 var pause_menu: PauseMenu
 var menu: TownMenu
 var _views: Dictionary = {} ## plot id → PlotView
@@ -39,7 +41,7 @@ var _hamdan: Node3D
 var falaj_view: FalajView
 var planner: FalajPlanner
 var _district: DistrictDef
-var quarter: QuarterPages ## M12: the quarter board's district view and the people pages
+var quarter: QuarterBoard ## M12 (playtest: a bulletin board of pinned cards): district, checklist, people
 var overlay: BlueprintOverlay ## M12: Al-Muhsin's blueprints ([B]/(Y))
 var _people: Node3D ## M12: residents walking the quarter (talk to them)
 var _people_key: String = ""
@@ -78,7 +80,10 @@ func _ready() -> void:
 	menu.name = "TownMenu"
 	add_child(menu)
 	menu.closed.connect(func() -> void: _menu_plot = "")
-	quarter = QuarterPages.new(menu, func() -> void: _after_action(""))
+	quarter = QuarterBoard.new()
+	quarter.name = "QuarterBoard"
+	add_child(quarter)
+	quarter.changed.connect(func() -> void: _after_action(""))
 	planner = FalajPlanner.new()
 	planner.name = "FalajPlanner"
 	planner.setup(_district, menu)
@@ -110,7 +115,8 @@ func _ready() -> void:
 		if blueprint_demo:
 			overlay.call_deferred(&"toggle")
 		else:
-			call_deferred(&"open_quarter_board")
+			var who: String = ResidentRules.present(st)[board_person] if board_person >= 0 else ""
+			quarter.call_deferred(&"open", ["overview", "checklist", "people"][clampi(board_page, 0, 2)], who)
 	var events: Array = sync()
 	if not events.is_empty():
 		show_message("While you were away: " + _events_text(events))
@@ -541,13 +547,12 @@ func toggle_blueprints() -> bool:
 
 ## The quarter board (M12): the district view.
 func open_quarter_board() -> void:
-	quarter.open_board()
+	quarter.open("overview")
 
 
-## Talk to a resident (M12): their page, with a home / work / role to give.
+## Talk to a resident (M12): their card on the board, with a home / work / role to give.
 func talk_to(id: String) -> void:
-	menu.set_status("")
-	quarter.resident_page(id, true)
+	quarter.open("people", id)
 
 
 ## Opens Hamdan's planner (from his planning board). Humaid stands still and his prompts hide.
@@ -635,7 +640,7 @@ func _place_humaid(pos: Vector3, yaw: float) -> void:
 
 
 func _unhandled_input(event: InputEvent) -> void:
-	if pause_menu.is_open() or menu.is_open() or planner.is_open():
+	if pause_menu.is_open() or menu.is_open() or planner.is_open() or quarter.is_open():
 		return
 	if event.is_action_pressed("build"): # M12: Al-Muhsin's blueprints
 		get_viewport().set_input_as_handled()

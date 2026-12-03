@@ -363,6 +363,9 @@ static func waiting_reason(st: Dictionary, plot_id: String) -> String:
 	var role: StringName = job_role(st["town"]["plans"].get(plot_id, {}))
 	for lead: String in TownData.lead_ids(role):
 		var name_text: String = ResidentData.name_of(lead)
+		if not ResidentRules.lead_at_work(st, lead):
+			return "%s isn't working as the quarter's %s yet — talk to him" % [name_text,
+				"builder" if role == &"builder" else "falaj keeper"]
 		var doing: String = _leading(st, lead)
 		if doing != "":
 			return "%s %s" % [name_text, doing]
@@ -553,6 +556,11 @@ static func _helping_on(st: Dictionary, worker_id: String) -> String:
 		if not pl.is_empty() and worker_id in pl["helpers"]:
 			return job_name(pl)
 	return ""
+
+
+## Public: what a lead is doing right now ("is building the …"), or "".
+static func leading(st: Dictionary, worker_id: String) -> String:
+	return _leading(st, worker_id)
 
 
 ## "is building the <x>" / "is digging the <x>" if this worker leads a running job, else "".

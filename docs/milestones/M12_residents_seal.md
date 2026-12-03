@@ -52,3 +52,15 @@ from saved state (not stored twice). Lived-in houses can be replaced once everyo
 4. Find the **old drawing** in Layer 1: a hidden checklist goal appears.
 5. Press **B** in town: Al-Muhsin's blueprints. Build one area his way, one your own way; compare.
 6. Tell me if housing people feels meaningful, and how the residents read (names, crafts, wishes).
+
+## Playtest 1 changes (Kayed, 2026-12-03)
+- "It looks so busy and too much… like in boxes or circles, a bulletin-board vibe." The board was one text
+  page. Now `QuarterBoard` (scripts/ui/quarter_board.gd): a cork board with pinned paper cards and round
+  badges — Overview (seal / water / people cards, badges for who waits for a home or work), Checklist (one
+  pinned note per item with ✓ / lost / ?????), People (a card per resident → their profile card with the
+  home/work/role lists beside it). Talking to someone opens their card on the board.
+- "Everyone should be unemployed by default and what job works for them is on their profile… they all start
+  jobless so you can be introduced to them." New games start with nobody working — the mason and the falaj
+  keeper too; nothing is built/dug until Humaid asks Ustad Juma / Hamdan to take up their trade (their card
+  offers it; the waiting reason says so). Profiles show "Suits work", "Home" and "Likes living near".
+  Old saves keep the leads working (migration). 522 tests.

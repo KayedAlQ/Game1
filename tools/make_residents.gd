@@ -7,7 +7,7 @@ extends SceneTree
 
 const RESIDENTS: Array = [
 	# id, name, household, stage, home type, work type, craft line, about, likes, favoured, arrives, start home, start job
-	["juma", "Ustad Juma", "juma", &"adult", &"home", &"builder", "the quarter's mason",
+	["juma", "Ustad Juma", "juma", &"adult", &"home", &"builder", "a mason",
 		"A quiet widower who kept repairing his neighbours' homes after the Withering, for nothing.", [&"workshop"], false, &"day1", &"fb_plot_2", &"builder"],
 	["rashid", "Rashid", "juma", &"adult", &"home", &"garden", "tends the date palms",
 		"Ustad Juma's son. Talks to his palms more than to people.", [&"garden"], false, &"day1", &"fb_plot_2", &""],
@@ -23,7 +23,7 @@ const RESIDENTS: Array = [
 		"Salem's wife. Her oven is the first warm thing in the quarter each morning.", [&"shop", &"water"], true, &"day1", &"fb_plot_1", &""],
 	["hilal", "Hilal", "salem", &"adult", &"home", &"garden", "carries water from the Well",
 		"Salem and Fatima's son. Would rather grow things than carry jars.", [&"garden"], true, &"day1", &"fb_plot_1", &""],
-	["hamdan", "Hamdan", "hamdan", &"adult", &"elder_home", &"falaj_keeper", "keeps the quarter's falaj",
+	["hamdan", "Hamdan", "hamdan", &"adult", &"elder_home", &"falaj_keeper", "knows the old falaj shares",
 		"Keeps the water shares as his family always has.", [&"garden"], false, &"day1", &"fb_plot_8", &"falaj_keeper"],
 	["shamsa", "Shamsa", "hamdan", &"elder", &"elder_home", &"", "Hamdan's wife",
 		"Remembers every family's story, and tells them if you sit long enough.", [&"garden"], false, &"day1", &"fb_plot_8", &""],

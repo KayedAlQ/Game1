@@ -8,6 +8,8 @@ var st: Dictionary
 
 func before_each() -> void:
 	GameState.reset()
+	GameState.data["town"]["residents"]["juma"]["work"] = "builder" # M12 playtest: the leads are taken on first
+	GameState.data["town"]["residents"]["hamdan"]["work"] = "falaj_keeper"
 	st = GameState.data
 	st["inventory"] = {}
 	st["storage"] = {"coral_stone": 50, "old_timber": 50, "rope": 50, "iron_nails": 50}

@@ -25,7 +25,7 @@ Review ONLY the M12 changes:
   blueprint_alignment.gd; scripts/logic/town_rules.gd (residents in new_town, lived-in by people, locked
   buildings, helper_candidates from residents, validation), construction_rules.gd (vacate work on replace),
   town_data.gd, state_schema.gd + save_migrations.gd (v13)
-- scenes/UI: scripts/town/quarter_pages.gd, scripts/town/blueprint_overlay.gd, scripts/town/al_nadra.gd (board,
+- scenes/UI: scripts/ui/quarter_board.gd (bulletin board of cards, playtest 1), scripts/town/blueprint_overlay.gd, scripts/town/al_nadra.gd (board,
   resident figures + talk, overlay toggle, arrival/tick/lost messages, demo shots), scripts/town/plot_view.gd,
   scenes/town/al_nadra.tscn (help line), scripts/dungeon/layer1_section_a.gd (the old drawing), tools/check.sh
 - tests: tests/logic/test_residents.gd, tests/town/test_quarter.gd, and the M10/M11 tests changed for residents

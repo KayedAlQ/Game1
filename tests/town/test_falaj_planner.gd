@@ -10,6 +10,8 @@ var planner: FalajPlanner
 
 func before_each() -> void:
 	GameState.reset()
+	GameState.data["town"]["residents"]["juma"]["work"] = "builder" # M12 playtest: the leads are taken on first
+	GameState.data["town"]["residents"]["hamdan"]["work"] = "falaj_keeper"
 	SceneRouter.navigate = false
 	Calendar.route_game_over = false
 	Calendar.clear_failure()

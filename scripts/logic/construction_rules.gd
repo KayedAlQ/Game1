@@ -153,8 +153,8 @@ static func _free_leads(st: Dictionary, day: int) -> Array[String]:
 			busy[String(h)] = true
 	var out: Array[String] = []
 	for id: String in TownData.all_lead_ids():
-		if not busy.has(id) and TownData.worker(id).present_from_day <= day:
-			out.append(id)
+		if not busy.has(id) and TownData.worker(id).present_from_day <= day and ResidentRules.lead_at_work(st, id):
+			out.append(id) # M12 playtest: only once Humaid has taken him on
 	return out
 
 

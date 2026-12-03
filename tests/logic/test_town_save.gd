@@ -4,6 +4,8 @@ extends GutTest
 
 func before_each() -> void:
 	GameState.reset()
+	GameState.data["town"]["residents"]["juma"]["work"] = "builder" # M12 playtest: the leads are taken on first
+	GameState.data["town"]["residents"]["hamdan"]["work"] = "falaj_keeper"
 
 
 func after_each() -> void:

@@ -10,6 +10,8 @@ var town: Node
 
 func before_each() -> void:
 	GameState.reset()
+	GameState.data["town"]["residents"]["juma"]["work"] = "builder" # M12 playtest: the leads are taken on first
+	GameState.data["town"]["residents"]["hamdan"]["work"] = "falaj_keeper"
 	SaveService.save_dir = DIR
 	SceneRouter.navigate = false
 	SceneRouter.clear_handoff()

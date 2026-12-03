@@ -12,14 +12,23 @@ const LEAD_JOBS: Array[String] = ["builder", "falaj_keeper"]
 const ROLES: Dictionary = {"storyteller": &"elder", "advisor": &"elder", "apprentice": &"child"}
 
 
-## The day-1 residents of a new game, in their houses (the two leads with their trades).
-static func new_residents() -> Dictionary:
+## The day-1 residents of a new game, in their houses — and ALL without work (M12 playtest, Kayed:
+## "they all start jobless so you can be introduced to them"), the mason and the falaj keeper too:
+## until Humaid takes them on, nothing is built or dug. `with_trades` (old saves) keeps the two leads at
+## their trades, as they already were.
+static func new_residents(with_trades: bool = false) -> Dictionary:
 	var out: Dictionary = {}
 	for id: String in ResidentData.resident_ids():
 		var r: ResidentDef = ResidentData.resident(id)
 		if r.arrives == &"day1":
-			out[id] = {"home": String(r.start_home), "work": String(r.start_job), "role": ""}
+			out[id] = {"home": String(r.start_home), "work": String(r.start_job) if with_trades else "", "role": ""}
 	return out
+
+
+## The lead of this trade is working at it (Ustad Juma as the builder, Hamdan as the falaj keeper).
+static func lead_at_work(st: Dictionary, id: String) -> bool:
+	var r: ResidentDef = ResidentData.resident(id)
+	return r != null and job_of(st, id) == String(r.work_type)
 
 
 ## A rescued person is home (People's flag, read from `st` so this stays pure).
@@ -124,7 +133,13 @@ static func set_job(st: Dictionary, id: String, plot: String) -> String:
 		return "%s doesn't live in the quarter yet." % ResidentData.name_of(id)
 	var r: ResidentDef = ResidentData.resident(id)
 	if String(r.work_type) in LEAD_JOBS:
-		return "%s's work is %s." % [r.display_name, "building" if r.work_type == &"builder" else "the falaj"]
+		# The mason and the falaj keeper: their work is their trade, taken on (or left) through Humaid.
+		if plot != "" and plot != String(r.work_type):
+			return "%s's work is %s." % [r.display_name, "building" if r.work_type == &"builder" else "the falaj"]
+		if plot == "" and TownRules.leading(st, id) != "":
+			return "%s is in the middle of a job." % r.display_name
+		st["town"]["residents"][id]["work"] = plot
+		return ""
 	if not needs_job(r):
 		return "%s doesn't take a job%s." % [r.display_name, " — maybe a light role" if r.life_stage != &"adult" else ""]
 	if plot != "":

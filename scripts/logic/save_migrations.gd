@@ -258,7 +258,7 @@ static func _v12_to_v13(env: Dictionary) -> Dictionary:
 	if typeof(state.get("town")) == TYPE_DICTIONARY:
 		var town: Dictionary = state["town"]
 		if not town.has("residents"):
-			town["residents"] = ResidentRules.new_residents()
+			town["residents"] = ResidentRules.new_residents(true) # old saves: the leads were already working
 		if not town.has("checklist_done"):
 			town["checklist_done"] = {}
 		if not town.has("wish_step"):

@@ -27,32 +27,78 @@ func after_each() -> void:
 	GameState.reset()
 
 
-func test_the_board_shows_the_seal_people_and_checklist() -> void:
+func _has(texts: PackedStringArray, part: String) -> bool:
+	for t: String in texts:
+		if t.contains(part):
+			return true
+	return false
+
+
+func test_the_board_is_cards_seal_water_people() -> void:
 	assert_not_null(town.find_child("QuarterBoardPoint", true, false))
 	town.open_quarter_board()
-	var menu: TownMenu = town.menu
-	assert_eq(menu.title_text(), "Fereej al-Bir — the Well quarter")
-	assert_string_contains(menu.body_text(), "Seal: Crumbling — 0")
-	assert_string_contains(menu.body_text(), "People: 10 living here")
-	assert_string_contains(menu.body_text(), "Looking for work: Rashid, Noura, Saeed, Salem, Fatima, Hilal.")
-	assert_true(menu.press("The checklist"))
-	assert_string_contains(menu.body_text(), "[x] No one waiting for a home.")
-	assert_string_contains(menu.body_text(), "[  ] Ustad Juma: A workshop on the street")
-	assert_string_contains(menu.body_text(), "[  ] ?????", "the hidden goal before the drawing")
-	menu.close()
+	var board: QuarterBoard = town.quarter
+	assert_true(board.is_open())
+	assert_true(get_tree().paused)
+	var t: PackedStringArray = board.texts()
+	assert_true(_has(t, "SEAL") and _has(t, "Crumbling"))
+	assert_true(_has(t, "WATER") and _has(t, "0 / 3"))
+	assert_true(_has(t, "LOOKING FOR WORK"))
+	assert_true(_has(t, "Salem"), "a round badge with the name")
+	board.close()
+	assert_false(get_tree().paused)
 
 
-func test_people_page_and_giving_work() -> void:
+func test_checklist_notes() -> void:
+	town.open_quarter_board()
+	var board: QuarterBoard = town.quarter
+	assert_true(board.press("tab:checklist"))
+	var t: PackedStringArray = board.texts()
+	assert_true(_has(t, "No one waiting for a home.") and _has(t, "✓ done"))
+	assert_true(_has(t, "A workshop on the street"))
+	assert_true(_has(t, "?????"), "the hidden goal before the drawing")
+	board.close()
+
+
+func test_everyone_starts_without_work_and_their_profile_says_what_suits_them() -> void:
+	assert_eq(ResidentRules.jobless(GameState.data).size(), 8, "everyone, the mason and the falaj keeper too (Kayed)")
+	town.talk_to("salem")
+	var board: QuarterBoard = town.quarter
+	var t: PackedStringArray = board.texts()
+	assert_true(_has(t, "Suits work: a workshop"))
+	assert_true(_has(t, "Home: a family house"))
+	assert_true(_has(t, "Likes living near: workshop"))
+	board.close()
+
+
+func test_nothing_is_built_until_ustad_juma_is_taken_on() -> void:
+	var st: Dictionary = GameState.data
+	st["storage"] = {"coral_stone": 9, "old_timber": 9}
+	TownRules.plan(st, "fb_plot_3", "house_coral")
+	TownRules.fill_from_storeroom(st, "fb_plot_3")
+	TownRules.give_word(st, "fb_plot_3", [])
+	ConstructionRules.try_start(st)
+	assert_false(st["town"]["works"].has("fb_plot_3"))
+	assert_string_contains(TownRules.waiting_reason(st, "fb_plot_3"), "Ustad Juma isn't working as the quarter's builder yet")
+	town.talk_to("juma")
+	assert_true(town.quarter.press("Ask him to be the quarter's builder"))
+	assert_eq(ResidentRules.job_of(st, "juma"), "builder")
+	assert_true(st["town"]["works"].has("fb_plot_3"), "taken on: he starts the waiting house")
+	town.quarter.close()
+
+
+func test_people_cards_and_giving_work() -> void:
 	GameState.data["town"]["plots"]["fb_plot_5"] = "workshop"
 	town.open_quarter_board()
-	var menu: TownMenu = town.menu
-	assert_true(menu.press("People"))
-	assert_true(menu.press("Salem — Coral-stone house · mends fishing nets"))
-	assert_true(menu.press("Choose work"))
-	assert_true(menu.press("Workshop — 0 of 3 · their trade"))
+	var board: QuarterBoard = town.quarter
+	assert_true(board.press("tab:people"))
+	assert_true(_has(board.texts(), "needs work · suits a workshop"))
+	assert_true(board.press("Salem"))
+	assert_true(board.press("Choose work"))
+	assert_true(board.press("Workshop  0/3  · their trade"))
 	assert_eq(ResidentRules.job_of(GameState.data, "salem"), "fb_plot_5")
-	assert_string_contains(menu.status_text(), "Salem starts work.")
-	menu.close()
+	assert_eq(board.status_text(), "Salem starts work.")
+	board.close()
 	assert_string_contains(town.message_text(), "Checklist ✓ A workshop to mend nets in. (bond with Salem +4)")
 
 
@@ -61,10 +107,9 @@ func test_residents_stand_by_their_homes_and_can_be_talked_to() -> void:
 	assert_not_null(salem)
 	assert_eq((salem.get_node("Talk") as Interactable).prompt_text, "Talk to Salem")
 	(salem.get_node("Talk") as Interactable).interact(null)
-	assert_true(town.menu.is_open())
-	assert_string_contains(town.menu.title_text(), "Salem — mends fishing nets")
-	assert_string_contains(town.menu.body_text(), "Wishes for: A workshop to mend nets in.")
-	town.menu.close()
+	assert_true(town.quarter.is_open())
+	assert_true(_has(town.quarter.texts(), "Wishes for: A workshop to mend nets in."))
+	town.quarter.close()
 	assert_not_null(town.find_child("UstadJuma", true, false).get_node("Talk"), "the leads can be talked to too")
 
 
