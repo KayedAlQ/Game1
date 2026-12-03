@@ -1,0 +1,9 @@
+[gd_resource type="Resource" script_class="WorkerDef" format=3]
+
+[ext_resource type="Script" path="res://scripts/data/worker_def.gd" id="1_ntabe"]
+
+[resource]
+script = ExtResource("1_ntabe")
+id = &"hilal"
+display_name = "Hilal"
+job_line = "carries water from the Well"

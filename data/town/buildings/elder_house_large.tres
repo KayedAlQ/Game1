@@ -1,0 +1,16 @@
+[gd_resource type="Resource" script_class="BuildingDef" format=3]
+
+[ext_resource type="Script" path="res://scripts/data/building_def.gd" id="1_x0wjs"]
+
+[resource]
+script = ExtResource("1_x0wjs")
+id = &"elder_house_large"
+display_name = "Elder's house with a majlis room"
+category = &"elder_home"
+size = &"large"
+cost = {
+"coral_stone": 8,
+"iron_nails": 2,
+"old_timber": 5
+}
+housing_slots = 3

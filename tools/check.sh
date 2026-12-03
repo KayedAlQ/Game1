@@ -16,6 +16,7 @@ SCENES=(
   res://scenes/main/game_over.tscn
   res://scenes/main/calendar_test.tscn
   res://scenes/dungeon/layer_1/section_a.tscn
+  res://scenes/town/al_nadra.tscn
 )
 # Extra screenshots: "scene|name|prop=value prop=value"  (values must not contain spaces)
 EXTRA_SHOTS=(
@@ -25,6 +26,7 @@ EXTRA_SHOTS=(
   "res://scenes/tests/outline_shadow_test.tscn|outline_shadow_off|outlines=false"
   "res://scenes/tests/lantern_fade_test.tscn|lantern_on|lantern=true"
   "res://scenes/tests/lantern_fade_test.tscn|lantern_off|lantern=false"
+  "res://scenes/town/al_nadra.tscn|town_building|demo=true"
 )
 # Render assertions on those shots: "mode|a|b|arg"  (see tools/image_compare.gd)
 IMAGE_CHECKS=(

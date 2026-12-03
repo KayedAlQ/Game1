@@ -1,0 +1,623 @@
+extends Node3D
+## Al-Nadra, grey-box (M10; design/gdd/town-district.md): the square with the Well, Umm Saif's
+## house (Humaid's home: sleep + save) and the Well quarter (Fereej al-Bir) with its 8 plots.
+## The town is the menu: walk to a plot to plan, to its site crate to fill it, to the Well to go
+## down (mornings only), home to sleep or save.
+##
+## Construction never moves time: sync() credits the work shifts that passed (ConstructionRules)
+## after every calendar move, on load and on arrival, then redraws the plots and says what started
+## or finished. Every action goes through TownRules on GameState.data.
+
+signal back_requested
+signal well_entered
+
+const BOOT_SCENE: String = "res://scenes/main/boot.tscn"
+const DUNGEON_SCENE: String = "res://scenes/dungeon/layer_1/section_a.tscn"
+const PALETTE: Texture2D = preload("res://assets/textures/palettes/town.png")
+const INTERACTABLE_SCENE: PackedScene = preload("res://scenes/components/interactable.tscn")
+const GROUP: StringName = &"town"
+const HOME_SPOT: Vector3 = Vector3(-15.0, 0.0, 2.0) ## in front of Umm Saif's door
+const WELL_POINT_HEIGHT: float = 1.3
+const START_POSITION: Vector3 = Vector3(0, 0.05, 8)
+
+## Tests turn this off: no scene changes, no checkpoint write.
+var auto_route: bool = true
+## Screenshot setup (tools/check.sh): a plan with its crate, a site half built and a finished
+## garden, seen from the head of the street. Never set in play.
+@export var demo: bool = false
+var pause_menu: PauseMenu
+var menu: TownMenu
+var _views: Dictionary = {} ## plot id → PlotView
+var _juma: Node3D
+var _message_tween: Tween
+var _chosen: Array = [] ## helpers picked on the helper page
+var _menu_plot: String = ""
+
+@onready var _message: Label = %MessageLabel
+
+
+func _ready() -> void:
+	(%Humaid as HumaidController).strike_enabled = false # no hammer swings in town
+	_build_world()
+	var home := SafeSpot.new()
+	home.name = "HomeSpot"
+	home.title = "Umm Saif's house"
+	home.town_exit = false
+	home.prompt_text = "Umm Saif's house (sleep · save)"
+	home.position = HOME_SPOT
+	add_child(home)
+	_message.modulate.a = 0.0
+	pause_menu = PauseMenu.new()
+	add_child(pause_menu)
+	pause_menu.back_requested.connect(_go_back)
+	menu = TownMenu.new()
+	menu.name = "TownMenu"
+	add_child(menu)
+	menu.closed.connect(func() -> void: _menu_plot = "")
+	EventBus.before_save.connect(_on_before_save)
+	EventBus.state_loaded.connect(_on_state_loaded)
+	EventBus.slot_changed.connect(func(_s: StringName) -> void: _announce(sync()))
+	var ret: Dictionary = SceneRouter.take_return(scene_file_path)
+	if not ret.is_empty():
+		_place_humaid(ret["position"], float(ret["yaw"]))
+		if ret.get("loaded", false):
+			show_message("Loaded.")
+	add_child(CalendarHud.new())
+	add_child(InventoryScreen.new())
+	if demo:
+		_demo_setup()
+	var events: Array = sync()
+	if not events.is_empty():
+		show_message("While you were away: " + _events_text(events))
+	if auto_route:
+		Calendar.ensure_rewind_point()
+
+
+# --- time ------------------------------------------------------------------------------------
+
+## Credits the work shifts since the town clock, starts/finishes jobs, redraws. Returns the events.
+func sync() -> Array:
+	var events: Array = ConstructionRules.catch_up(GameState.data, Calendar.day(), Calendar.slot())
+	_refresh_all()
+	if not events.is_empty() and is_node_ready():
+		for e: Dictionary in events:
+			EventBus.town_changed.emit(StringName(e["plot"]))
+	return events
+
+
+func _announce(events: Array) -> void:
+	if not events.is_empty():
+		show_message(_events_text(events))
+
+
+func _after_action(plot_id: String, events: Array = []) -> void:
+	events.append_array(ConstructionRules.try_start(GameState.data))
+	_refresh_all()
+	EventBus.town_changed.emit(StringName(plot_id))
+	if not events.is_empty():
+		show_message(_events_text(events))
+
+
+func _events_text(events: Array) -> String:
+	var parts: PackedStringArray = []
+	for e: Dictionary in events:
+		var name_text: String = TownRules.building_name(String(e["building"]))
+		match String(e["kind"]):
+			"started":
+				var line: String = "Ustad Juma has started the %s." % name_text
+				if e.has("given"):
+					line += " Half the old %s comes back: %s." % [TownRules.building_name(String(e["replaced"])), Inventory.given_text(e["given"])]
+				parts.append(line)
+			"finished":
+				parts.append("The %s is finished." % name_text)
+	return " ".join(parts)
+
+
+# --- the Well ----------------------------------------------------------------------------------
+
+## Down the Well: mornings only (Kayed 2026-12-03).
+func go_down_the_well() -> void:
+	var why: String = Calendar.can_do(&"dungeon")
+	if why != "":
+		show_message(why)
+		return
+	well_entered.emit()
+	if auto_route:
+		SceneRouter.fade_to(DUNGEON_SCENE)
+
+
+# --- plot menu ---------------------------------------------------------------------------------
+
+func plot_view(plot_id: String) -> PlotView:
+	return _views.get(plot_id) as PlotView
+
+
+func open_plot(plot_id: String) -> void:
+	_menu_plot = plot_id
+	menu.set_status("")
+	_plot_page(plot_id)
+
+
+func _plot_page(plot_id: String) -> void:
+	var st: Dictionary = GameState.data
+	var p: PlotDef = TownData.plot(plot_id)
+	var state: StringName = TownRules.plot_state(st, plot_id)
+	var built: String = TownRules.built_on(st, plot_id)
+	var lived: bool = TownRules.is_lived_in(st, plot_id)
+	var lines: PackedStringArray = []
+	lines.append("A %s plot for %s." % [String(p.size), _categories_text(p)])
+	if built != "":
+		lines.append("Standing: %s%s." % [TownRules.building_name(built), (" — %d people live here" % p.start_people) if lived else ""])
+	var items: Array = []
+	match state:
+		&"empty", &"built":
+			items.append({"text": "Plan a replacement…" if built != "" else "Plan a building…",
+				"cb": func() -> void: _choose_page(plot_id, false), "disabled": lived})
+			if lived:
+				items.append({"text": "Someone lives here.", "cb": func() -> void: pass, "disabled": true})
+		&"planned", &"waiting":
+			var pl: Dictionary = st["town"]["plans"][plot_id]
+			lines.append("Plan: %s. Site crate: %s." % [TownRules.building_name(String(pl["building"])),
+				"full" if TownRules.crate_full(st, plot_id) else "needs " + TownRules.needed_text(st, plot_id)])
+			if state == &"waiting":
+				lines.append("Waiting: " + TownRules.waiting_reason(st, plot_id))
+				if (st["town"]["queue"] as Array).find(plot_id) > 0:
+					items.append({"text": "Move to the front of Ustad Juma's list", "cb": func() -> void:
+						menu.set_status(_or_done(TownRules.move_to_front(st, plot_id), "Moved to the front."))
+						_after_action(plot_id)
+						_plot_page(plot_id)})
+			else:
+				items.append({"text": "Give Ustad Juma the word…", "cb": func() -> void: _helper_page(plot_id, [])})
+			items.append({"text": "Change the plan…", "cb": func() -> void: _choose_page(plot_id, true)})
+			items.append({"text": "Cancel the plan (the crate goes back to the storeroom)", "cb": func() -> void:
+				TownRules.cancel_plan(st, plot_id)
+				menu.set_status("Plan cancelled. Everything in the crate is back in the storeroom.")
+				_after_action(plot_id)
+				_plot_page(plot_id)})
+		&"building":
+			var w: Dictionary = st["town"]["works"][plot_id]
+			var b: BuildingDef = TownData.building(String(w["building"]))
+			lines.append("Building: %s — %d of %d work done. %s%s." % [b.display_name, int(w["progress"]), TownData.work_points(b),
+				TownData.worker(String(w["builder"])).display_name, _crew_text(w["helpers"])])
+			var why: String = help_reason(plot_id)
+			items.append({"text": "Help for this slot" + ("" if why == "" else " — " + why), "disabled": why != "",
+				"cb": func() -> void:
+					menu.set_status(help(plot_id))
+					_plot_page(plot_id)})
+			items.append({"text": "Stop the build (half the materials back to the storeroom)", "cb": func() -> void:
+				var r: Dictionary = TownRules.cancel_build(st, plot_id)
+				menu.set_status("Stopped. Back to the storeroom: %s." % BuildRules.cost_text(r["refund"]) if r["reason"] == "" else r["reason"])
+				_after_action(plot_id)
+				_plot_page(plot_id)})
+	if built != "" and state != &"building":
+		items.append({"text": "Remove the %s (half back to the storeroom)" % TownRules.building_name(built), "disabled": lived,
+			"cb": func() -> void:
+				var r: Dictionary = TownRules.remove(st, plot_id)
+				menu.set_status(("Removed. Back to the storeroom: %s." % BuildRules.cost_text(r["refund"])) if r["reason"] == "" else r["reason"])
+				_after_action(plot_id)
+				_plot_page(plot_id)})
+	items.append({"text": "Leave", "cb": menu.close})
+	menu.show_page(_plot_title(plot_id), "\n".join(lines), items)
+
+
+func _choose_page(plot_id: String, changing: bool) -> void:
+	var st: Dictionary = GameState.data
+	var built: String = TownRules.built_on(st, plot_id)
+	var items: Array = []
+	for id: String in TownRules.fitting_buildings(plot_id):
+		var b: BuildingDef = TownData.building(id)
+		var same: bool = id == built
+		items.append({"text": "%s — %s · %s · ~%s" % [b.display_name, BuildRules.cost_text(b.cost), String(b.size), days_text(b)]
+			+ (" — already built here" if same else ""), "disabled": same, "cb": func() -> void:
+				var why: String = TownRules.change_plan(st, plot_id, id) if changing else TownRules.plan(st, plot_id, id)
+				menu.set_status(_or_done(why, "Planned: %s. Its site crate is beside the plot." % b.display_name))
+				_after_action(plot_id)
+				_plot_page(plot_id)})
+	items.append({"text": "Back", "cb": func() -> void: _plot_page(plot_id)})
+	menu.show_page("What goes here?", "Planning is free. Materials go in the site crate; Ustad Juma builds it.", items)
+
+
+## Choosing helpers, then giving the word. Small buildings: the word alone.
+func _helper_page(plot_id: String, chosen: Array) -> void:
+	var st: Dictionary = GameState.data
+	_chosen = chosen
+	var pl: Dictionary = st["town"]["plans"][plot_id]
+	var b: BuildingDef = TownData.building(String(pl["building"]))
+	var cap: int = TownData.helper_cap(b)
+	var items: Array = []
+	var body: String = "Ustad Juma builds the small ones alone." if cap == 0 \
+		else "Up to %d helpers. Each is worth half a builder; their own work pauses while they help." % cap
+	for h: String in TownData.helper_ids():
+		if cap == 0:
+			break
+		var w: WorkerDef = TownData.worker(h)
+		var on: bool = h in chosen
+		var free: bool = TownRules.helper_free(st, h)
+		items.append({"text": "%s %s — %s" % ["[x]" if on else "[  ]", w.display_name, TownRules.helper_status(st, h)],
+			"disabled": not free or (not on and chosen.size() >= cap), "cb": func() -> void:
+				var next: Array = chosen.duplicate()
+				if on:
+					next.erase(h)
+				else:
+					next.append(h)
+				_helper_page(plot_id, next)})
+	items.append({"text": "Give the word" + (" (%d helpers)" % chosen.size() if cap > 0 else ""), "cb": func() -> void:
+		var why: String = give_word(plot_id, chosen)
+		menu.set_status(_or_done(why, "Ustad Juma nods. " + _word_status(plot_id)))
+		_plot_page(plot_id)})
+	items.append({"text": "Back", "cb": func() -> void: _plot_page(plot_id)})
+	menu.show_page("Give the word: %s" % b.display_name, body, items)
+
+
+func _word_status(plot_id: String) -> String:
+	var st: Dictionary = GameState.data
+	if st["town"]["works"].has(plot_id):
+		return "Work has started."
+	return "Waiting: " + TownRules.waiting_reason(st, plot_id) + "."
+
+
+# --- crate menu ---------------------------------------------------------------------------------
+
+func open_crate(plot_id: String) -> void:
+	if not GameState.data["town"]["plans"].has(plot_id):
+		return
+	_menu_plot = plot_id
+	menu.set_status("")
+	_crate_page(plot_id)
+
+
+func _crate_page(plot_id: String) -> void:
+	var st: Dictionary = GameState.data
+	var pl: Dictionary = st["town"]["plans"].get(plot_id, {})
+	if pl.is_empty():
+		menu.close()
+		return
+	var need: Dictionary = TownRules.needed(st, plot_id)
+	var items: Array = []
+	var lines: PackedStringArray = []
+	lines.append("In the crate: %s." % (BuildRules.cost_text(pl["crate"]) if not (pl["crate"] as Dictionary).is_empty() else "nothing yet"))
+	lines.append("Still needed: %s." % (BuildRules.cost_text(need) if not need.is_empty() else "nothing — the crate is full"))
+	lines.append("What goes in is kept for this building only.")
+	if need.is_empty() and not plot_id in st["town"]["queue"]:
+		lines.append("Waiting for the word (at the plot).")
+	var ids: Array = need.keys()
+	ids.sort()
+	for id: Variant in ids:
+		var have: int = Inventory.count(String(id))
+		var n: int = mini(int(need[id]), have)
+		var item_name: String = Items.display_name(String(id))
+		items.append({"text": "Put in %d %s from the bag (bag: %d)" % [n, item_name, have], "disabled": n <= 0,
+			"cb": func() -> void:
+				var moved: Dictionary = put_in(plot_id, {String(id): n})
+				menu.set_status("Put in: %s." % BuildRules.cost_text(moved))
+				_crate_page(plot_id)})
+	var storable: bool = false
+	for id: Variant in need:
+		storable = storable or Storage.count(String(id)) > 0
+	if not need.is_empty():
+		items.append({"text": "Fill from the storeroom" + ("" if storable else " — the storeroom has none of what this crate needs"),
+			"disabled": not storable, "cb": func() -> void:
+				var moved: Dictionary = fill_crate(plot_id)
+				menu.set_status("From the storeroom: %s." % BuildRules.cost_text(moved))
+				_crate_page(plot_id)})
+	items.append({"text": "Leave", "cb": menu.close})
+	menu.show_page("Site crate: %s" % TownRules.building_name(String(pl["building"])), "\n".join(lines), items)
+
+
+# --- actions (also used by tests) ---------------------------------------------------------------
+
+func plan(plot_id: String, building_id: String) -> String:
+	var why: String = TownRules.plan(GameState.data, plot_id, building_id)
+	if why == "":
+		_after_action(plot_id)
+	return why
+
+
+func put_in(plot_id: String, chosen: Dictionary) -> Dictionary:
+	var moved: Dictionary = TownRules.put_in(GameState.data, plot_id, chosen)
+	_after_action(plot_id)
+	return moved
+
+
+func fill_crate(plot_id: String) -> Dictionary:
+	var moved: Dictionary = TownRules.fill_from_storeroom(GameState.data, plot_id)
+	_after_action(plot_id)
+	return moved
+
+
+func give_word(plot_id: String, helpers: Array) -> String:
+	var why: String = TownRules.give_word(GameState.data, plot_id, helpers)
+	if why == "":
+		_after_action(plot_id)
+	return why
+
+
+## "" if Humaid may help on this plot's build right now, else why not.
+func help_reason(plot_id: String) -> String:
+	var why: String = TownRules.can_help(GameState.data, plot_id)
+	if why != "":
+		return why
+	if not Calendar.slot() in ConstructionRules.WORK_SLOTS:
+		return "The workers have stopped for the day."
+	return Calendar.can_do(&"town_outdoor")
+
+
+## Humaid works beside them for this slot (one slot; counted when time moves on).
+func help(plot_id: String) -> String:
+	var why: String = help_reason(plot_id)
+	if why != "":
+		return why
+	TownRules.set_help(GameState.data, plot_id, Calendar.day(), Calendar.slot())
+	var b: String = TownRules.building_name(String(GameState.data["town"]["works"][plot_id]["building"]))
+	Calendar.spend(&"town_outdoor") # moves time → slot_changed → sync() credits the shift
+	return "You work beside Ustad Juma on the %s until the %s." % [b, CalendarRules.slot_name(Calendar.slot()).to_lower()]
+
+
+# --- helpers ------------------------------------------------------------------------------------
+
+## "~1 day" for Ustad Juma alone outside summer (F1: 2 points a shift, 2 shifts a day).
+static func days_text(b: BuildingDef) -> String:
+	var shifts: int = ceili(float(TownData.work_points(b)) / float(ConstructionRules.BUILDER_POINTS))
+	var days: int = ceili(float(shifts) / 2.0)
+	return "%d day%s" % [days, "" if days == 1 else "s"]
+
+
+func _plot_title(plot_id: String) -> String:
+	var st: Dictionary = GameState.data
+	var built: String = TownRules.built_on(st, plot_id)
+	return TownRules.building_name(built) if built != "" else "An empty plot"
+
+
+func _categories_text(p: PlotDef) -> String:
+	var names: PackedStringArray = []
+	for c: StringName in p.allowed_categories:
+		names.append({&"home": "a home", &"elder_home": "an elder's home", &"shop": "a shop", &"workshop": "a workshop",
+			&"garden": "a garden"}.get(c, String(c)))
+	return " or ".join(names)
+
+
+func _crew_text(helpers: Array) -> String:
+	if helpers.is_empty():
+		return " alone"
+	var names: PackedStringArray = []
+	for h: Variant in helpers:
+		names.append(TownData.worker(String(h)).display_name)
+	return " with " + ", ".join(names)
+
+
+func _or_done(why: String, done: String) -> String:
+	return why if why != "" else done
+
+
+func _refresh_all() -> void:
+	for v: PlotView in _views.values():
+		v.refresh()
+	_place_juma()
+
+
+## Ustad Juma stands at the site he's building, or at his own door.
+func _place_juma() -> void:
+	if _juma == null:
+		return
+	var works: Dictionary = GameState.data["town"]["works"]
+	var at: String = "fb_plot_2"
+	for plot_id: Variant in works:
+		if String(works[plot_id]["builder"]) == "juma":
+			at = String(plot_id)
+	var v: PlotView = plot_view(at)
+	if v:
+		_juma.global_position = v.to_global(Vector3(-1.5, 0, v.footprint().y * 0.5 + 1.2))
+
+
+# --- scene glue -----------------------------------------------------------------------------------
+
+func _place_humaid(pos: Vector3, yaw: float) -> void:
+	var h: HumaidController = %Humaid
+	h.global_position = pos
+	h.velocity = Vector3.ZERO
+	(h.get_node("Visual") as Node3D).rotation.y = yaw
+	h.reset_physics_interpolation()
+	if h.camera_rig:
+		h.camera_rig.snap_to_target()
+
+
+func _unhandled_input(event: InputEvent) -> void:
+	if pause_menu.is_open() or menu.is_open():
+		return
+	if event.is_action_pressed("pause") or event.is_action_pressed("ui_cancel"):
+		get_viewport().set_input_as_handled()
+		Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
+		pause_menu.open()
+
+
+func _go_back() -> void:
+	back_requested.emit()
+	if auto_route:
+		SceneRouter.go_to(BOOT_SCENE)
+
+
+func _on_before_save() -> void:
+	var p: Vector3 = %Humaid.global_position
+	var visual := %Humaid.get_node("Visual") as Node3D
+	GameState.data["player"] = {"scene": scene_file_path, "position": [p.x, p.y, p.z], "yaw": visual.rotation.y}
+
+
+func _on_state_loaded() -> void:
+	menu.close()
+	var player: Dictionary = GameState.data.get("player", {})
+	var saved_scene: String = str(player.get("scene", ""))
+	if saved_scene != "" and saved_scene != scene_file_path:
+		if auto_route:
+			SceneRouter.resume_saved()
+		return
+	if saved_scene == scene_file_path and player.get("position") is Array and (player["position"] as Array).size() == 3:
+		var pos: Array = player["position"]
+		_place_humaid(Vector3(float(pos[0]), float(pos[1]), float(pos[2])), float(player.get("yaw", 0.0)))
+	_announce(sync())
+
+
+func show_message(text: String) -> void:
+	_message.text = text
+	_message.modulate.a = 1.0
+	if _message_tween:
+		_message_tween.kill()
+	_message_tween = create_tween()
+	_message_tween.tween_interval(2.5)
+	_message_tween.tween_property(_message, "modulate:a", 0.0, 0.6)
+
+
+func message_text() -> String:
+	return _message.text
+
+
+func _demo_setup() -> void:
+	var st: Dictionary = GameState.data
+	st["storage"] = {"coral_stone": 20, "old_timber": 20, "rope": 20, "iron_nails": 20}
+	st["town"]["plots"]["fb_plot_7"] = "garden_dates"
+	TownRules.plan(st, "fb_plot_3", "house_coral")
+	st["inventory"] = {"coral_stone": 2}
+	TownRules.put_in(st, "fb_plot_3", {"coral_stone": 2})
+	st["town"]["works"]["fb_plot_4"] = {"building": "house_barjeel", "progress": 4, "builder": "juma", "helpers": ["salem"]}
+	_place_humaid(Vector3(1.5, 0.05, -30), 0.0)
+
+
+# --- the grey-box world ---------------------------------------------------------------------------
+
+func _build_world() -> void:
+	var world := Node3D.new()
+	world.name = "World"
+	add_child(world)
+	# Ground: the square (around the Well) and the Well quarter running north along one street.
+	_box(world, "Ground", Vector3(0, -0.2, -24), Vector3(60, 0.4, 84), 0)
+	_box(world, "WallS", Vector3(0, 1.5, 18.25), Vector3(60.5, 3, 0.5), 7)
+	_box(world, "WallN", Vector3(0, 1.5, -66.25), Vector3(60.5, 3, 0.5), 7)
+	_box(world, "WallW", Vector3(-30.25, 1.5, -24), Vector3(0.5, 3, 84), 7)
+	_box(world, "WallE", Vector3(30.25, 1.5, -24), Vector3(0.5, 3, 84), 7)
+	_mesh(world, "Street", Vector3(0, 0.01, -38), Vector3(6, 0.02, 52), 6)
+	_mesh(world, "WellTiles", Vector3(0, 0.015, 0), Vector3(4.4, 0.02, 4.4), 3)
+	# The Well, at the heart of the square.
+	_cylinder(world, "Well", Vector3(0, 0.45, 0), 1.2, 0.9, 6)
+	var well := _interactable(Vector3(0, WELL_POINT_HEIGHT, 0), "Go down the Well")
+	well.name = "WellPoint"
+	well.interacted.connect(func(_by: Node) -> void: go_down_the_well())
+	# Umm Saif's house: fixed, not a plot (Kayed 2026-12-03). Humaid's home.
+	_box(world, "UmmSaifHouse", Vector3(-20, 1.8, 2), Vector3(8, 3.6, 7), 11)
+	_box(world, "UmmSaifBarjeel", Vector3(-22, 4.6, 0.5), Vector3(1.6, 2.4, 1.6), 6)
+	_mesh(world, "UmmSaifDoor", Vector3(-15.96, 1.0, 2), Vector3(0.08, 2.0, 1.1), 10)
+	# A few palms and the quarter's entrance.
+	for p: Vector3 in [Vector3(12, 0, 6), Vector3(14, 0, -4), Vector3(-10, 0, 12), Vector3(9, 0, 13)]:
+		_cylinder(world, "Palm", p + Vector3(0, 2.0, 0), 0.2, 4.0, 1)
+		_mesh(world, "Fronds", p + Vector3(0, 4.1, 0), Vector3(2.0, 0.3, 2.0), 2)
+	_mesh(world, "QuarterSign", Vector3(-3.6, 2.2, -11), Vector3(0.1, 0.6, 2.2), 5)
+	var sign := Label3D.new()
+	sign.name = "QuarterLabel"
+	sign.text = "Fereej al-Bir — the Well quarter"
+	sign.position = Vector3(-3.5, 3.0, -11)
+	sign.pixel_size = 0.008
+	sign.font_size = 48
+	sign.outline_size = 12
+	sign.billboard = BaseMaterial3D.BILLBOARD_ENABLED
+	world.add_child(sign)
+	# The plots.
+	for id: String in TownData.plot_ids():
+		var v := PlotView.new()
+		v.setup(TownData.plot(id))
+		world.add_child(v)
+		v.plot_pressed.connect(open_plot)
+		v.crate_pressed.connect(open_crate)
+		_views[id] = v
+		if TownData.plot(id).start_lived_in:
+			_figure(world, v.to_global(Vector3(1.6, 0, v.footprint().y * 0.5 + 0.9)), 1)
+	_juma = _figure(world, Vector3.ZERO, 5)
+	_juma.name = "UstadJuma"
+	var tag := Label3D.new()
+	tag.text = "Ustad Juma"
+	tag.position = Vector3(0, 2.1, 0)
+	tag.pixel_size = 0.005
+	tag.font_size = 40
+	tag.outline_size = 10
+	tag.billboard = BaseMaterial3D.BILLBOARD_ENABLED
+	_juma.add_child(tag)
+
+
+## A grey-box townsperson: a simple capsule with a head (placeholder until character art).
+func _figure(parent: Node3D, at: Vector3, color: int) -> Node3D:
+	var f := Node3D.new()
+	f.name = "Townsperson"
+	parent.add_child(f)
+	f.global_position = at
+	var body := MeshInstance3D.new()
+	var cap := CapsuleMesh.new()
+	cap.radius = 0.3
+	cap.height = 1.6
+	body.mesh = cap
+	body.position = Vector3(0, 0.8, 0)
+	f.add_child(body)
+	ToonMaterial.apply(body, PALETTE, color, true, GROUP)
+	var head := MeshInstance3D.new()
+	var sph := SphereMesh.new()
+	sph.radius = 0.2
+	sph.height = 0.4
+	head.mesh = sph
+	head.position = Vector3(0, 1.8, 0)
+	f.add_child(head)
+	ToonMaterial.apply(head, PALETTE, 6, true, GROUP)
+	return f
+
+
+func _interactable(pos: Vector3, prompt: String) -> Interactable:
+	var it := INTERACTABLE_SCENE.instantiate() as Interactable
+	it.prompt_text = prompt
+	it.position = pos
+	add_child(it)
+	return it
+
+
+func _box(parent: Node3D, node_name: String, pos: Vector3, size: Vector3, index: int) -> StaticBody3D:
+	var body := StaticBody3D.new()
+	body.name = node_name
+	body.position = pos
+	body.collision_layer = 1
+	body.collision_mask = 0
+	var shape := CollisionShape3D.new()
+	var bs := BoxShape3D.new()
+	bs.size = size
+	shape.shape = bs
+	body.add_child(shape)
+	parent.add_child(body)
+	_mesh(body, "Mesh", Vector3.ZERO, size, index)
+	return body
+
+
+func _mesh(parent: Node3D, node_name: String, pos: Vector3, size: Vector3, index: int) -> void:
+	var mi := MeshInstance3D.new()
+	mi.name = node_name
+	var bm := BoxMesh.new()
+	bm.size = size
+	mi.mesh = bm
+	mi.position = pos
+	parent.add_child(mi)
+	ToonMaterial.apply(mi, PALETTE, index, size.y > 0.2, GROUP)
+
+
+func _cylinder(parent: Node3D, node_name: String, pos: Vector3, radius: float, height: float, index: int) -> void:
+	var body := StaticBody3D.new()
+	body.name = node_name
+	body.position = pos
+	body.collision_layer = 1
+	body.collision_mask = 0
+	var shape := CollisionShape3D.new()
+	var cs := CylinderShape3D.new()
+	cs.radius = radius
+	cs.height = height
+	shape.shape = cs
+	body.add_child(shape)
+	var mi := MeshInstance3D.new()
+	var cm := CylinderMesh.new()
+	cm.top_radius = radius
+	cm.bottom_radius = radius
+	cm.height = height
+	mi.mesh = cm
+	body.add_child(mi)
+	parent.add_child(body)
+	ToonMaterial.apply(mi, PALETTE, index, true, GROUP)

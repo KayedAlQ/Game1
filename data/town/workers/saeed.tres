@@ -1,0 +1,9 @@
+[gd_resource type="Resource" script_class="WorkerDef" format=3]
+
+[ext_resource type="Script" path="res://scripts/data/worker_def.gd" id="1_umy5p"]
+
+[resource]
+script = ExtResource("1_umy5p")
+id = &"saeed"
+display_name = "Saeed"
+job_line = "shapes clay pots"

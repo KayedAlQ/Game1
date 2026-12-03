@@ -99,6 +99,18 @@
   Playtest 1: undiscovered blueprints show as "?????" in the build menu (no spoilers).
   Codex review: 8 findings fixed (rewards overflow to the storeroom, battle bag snapshot, piles refill in place, migration keeps excess, bag waits for hand-offs); 352 tests. See `docs/reviews/M09_codex_review.md`.
 
+- **Design pass (2026-12-03):** Kayed answered ~60 design questions and walked through every M10–M14 GDD;
+  all approved (`design/gdd/`, DECISIONS 2026-12-03). Deep-past lore proposal `docs/story/DEEP_PAST.md`.
+  Decided code changes built: morning-only delves, rout = full loot, no field Retry (practice battle keeps
+  it), hidden room name + "room sketch" text, ladders on braced rubble. 371 tests.
+
+- **M10 · Town grey-box (2026-12-03):** Al-Nadra scene (square + Well, Umm Saif's house = home/save, the
+  Well quarter with 8 plots, 3 lived-in day-1 houses). Plans are free; site crates (put in from the bag /
+  fill from storeroom, reserved, "In site crates" line in the bag); the word + helpers; Ustad Juma builds
+  over work shifts (2 + 1 per helper + 1 if Humaid helps; summer = morning only); replace/remove/stop =
+  half back; cancel a plan = crate back in full. TownData/TownRules/ConstructionRules (pure), save v11
+  (town). The town is now the router's town and the boot's "New game". 428 tests.
+
 ## Next
 - Kayed: follow docs/TOOLING.md §2 on the PC and confirm the Blender/Godot MCP tests pass.
 - Decide on image generation (provider + key), see TOOLING.md §3.
@@ -110,8 +122,9 @@
 - M06 playtests ✅ + Codex review ✅ (fixes need a quick re-check by Kayed).
 - M07 playtest ✅ + Codex review ✅.
 - M08 playtests ✅ + Codex review ✅.
-- M09 Codex review processed. Next: M10 · Town grey-box when Kayed says "next".
-- Then **M10 · Town grey-box** on "next".
+- M09 Codex review processed ✅.
+- Kayed: playtest **M10 · Town grey-box** (see its "How Kayed tests this"); Codex review prompt
+  `docs/reviews/M10_codex_prompt.md`. Then **M11 · Falaj routing** on "next".
 
 ## Known issues
 - Save safety under a *real* Windows file lock (antivirus/OneDrive) is modelled by fault injection, not tested on Windows.

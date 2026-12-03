@@ -73,6 +73,11 @@ func slot_texts() -> Array[String]:
 	return out
 
 
+## The footer: storeroom total and what sits in site crates (M10).
+func footer_text() -> String:
+	return _footer.text
+
+
 func description_text() -> String:
 	return _desc.text
 
@@ -130,7 +135,13 @@ func _refresh() -> void:
 	var stored: int = 0
 	for id: Variant in GameState.data["storage"]:
 		stored += int(GameState.data["storage"][id])
-	_footer.text = "In the storeroom: %d" % stored if stored > 0 else ""
+	var lines: PackedStringArray = []
+	if stored > 0:
+		lines.append("In the storeroom: %d" % stored)
+	var crates: String = TownRules.crate_totals_text(GameState.data)
+	if crates != "":
+		lines.append("In site crates: " + crates) # reserved for town buildings (M10)
+	_footer.text = "\n".join(lines)
 
 
 func _build() -> void:

@@ -20,7 +20,7 @@ static func defaults() -> Dictionary:
 		"flags": {},
 		"party": [],
 		"inventory": {"date_cake": 3}, ## M09: a new game starts with a few date cakes
-		"town": {},
+		"town": TownRules.new_town(), ## v11 (M10): plots, plans + site crates, queue, works, clock, help
 		"bonds": {},
 		"player": {},
 		## v2 (M06) defeated: scene → [enemy ids]; v7 (M08) built: scene → [build ids];
@@ -114,6 +114,9 @@ static func validate(state: Variant) -> String:
 		for k: String in ["hp", "grit"]:
 			if (v as Dictionary).has(k) and (typeof(v[k]) != TYPE_INT or int(v[k]) < 0):
 				return "vitals %s must be a whole number ≥ 0" % k
+	var town_problem: String = TownRules.validate(state["town"])
+	if town_problem != "":
+		return town_problem
 	var rests: Variant = (state["delve"] as Dictionary).get("short_rests_left")
 	if typeof(rests) != TYPE_INT or int(rests) < 0 or int(rests) > PartyVitals.SHORT_RESTS_PER_DELVE:
 		return "delve.short_rests_left must be a whole number from 0 to %d" % PartyVitals.SHORT_RESTS_PER_DELVE

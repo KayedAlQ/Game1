@@ -1,0 +1,16 @@
+[gd_resource type="Resource" script_class="BuildingDef" format=3]
+
+[ext_resource type="Script" path="res://scripts/data/building_def.gd" id="1_nypo4"]
+
+[resource]
+script = ExtResource("1_nypo4")
+id = &"elder_house"
+display_name = "Elder's house with a courtyard"
+category = &"elder_home"
+size = &"medium"
+cost = {
+"coral_stone": 6,
+"iron_nails": 2,
+"old_timber": 4
+}
+housing_slots = 2

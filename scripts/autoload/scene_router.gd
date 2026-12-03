@@ -16,8 +16,8 @@ extends Node
 
 const BATTLE_SCENE: String = "res://scenes/battle/battle.tscn"
 const GAME_OVER_SCENE: String = "res://scenes/main/game_over.tscn"
-## Stand-in for Al-Nadra until the town greybox (M10): the M03 courtyard.
-const TOWN_SCENE: String = "res://scenes/main/courtyard_test.tscn"
+## Al-Nadra (M10): the town everywhere — new game, the Well's way up, a save with no usable place.
+const TOWN_SCENE: String = "res://scenes/town/al_nadra.tscn"
 const FADE_TIME: float = 0.25
 
 signal transition_failed(scene_path: String)
@@ -25,7 +25,7 @@ signal transition_finished(scene_path: String) ## the fade-in after a scene chan
 
 ## Scenes a save may point at (resume_saved maps anything else to town).
 const FIELD_SCENES: PackedStringArray = [
-	"res://scenes/main/courtyard_test.tscn", "res://scenes/dungeon/test_room.tscn",
+	"res://scenes/town/al_nadra.tscn", "res://scenes/main/courtyard_test.tscn", "res://scenes/dungeon/test_room.tscn",
 	"res://scenes/dungeon/layer_1/section_a.tscn"]
 
 var navigate: bool = true

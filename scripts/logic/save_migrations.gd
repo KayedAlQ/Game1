@@ -19,10 +19,12 @@ extends RefCounted
 ##       rest spot (now a built safe room, whose wall can't be guessed) is refunded.
 ##   v10 (M09): world has "salvage" (weekly salvage nodes); inventory/storage keep only known
 ##       items, and the inventory is capped at each item's stack.
+##   v11 (M10): town = {plots, plans, queue, works, clock, help}; the day-1 houses are written and
+##       the construction clock starts at the save's own time (no work credited for earlier days).
 ## Anything else is UNKNOWN (damaged or foreign) and is refused, never treated as legacy
 ## (M04 review #6: "{}" used to load as v0 and wipe progress).
 
-const CURRENT: int = 10
+const CURRENT: int = 11
 const UNKNOWN: int = -1
 
 
@@ -78,6 +80,8 @@ static func migrate(data: Dictionary) -> Dictionary:
 				env = _v8_to_v9(env)
 			9:
 				env = _v9_to_v10(env)
+			10:
+				env = _v10_to_v11(env)
 			_:
 				return {} # no path from this version
 		version += 1
@@ -209,5 +213,25 @@ static func _v9_to_v10(env: Dictionary) -> Dictionary:
 			state["storage"] = {}
 		for id: String in overflow:
 			state["storage"][id] = int(state["storage"].get(id, 0)) + int(overflow[id])
+	env["state"] = state
+	return env
+
+
+static func _v10_to_v11(env: Dictionary) -> Dictionary:
+	var state: Dictionary = env["state"]
+	var town: Dictionary = state["town"] if typeof(state.get("town")) == TYPE_DICTIONARY else {}
+	if not town.has("plots"):
+		var cal: Variant = state.get("calendar")
+		var day: int = 1
+		var slot: String = "morning"
+		if typeof(cal) == TYPE_DICTIONARY:
+			if typeof(cal.get("day")) in [TYPE_INT, TYPE_FLOAT]:
+				day = maxi(int(cal["day"]), 1)
+			if typeof(cal.get("slot")) == TYPE_STRING:
+				slot = String(cal["slot"])
+		var fresh: Dictionary = TownRules.new_town(day, StringName(slot))
+		for key: String in fresh:
+			town[key] = fresh[key] # other town fields are kept
+	state["town"] = town
 	env["state"] = state
 	return env

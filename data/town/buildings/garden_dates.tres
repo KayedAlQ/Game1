@@ -1,0 +1,16 @@
+[gd_resource type="Resource" script_class="BuildingDef" format=3]
+
+[ext_resource type="Script" path="res://scripts/data/building_def.gd" id="1_uprif"]
+
+[resource]
+script = ExtResource("1_uprif")
+id = &"garden_dates"
+display_name = "Date garden with an arish shade"
+category = &"garden"
+size = &"large"
+cost = {
+"iron_nails": 1,
+"old_timber": 4,
+"rope": 3
+}
+work_slots = 4

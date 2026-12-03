@@ -1,0 +1,16 @@
+[gd_resource type="Resource" script_class="BuildingDef" format=3]
+
+[ext_resource type="Script" path="res://scripts/data/building_def.gd" id="1_u234a"]
+
+[resource]
+script = ExtResource("1_u234a")
+id = &"dukkan"
+display_name = "Corner shop (dukkan)"
+category = &"shop"
+cost = {
+"coral_stone": 2,
+"old_timber": 3,
+"rope": 1
+}
+needs_water = false
+work_slots = 2

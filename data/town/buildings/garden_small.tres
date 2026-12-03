@@ -1,0 +1,14 @@
+[gd_resource type="Resource" script_class="BuildingDef" format=3]
+
+[ext_resource type="Script" path="res://scripts/data/building_def.gd" id="1_jujx4"]
+
+[resource]
+script = ExtResource("1_jujx4")
+id = &"garden_small"
+display_name = "Kitchen garden"
+category = &"garden"
+cost = {
+"old_timber": 2,
+"rope": 2
+}
+work_slots = 2

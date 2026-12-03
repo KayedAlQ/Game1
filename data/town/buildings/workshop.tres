@@ -1,0 +1,16 @@
+[gd_resource type="Resource" script_class="BuildingDef" format=3]
+
+[ext_resource type="Script" path="res://scripts/data/building_def.gd" id="1_yc4c7"]
+
+[resource]
+script = ExtResource("1_yc4c7")
+id = &"workshop"
+display_name = "Workshop"
+category = &"workshop"
+size = &"medium"
+cost = {
+"coral_stone": 3,
+"iron_nails": 3,
+"old_timber": 4
+}
+work_slots = 3

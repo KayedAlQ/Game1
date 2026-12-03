@@ -16,3 +16,5 @@ signal flag_set(flag: StringName, value: Variant)
 signal before_save ## scenes write runtime state (e.g. player position) into GameState now
 @warning_ignore("unused_signal")
 signal state_loaded ## GameState.data was replaced by a loaded save; scenes re-apply it
+@warning_ignore("unused_signal")
+signal town_changed(plot_id: StringName) ## M10: a plot's plan, crate, build or building changed

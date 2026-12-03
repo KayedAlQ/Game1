@@ -1,0 +1,89 @@
+[gd_resource type="Resource" script_class="DistrictDef" format=3]
+
+[ext_resource type="Script" path="res://scripts/data/plot_def.gd" id="1_4ldg4"]
+[ext_resource type="Script" path="res://scripts/data/district_def.gd" id="2_xu0xf"]
+
+[sub_resource type="Resource" id="Resource_brf5g"]
+script = ExtResource("1_4ldg4")
+id = &"fb_plot_1"
+district_id = &"fereej_al_bir"
+allowed_categories = Array[StringName]([&"home", &"shop"])
+start_building = &"house_coral"
+start_lived_in = true
+start_people = 3
+position = Vector3(-7, 0, -16)
+facing = 1.5707963267948966
+
+[sub_resource type="Resource" id="Resource_blkys"]
+script = ExtResource("1_4ldg4")
+id = &"fb_plot_2"
+district_id = &"fereej_al_bir"
+size = &"medium"
+allowed_categories = Array[StringName]([&"home", &"elder_home"])
+start_building = &"house_barjeel"
+start_lived_in = true
+start_people = 5
+position = Vector3(-8, 0, -26)
+facing = 1.5707963267948966
+
+[sub_resource type="Resource" id="Resource_qh36r"]
+script = ExtResource("1_4ldg4")
+id = &"fb_plot_3"
+district_id = &"fereej_al_bir"
+allowed_categories = Array[StringName]([&"home", &"garden"])
+position = Vector3(-7, 0, -36)
+facing = 1.5707963267948966
+
+[sub_resource type="Resource" id="Resource_nsa2v"]
+script = ExtResource("1_4ldg4")
+id = &"fb_plot_4"
+district_id = &"fereej_al_bir"
+size = &"medium"
+allowed_categories = Array[StringName]([&"home", &"workshop"])
+position = Vector3(-8, 0, -46)
+facing = 1.5707963267948966
+
+[sub_resource type="Resource" id="Resource_plsst"]
+script = ExtResource("1_4ldg4")
+id = &"fb_plot_5"
+district_id = &"fereej_al_bir"
+size = &"medium"
+allowed_categories = Array[StringName]([&"workshop", &"elder_home"])
+position = Vector3(8, 0, -17)
+facing = -1.5707963267948966
+
+[sub_resource type="Resource" id="Resource_84w10"]
+script = ExtResource("1_4ldg4")
+id = &"fb_plot_6"
+district_id = &"fereej_al_bir"
+allowed_categories = Array[StringName]([&"garden", &"shop"])
+position = Vector3(7, 0, -27)
+facing = -1.5707963267948966
+
+[sub_resource type="Resource" id="Resource_ewdxp"]
+script = ExtResource("1_4ldg4")
+id = &"fb_plot_7"
+district_id = &"fereej_al_bir"
+size = &"large"
+allowed_categories = Array[StringName]([&"garden", &"elder_home"])
+position = Vector3(10, 0, -40)
+facing = -1.5707963267948966
+
+[sub_resource type="Resource" id="Resource_yui47"]
+script = ExtResource("1_4ldg4")
+id = &"fb_plot_8"
+district_id = &"fereej_al_bir"
+size = &"medium"
+allowed_categories = Array[StringName]([&"home", &"elder_home"])
+start_building = &"elder_house"
+start_lived_in = true
+start_people = 2
+position = Vector3(8, 0, -53)
+facing = -1.5707963267948966
+
+[resource]
+script = ExtResource("2_xu0xf")
+id = &"fereej_al_bir"
+display_name = "the Well quarter"
+local_name = "Fereej al-Bir"
+plots = Array[ExtResource("1_4ldg4")]([SubResource("Resource_brf5g"), SubResource("Resource_blkys"), SubResource("Resource_qh36r"), SubResource("Resource_nsa2v"), SubResource("Resource_plsst"), SubResource("Resource_84w10"), SubResource("Resource_ewdxp"), SubResource("Resource_yui47")])
