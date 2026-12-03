@@ -33,11 +33,11 @@ listed in build order. They are built one milestone at a time, and each new syst
 | 7 | Calendar & time | Gameplay | MVP | Implemented | `design/gdd/calendar.md` | Save, Scene flow |
 | 8 | Dungeon exploration & building | Gameplay | MVP | Implemented | `design/gdd/dungeon-building.md` | Save, Inventory, Calendar, Combat |
 | 9 | Materials, inventory & salvage | Economy | MVP | Implemented | `design/gdd/inventory-salvage.md` | Save, Calendar |
-| 10 | Town district & plots | Gameplay | MVP | Not Started | — | Inventory, Calendar, Save |
-| 11 | Falaj routing | Gameplay | MVP | Not Started | — | Town district |
-| 12 | Residents, seal & blueprints | Gameplay | MVP | Not Started | — | Town district, Dungeon building |
-| 13 | Majlis & basic bonds | Narrative | MVP | Not Started | — | Residents, Calendar |
-| 14 | One full week | Meta | MVP | Not Started | — | Systems 5–13 |
+| 10 | Town district & plots | Gameplay | MVP | In Design | `design/gdd/town-district.md` | Inventory, Calendar, Save |
+| 11 | Falaj routing | Gameplay | MVP | In Design | `design/gdd/falaj-routing.md` | Town district |
+| 12 | Residents, seal & blueprints | Gameplay | MVP | In Design | `design/gdd/residents-seal.md` | Town district, Dungeon building |
+| 13 | Majlis & basic bonds | Narrative | MVP | In Design | `design/gdd/majlis-bonds.md` | Residents, Calendar |
+| 14 | One full week | Meta | MVP | In Design | `design/gdd/one-week.md` | Systems 5–13 |
 | 15 | Magic & Echo | Gameplay | Vertical Slice | Not Started | — | Combat |
 | 16 | Signature skills | Gameplay | Vertical Slice | Not Started | — | Magic & Echo, Combat |
 | 17 | Party roster & XP | Progression | Vertical Slice | Not Started | — | Combat |
@@ -84,4 +84,4 @@ use these systems rather than adding new ones.
 
 ## Next system to design
 
-**Town district & plots (M10).** Its design document is written with `/design-system` at the start of M10.
+**Town district & plots (M10).** Drafts for M10–M14 are written (status "In Design"); each needs Kayed's approval of its open questions before its milestone is built.
