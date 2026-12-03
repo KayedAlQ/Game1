@@ -2,7 +2,7 @@
 
 > **Status**: Draft
 > **Created**: 2026-12-02
-> **Last Updated**: 2026-12-02
+> **Last Updated**: 2026-12-03 (M10–M14 drafts revised with Kayed's answers)
 > **Source Concept**: `docs/design/GDD.md` (pillars, core loop) and `docs/MASTER_PLAN.md` (milestones M01–M43)
 
 Kayed's decisions in `docs/design/DECISIONS.md` override any document here.
