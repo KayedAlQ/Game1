@@ -117,6 +117,11 @@ static func validate(state: Variant) -> String:
 	var town_problem: String = TownRules.validate(state["town"])
 	if town_problem != "":
 		return town_problem
+	# Review #3: construction can only be credited up to now; a clock ahead of the calendar would
+	# freeze building until the calendar caught up. Behind is normal (time passed below the Well).
+	var tc: Dictionary = state["town"]["clock"]
+	if ConstructionRules.pos(int(tc["day"]), StringName(tc["slot"])) > ConstructionRules.pos(int(cal["day"]), StringName(cal["slot"])):
+		return "town.clock is ahead of the calendar"
 	var rests: Variant = (state["delve"] as Dictionary).get("short_rests_left")
 	if typeof(rests) != TYPE_INT or int(rests) < 0 or int(rests) > PartyVitals.SHORT_RESTS_PER_DELVE:
 		return "delve.short_rests_left must be a whole number from 0 to %d" % PartyVitals.SHORT_RESTS_PER_DELVE

@@ -309,14 +309,14 @@ func _update_focus() -> void:
 	var best_d: float = INF
 	for area: Area3D in _interaction.get_overlapping_areas():
 		var it := area as Interactable
-		if it == null or not _can_see(it):
-			continue
+		if it == null or not it.is_visible_in_tree() or not _can_see(it):
+			continue # hidden prompts never take focus (M10 review #5: an empty plot's crate)
 		var d: float = global_position.distance_to(it.interaction_point())
 		if d < best_d:
 			best_d = d
 			best = it
 	# Hysteresis (review #8): keep the current target unless the new one is clearly closer.
-	if best != _focused and is_instance_valid(_focused) and best != null and _can_see(_focused) \
+	if best != _focused and is_instance_valid(_focused) and best != null and _focused.is_visible_in_tree() and _can_see(_focused) \
 			and _interaction.overlaps_area(_focused) \
 			and global_position.distance_to(_focused.interaction_point()) < best_d + FOCUS_SWITCH_MARGIN:
 		return

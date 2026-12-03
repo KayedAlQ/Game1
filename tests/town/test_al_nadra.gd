@@ -174,3 +174,44 @@ func test_town_survives_save_and_load() -> void:
 	assert_eq(GameState.data["town"]["plans"]["fb_plot_3"]["crate"], {"old_timber": 2, "rope": 2})
 	assert_true(GameState.data["town"]["plans"].has("fb_plot_4"))
 	assert_true(town.plot_view("fb_plot_3").has_crate(), "redrawn on load")
+
+
+# --- M10 Codex review ------------------------------------------------------------------------------
+
+func test_review5_an_empty_plot_has_no_crate_to_focus() -> void:
+	var v: PlotView = town.plot_view("fb_plot_3")
+	var crate: Interactable = v.get_node("CratePoint")
+	var h: HumaidController = town.get_node("%Humaid")
+	h.global_position = crate.global_position - Vector3(0, 0.85, 0)
+	await wait_physics_frames(6)
+	assert_ne(h.focused_interactable(), crate, "a hidden crate never takes focus")
+	town.plan("fb_plot_3", "garden_small")
+	await wait_physics_frames(6)
+	assert_eq(h.focused_interactable(), crate, "a plan brings it back")
+
+
+func test_review7_town_changed_names_every_plot_that_changed() -> void:
+	town.plan("fb_plot_3", "garden_small")
+	town.fill_crate("fb_plot_3")
+	town.give_word("fb_plot_3", []) # running
+	town.plan("fb_plot_6", "garden_small")
+	town.fill_crate("fb_plot_6")
+	town.give_word("fb_plot_6", []) # queued behind it
+	var seen: Array = []
+	var cb := func(p: StringName) -> void: seen.append(String(p))
+	EventBus.town_changed.connect(cb)
+	TownRules.cancel_build(GameState.data, "fb_plot_3")
+	town.call(&"_after_action", "fb_plot_3")
+	assert_true(seen.has("fb_plot_3") and seen.has("fb_plot_6"), "the queued job that started is named too")
+	seen.clear()
+	Calendar.advance_slot() # partial progress on plot 6
+	EventBus.town_changed.disconnect(cb)
+	assert_true(seen.has("fb_plot_6"), "progress counts as a change")
+
+
+func test_review6_a_new_run_never_rewinds_into_an_older_runs_checkpoint() -> void:
+	GameState.set_flag(&"run_id", "old")
+	assert_eq(SaveService.save(SaveService.AUTOSAVE_SLOT), OK)
+	assert_true(Calendar.has_rewind_point())
+	Calendar.start_new_run()
+	assert_false(Calendar.has_rewind_point(), "the old run's week is not this run's")

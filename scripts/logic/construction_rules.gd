@@ -13,6 +13,7 @@ extends RefCounted
 const BUILDER_POINTS: int = 2 ## p_B
 const HELPER_POINTS: int = 1 ## p_H (helpers and Humaid)
 const WORK_SLOTS: Array[StringName] = [&"morning", &"afternoon"]
+const MAX_CATCH_UP_DAYS: int = 400 ## a saved interval longer than a year is clamped (review #3)
 
 
 ## The work shifts passed moving from (from_day, from_slot) to (to_day, to_slot): [{day, slot}].
@@ -22,6 +23,9 @@ static func shifts_between(from_day: int, from_slot: StringName, to_day: int, to
 	var b: int = _pos(to_day, to_slot)
 	if b <= a:
 		return out
+	if to_day - from_day > MAX_CATCH_UP_DAYS:
+		from_day = to_day - MAX_CATCH_UP_DAYS # a hand-edited or ancient interval: never loop for ages
+		a = _pos(from_day, &"morning")
 	for d in range(from_day, to_day + 1):
 		for s: StringName in WORK_SLOTS:
 			var p: int = _pos(d, s)
@@ -41,27 +45,31 @@ static func catch_up(st: Dictionary, day: int, slot: StringName) -> Array:
 	var events: Array = []
 	var clock: Dictionary = t["clock"]
 	for shift: Dictionary in shifts_between(int(clock["day"]), StringName(clock["slot"]), day, slot):
-		events.append_array(try_start(st))
+		events.append_array(try_start(st, int(shift["day"])))
 		events.append_array(_work_shift(st, int(shift["day"]), StringName(shift["slot"])))
 	if _pos(day, slot) > _pos(int(clock["day"]), StringName(clock["slot"])):
 		t["clock"] = {"day": day, "slot": String(slot)}
 		var help: Dictionary = t["help"]
 		if not help.is_empty() and _pos(int(help["day"]), StringName(help["slot"])) < _pos(day, slot):
 			t["help"] = {} # its shift is over
-	events.append_array(try_start(st))
+	events.append_array(try_start(st, day))
 	return events
 
 
 ## A check point: each free builder takes the first queued plan whose crate is full. The crate is
 ## used up; for a replacement the old building comes down and half its cost is given back (bag
 ## first, then the storeroom) AFTER the crate is used, so it can't pay for the new one.
-static func try_start(st: Dictionary) -> Array:
+## `day`: the day of this check point (-1 = the town clock's); builders present from a later day wait.
+## Every start condition is rechecked here (review #1), not only at planning time.
+static func try_start(st: Dictionary, day: int = -1) -> Array:
 	var t: Dictionary = st["town"]
 	var events: Array = []
-	for builder: String in _free_builders(st):
+	if day < 0:
+		day = int(t["clock"]["day"])
+	for builder: String in _free_builders(st, day):
 		var picked: String = ""
 		for plot_id: Variant in t["queue"]:
-			if TownRules.crate_full(st, String(plot_id)) and TownRules.fits(String(plot_id), String(t["plans"][plot_id]["building"])):
+			if TownRules.start_problem(st, String(plot_id)) == "":
 				picked = String(plot_id)
 				break
 		if picked == "":
@@ -89,11 +97,11 @@ static func _work_shift(st: Dictionary, day: int, slot: StringName) -> Array:
 	for plot_id: Variant in (t["works"] as Dictionary).keys():
 		var w: Dictionary = t["works"][plot_id]
 		var r: int = BUILDER_POINTS + HELPER_POINTS * (w["helpers"] as Array).size()
-		if not help.is_empty() and String(help["plot"]) == String(plot_id) \
-				and int(help["day"]) == day and StringName(help["slot"]) == slot:
-			r += HELPER_POINTS
-		w["progress"] = int(w["progress"]) + r
 		var b: BuildingDef = TownData.building(String(w["building"]))
+		if not help.is_empty() and String(help["plot"]) == String(plot_id) and TownData.helper_cap(b) > 0 \
+				and int(help["day"]) == day and StringName(help["slot"]) == slot:
+			r += HELPER_POINTS # Humaid: medium/large only, enforced again here (review #4)
+		w["progress"] = int(w["progress"]) + r
 		if int(w["progress"]) >= TownData.work_points(b):
 			t["works"].erase(plot_id)
 			t["plots"][String(plot_id)] = String(w["building"])
@@ -103,16 +111,20 @@ static func _work_shift(st: Dictionary, day: int, slot: StringName) -> Array:
 	return events
 
 
-static func _free_builders(st: Dictionary) -> Array[String]:
+static func _free_builders(st: Dictionary, day: int) -> Array[String]:
 	var busy: Dictionary = {}
 	for plot_id: Variant in st["town"]["works"]:
 		busy[String(st["town"]["works"][plot_id]["builder"])] = true
-	var day: int = int(st["town"]["clock"]["day"])
 	var out: Array[String] = []
 	for id: String in TownData.builder_ids():
 		if not busy.has(id) and TownData.worker(id).present_from_day <= day:
 			out.append(id)
 	return out
+
+
+## Position of (day, slot) on the one time line (4 slots a day). Public for validation.
+static func pos(day: int, slot: StringName) -> int:
+	return _pos(day, slot)
 
 
 static func _pos(day: int, slot: StringName) -> int:

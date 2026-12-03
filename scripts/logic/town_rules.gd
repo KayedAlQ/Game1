@@ -252,6 +252,25 @@ static func move_to_front(st: Dictionary, plot_id: String) -> String:
 	return ""
 
 
+## "" if this plot's plan may start right now (builder aside): the same rules as planning — it
+## fits, it doesn't replace a lived-in home or itself — and its crate is full. The queue checks
+## this before using up a crate or giving a refund (M10 review #1).
+static func start_problem(st: Dictionary, plot_id: String) -> String:
+	var pl: Dictionary = st["town"]["plans"].get(plot_id, {})
+	if pl.is_empty():
+		return "There's no plan here."
+	var b: String = String(pl["building"])
+	if not fits(plot_id, b):
+		return "That doesn't fit this plot."
+	if is_lived_in(st, plot_id):
+		return LIVED_IN
+	if built_on(st, plot_id) == b:
+		return "already built here"
+	if not crate_full(st, plot_id):
+		return "crate needs " + needed_text(st, plot_id)
+	return ""
+
+
 ## Why a queued plan hasn't started: "crate needs …" or "<builder> is building the <x>".
 static func waiting_reason(st: Dictionary, plot_id: String) -> String:
 	if not crate_full(st, plot_id):
@@ -357,6 +376,13 @@ static func validate(town: Dictionary) -> String:
 			return "town has an unknown plot"
 		if typeof(town["plots"][plot_id]) != TYPE_STRING or not fits(String(plot_id), String(town["plots"][plot_id])):
 			return "town has a building that doesn't fit its plot"
+	# Day-1 homes stay until residents can move (M12): nothing may replace or remove them (review #1).
+	for id: String in TownData.plot_ids():
+		var p: PlotDef = TownData.plot(id)
+		if p.start_lived_in and String(town["plots"].get(id, "")) != String(p.start_building):
+			return "town is missing a lived-in house"
+		if p.start_lived_in and (town["plans"].has(id) or town["works"].has(id)):
+			return "town plans over a lived-in house"
 	var busy: Dictionary = {} ## worker → true
 	for plot_id: Variant in town["plans"]:
 		var pl: Variant = town["plans"][plot_id]
@@ -374,6 +400,8 @@ static func validate(town: Dictionary) -> String:
 			var n: Variant = pl["crate"][item]
 			if typeof(n) != TYPE_INT or int(n) < 1 or int(n) > int(cost[String(item)]):
 				return "a site crate holds a bad count"
+		if not (town["queue"] as Array).has(plot_id) and not (pl["helpers"] as Array).is_empty():
+			return "a plan without the word can't hold helpers" # review #4
 		var problem: String = _check_helpers(pl["helpers"], TownData.building(String(pl["building"])), busy)
 		if problem != "":
 			return problem
@@ -413,6 +441,14 @@ static func validate(town: Dictionary) -> String:
 		if typeof(help.get("plot")) != TYPE_STRING or not town["works"].has(help["plot"]) \
 				or typeof(help.get("day")) != TYPE_INT or typeof(help.get("slot")) != TYPE_STRING:
 			return "town.help must point at a build in progress"
+		# Review #4: only on medium/large builds, only on a work shift that hasn't been credited yet.
+		if TownData.helper_cap(TownData.building(String(town["works"][help["plot"]]["building"]))) == 0:
+			return "town.help is on a small build"
+		var hs: StringName = StringName(help["slot"])
+		if not hs in ConstructionRules.WORK_SLOTS or (hs == &"afternoon" and CalendarRules.is_summer(int(help["day"]))):
+			return "town.help is not on a work shift"
+		if ConstructionRules.pos(int(help["day"]), hs) < ConstructionRules.pos(int(clock["day"]), StringName(clock["slot"])):
+			return "town.help is on a shift already counted"
 	return ""
 
 

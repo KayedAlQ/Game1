@@ -70,7 +70,13 @@ func _ready() -> void:
 	if not events.is_empty():
 		show_message("While you were away: " + _events_text(events))
 	if auto_route:
-		Calendar.ensure_rewind_point()
+		_ensure_checkpoint()
+
+
+func _ensure_checkpoint() -> void:
+	var err: Error = await Calendar.ensure_rewind_point()
+	if err != OK and err != ERR_UNAVAILABLE and is_inside_tree():
+		show_message("The week's checkpoint couldn't be saved: %s" % SaveService.last_error())
 
 
 # --- time ------------------------------------------------------------------------------------
@@ -79,9 +85,6 @@ func _ready() -> void:
 func sync() -> Array:
 	var events: Array = ConstructionRules.catch_up(GameState.data, Calendar.day(), Calendar.slot())
 	_refresh_all()
-	if not events.is_empty() and is_node_ready():
-		for e: Dictionary in events:
-			EventBus.town_changed.emit(StringName(e["plot"]))
 	return events
 
 
@@ -91,9 +94,9 @@ func _announce(events: Array) -> void:
 
 
 func _after_action(plot_id: String, events: Array = []) -> void:
-	events.append_array(ConstructionRules.try_start(GameState.data))
-	_refresh_all()
-	EventBus.town_changed.emit(StringName(plot_id))
+	events.append_array(ConstructionRules.try_start(GameState.data, Calendar.day()))
+	if not _refresh_all().has(plot_id):
+		EventBus.town_changed.emit(StringName(plot_id)) # e.g. a crate change the view doesn't show
 	if not events.is_empty():
 		show_message(_events_text(events))
 
@@ -389,10 +392,17 @@ func _or_done(why: String, done: String) -> String:
 	return why if why != "" else done
 
 
-func _refresh_all() -> void:
-	for v: PlotView in _views.values():
-		v.refresh()
+## Redraws every plot and emits town_changed once for each plot that changed (M10 review #7).
+func _refresh_all() -> Array[String]:
+	var changed: Array[String] = []
+	for id: String in _views:
+		if (_views[id] as PlotView).refresh():
+			changed.append(id)
 	_place_juma()
+	if is_node_ready():
+		for id: String in changed:
+			EventBus.town_changed.emit(StringName(id))
+	return changed
 
 
 ## Ustad Juma stands at the site he's building, or at his own door.

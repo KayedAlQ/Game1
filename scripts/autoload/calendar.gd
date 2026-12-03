@@ -24,6 +24,9 @@ const GAME_OVER_SCENE: String = "res://scenes/main/game_over.tscn"
 var route_game_over: bool = true
 var _failed: bool = false ## a missed moon is latched until a rewind or a load
 var _reason: StringName = &"" ## why the next game over happens (&"moon" | &"defeat")
+var _fresh_run: bool = false ## a new game started: the next ensure_rewind_point() writes its week-1 checkpoint
+
+const RUN_FLAG: StringName = &"run_id" ## which game a checkpoint belongs to (M10 review #6)
 
 
 func _ready() -> void:
@@ -171,6 +174,8 @@ func rewind_point() -> Dictionary:
 	var cal: Dictionary = st["calendar"]
 	if String(cal.get("chapter", "")) != chapter_id():
 		return {} # from another chapter: not this failure's week
+	if String((st["flags"] as Dictionary).get(String(RUN_FLAG), "")) != String(GameState.get_flag(RUN_FLAG, "")):
+		return {} # an older game's checkpoint is never this run's week (review #6)
 	var ch: ChapterDef = chapter()
 	var done: bool = bool((st["flags"] as Dictionary).get(_moon_flag(chapter_id()), false))
 	if CalendarRules.deadline_missed(int(cal["day"]), ch.moon_day, done):
@@ -182,13 +187,26 @@ func has_rewind_point() -> bool:
 	return not rewind_point().is_empty()
 
 
+## Starts a new game's run: fresh state is the caller's; this gives the run its own id so no older
+## game's checkpoint can be rewound into, and makes the next ensure_rewind_point() write week 1.
+func start_new_run() -> void:
+	clear_failure()
+	GameState.set_flag(RUN_FLAG, "%d-%d" % [int(Time.get_unix_time_from_system() * 1000.0), randi()])
+	_fresh_run = true
+
+
 ## Makes sure a checkpoint exists. Waits for any scene hand-off to finish first so the scene has
-## placed Humaid (review #6). Scenes call this AFTER restoring the player.
-func ensure_rewind_point() -> void:
+## placed Humaid (review #6). Scenes call this AFTER restoring the player. Returns OK, the save
+## error (the scene tells the player), or ERR_UNAVAILABLE when no checkpoint may be written now.
+func ensure_rewind_point() -> Error:
 	if SceneRouter.is_transitioning():
 		await SceneRouter.transition_finished
-	if not has_rewind_point():
-		autosave()
+	if not _fresh_run and has_rewind_point():
+		return OK
+	var err: Error = autosave()
+	if err == OK:
+		_fresh_run = false
+	return err
 
 
 ## Game over → back to the start of the week. Validates the checkpoint and that the router is free
@@ -251,3 +269,4 @@ func _cal() -> Dictionary:
 func clear_failure() -> void:
 	_failed = false
 	_reason = &""
+	_fresh_run = false

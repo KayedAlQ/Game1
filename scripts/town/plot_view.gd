@@ -71,8 +71,9 @@ func shown() -> String:
 	return _last_key
 
 
-## Redraws from GameState. Cheap when nothing changed.
-func refresh() -> void:
+## Redraws from GameState. Cheap when nothing changed. True if what the player sees changed
+## (state, crate or progress), so the scene can name every changed plot in town_changed.
+func refresh() -> bool:
 	var st: Dictionary = GameState.data
 	var id: String = String(plot.id)
 	var t: Dictionary = st["town"]
@@ -85,11 +86,17 @@ func refresh() -> void:
 		progress_step = clampi(int(float(work["progress"]) / float(maxi(wp, 1)) * 4.0), 0, 3)
 	var key: String = "%s|%s|%s|%d|%s" % [built, String(plan.get("building", "")), String(work.get("building", "")),
 		progress_step, str(plan.get("crate", {}))]
-	_plot_point.prompt_text = _prompt(st, id, built, plan, work)
+	var prompt: String = _prompt(st, id, built, plan, work)
+	var prompt_changed: bool = prompt != _plot_point.prompt_text
+	_plot_point.prompt_text = prompt
 	_crate_point.visible = not plan.is_empty()
+	# No plan, no crate: off the interaction layer and out of focus (M10 review #5).
+	_crate_point.collision_layer = Interactable.LAYER_INTERACTABLE if not plan.is_empty() else 0
+	if plan.is_empty():
+		_crate_point.set_focused(false)
 	_crate_point.prompt_text = _crate_text(st, id, plan) if not plan.is_empty() else ""
 	if key == _last_key:
-		return
+		return prompt_changed
 	var popped: bool = _last_key != "" and built != "" and not _last_key.begins_with(built + "|")
 	_last_key = key
 	for c in _content.get_children():
@@ -105,6 +112,7 @@ func refresh() -> void:
 	if not plan.is_empty():
 		_outline(built != "")
 		_crate(TownRules.crate_full(st, id))
+	return true
 
 
 func _prompt(st: Dictionary, id: String, built: String, plan: Dictionary, work: Dictionary) -> String:

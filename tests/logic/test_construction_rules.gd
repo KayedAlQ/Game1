@@ -193,3 +193,59 @@ func test_catch_up_is_idempotent_and_never_moves_time() -> void:
 	assert_eq(int(st["town"]["works"]["fb_plot_4"]["progress"]), 2, "the same shift never counts twice")
 	assert_eq(st["calendar"]["day"], 33)
 	assert_eq(st["calendar"]["slot"], "morning", "construction reads time, never moves it")
+
+
+# --- M10 Codex review ------------------------------------------------------------------------------
+
+func test_review1_queued_plan_never_demolishes_a_lived_in_house() -> void:
+	_at(33, "morning")
+	st["town"]["plans"]["fb_plot_1"] = {"building": "dukkan", "crate": {"coral_stone": 2, "old_timber": 3, "rope": 1}, "helpers": []}
+	st["town"]["queue"] = ["fb_plot_1"]
+	assert_eq(ConstructionRules.try_start(st), [], "every start condition is rechecked")
+	assert_eq(st["town"]["plots"]["fb_plot_1"], "house_coral", "the home still stands")
+	assert_ne(TownRules.validate(st["town"]), "", "and such a save is refused")
+
+
+func test_review2_a_builder_who_arrives_mid_interval_works_from_that_day() -> void:
+	var real: WorkerDef = TownData.worker("juma")
+	var late: WorkerDef = real.duplicate()
+	late.present_from_day = 34
+	TownData._workers["juma"] = late
+	_at(33, "morning")
+	_ready_plan("fb_plot_3", "house_coral")
+	ConstructionRules.catch_up(st, 35, &"morning")
+	TownData._workers["juma"] = real
+	assert_eq(st["town"]["plots"].get("fb_plot_3"), "house_coral", "day 34's two shifts were his")
+
+
+func test_review4_saved_help_on_a_small_build_gives_nothing() -> void:
+	_at(33, "morning")
+	_ready_plan("fb_plot_6", "garden_small")
+	ConstructionRules.try_start(st)
+	st["town"]["help"] = {"plot": "fb_plot_6", "day": 33, "slot": "morning"}
+	assert_ne(TownRules.validate(st["town"]), "", "help on a small build is refused")
+	ConstructionRules.catch_up(st, 33, &"afternoon")
+	assert_eq(int(st["town"]["works"]["fb_plot_6"]["progress"]), 2, "and never credited")
+
+
+func test_review4_help_must_be_on_a_work_shift_not_yet_passed() -> void:
+	_at(33, "morning")
+	_ready_plan("fb_plot_4", "house_barjeel")
+	ConstructionRules.try_start(st)
+	st["town"]["help"] = {"plot": "fb_plot_4", "day": 33, "slot": "evening"}
+	assert_ne(TownRules.validate(st["town"]), "", "no work in the evening")
+	st["town"]["help"] = {"plot": "fb_plot_4", "day": 32, "slot": "morning"}
+	assert_ne(TownRules.validate(st["town"]), "", "a shift already credited")
+	st["town"]["help"] = {"plot": "fb_plot_4", "day": 33, "slot": "morning"}
+	assert_eq(TownRules.validate(st["town"]), "")
+
+
+func test_review4_unqueued_plans_reserve_no_helpers() -> void:
+	TownRules.plan(st, "fb_plot_4", "house_barjeel")
+	st["town"]["plans"]["fb_plot_4"]["helpers"] = ["salem"]
+	assert_ne(TownRules.validate(st["town"]), "")
+
+
+func test_review3_catch_up_over_an_absurd_interval_is_bounded() -> void:
+	_at(1, "morning")
+	assert_lte(ConstructionRules.shifts_between(1, &"morning", 100000, &"morning").size(), 2 * ConstructionRules.MAX_CATCH_UP_DAYS)

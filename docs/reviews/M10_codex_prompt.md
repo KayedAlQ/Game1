@@ -23,6 +23,8 @@ Review ONLY the M10 changes:
   scripts/ui/town_menu.gd, scripts/ui/inventory_screen.gd ("In site crates" line)
 - routing: scripts/autoload/scene_router.gd (TOWN_SCENE, FIELD_SCENES), scripts/autoload/event_bus.gd
   (town_changed), scenes/main/boot.tscn + scripts/main/boot.gd (New game), tools/check.sh
+- review fixes: scripts/player/humaid_controller.gd (hidden prompts never focus), scripts/autoload/calendar.gd
+  (run_id, start_new_run, ensure_rewind_point returns an Error)
 - tests: tests/logic/test_town_data.gd, test_town_rules.gd, test_construction_rules.gd, test_town_save.gd,
   tests/town/test_al_nadra.gd
 

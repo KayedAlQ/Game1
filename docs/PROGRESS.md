@@ -110,6 +110,9 @@
   over work shifts (2 + 1 per helper + 1 if Humaid helps; summer = morning only); replace/remove/stop =
   half back; cancel a plan = crate back in full. TownData/TownRules/ConstructionRules (pure), save v11
   (town). The town is now the router's town and the boot's "New game". 428 tests.
+  Codex review: 8 findings fixed (queue rechecks every start rule, per-shift builder days, town clock never
+  ahead of the calendar, stricter help/helper validation, hidden crates never take focus, run-tied checkpoints,
+  town_changed per changed plot); 439 tests. See `docs/reviews/M10_codex_review.md`.
 
 ## Next
 - Kayed: follow docs/TOOLING.md §2 on the PC and confirm the Blender/Godot MCP tests pass.

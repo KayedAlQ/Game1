@@ -42,6 +42,5 @@ func _on_perf_pressed() -> void:
 ## A fresh game in Al-Nadra (M10). The courtyard stays a dev sandbox.
 func _new_game() -> void:
 	GameState.reset()
-	Calendar.clear_failure()
-	Calendar.autosave() # this game's week-1 checkpoint (never an older game's)
+	Calendar.start_new_run() # the town writes this run's week-1 checkpoint once Humaid stands in it
 	SceneRouter.go_to(TOWN_SCENE)
