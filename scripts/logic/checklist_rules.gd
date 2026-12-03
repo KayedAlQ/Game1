@@ -29,8 +29,9 @@ static func update(st: Dictionary, district_id: String = "fereej_al_bir") -> Arr
 			var ev: Dictionary = {"kind": "ticked", "item": id, "text": it.text}
 			if it.kind == &"wish":
 				var rid: String = String(it.resident_id)
-				var bond: int = ResidentData.balance().bond_per_wish
-				st["bonds"][rid] = int(st["bonds"].get(rid, 0)) + bond
+				var before: int = BondRules.points(st, rid)
+				BondRules.add(st, rid, ResidentData.balance().bond_per_wish) # M13: through the cap, only up
+				var bond: int = BondRules.points(st, rid) - before
 				ev["resident"] = rid
 				ev["bond"] = bond
 				if int(t["wish_step"].get(rid, 0)) == it.step and _has_step(district_id, rid, it.step + 1):
@@ -216,9 +217,4 @@ static func validate(st: Dictionary) -> String:
 		var n: Variant = t["wish_step"][rid]
 		if typeof(n) != TYPE_INT or int(n) < 0 or (int(n) > 0 and not _has_step("fereej_al_bir", String(rid), int(n))):
 			return "a wish chain step is out of range"
-	for rid: Variant in st["bonds"]:
-		if ResidentData.resident(String(rid)) == null:
-			return "bonds name an unknown person"
-		if typeof(st["bonds"][rid]) != TYPE_INT or int(st["bonds"][rid]) < 0:
-			return "bond points must be whole numbers ≥ 0"
-	return ""
+	return "" # bonds: BondRules.validate (M13)

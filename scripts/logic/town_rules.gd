@@ -154,6 +154,8 @@ static func plan(st: Dictionary, plot_id: String, building_id: String) -> String
 		return "This plot already has a plan."
 	if is_lived_in(st, plot_id):
 		return LIVED_IN
+	if TownData.plot(plot_id).fixed and built_on(st, plot_id) != "":
+		return MajlisRules.STAYS # M13: repaired, never replaced
 	if not fits(plot_id, building_id):
 		return "That doesn't fit this plot."
 	if not is_unlocked(st, building_id):
@@ -406,6 +408,8 @@ static func remove(st: Dictionary, plot_id: String) -> Dictionary:
 	var b: String = built_on(st, plot_id)
 	if b == "":
 		return {"reason": "Nothing stands here.", "refund": {}}
+	if TownData.plot(plot_id).fixed:
+		return {"reason": MajlisRules.STAYS, "refund": {}} # M13
 	if is_lived_in(st, plot_id):
 		return {"reason": LIVED_IN, "refund": {}}
 	var refund: Dictionary = half(TownData.building(b).cost)

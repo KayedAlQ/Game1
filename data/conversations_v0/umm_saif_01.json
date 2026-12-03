@@ -1,0 +1,20 @@
+{
+	"id": "umm_saif_01",
+	"person": "umm_saif",
+	"order": 1,
+	"title": "Eat, my son",
+	"lines": [
+		["", "Umm Saif pours the gahwa herself, and will not hear of him pouring."],
+		["Umm Saif", "You are too thin, my son. Eat. These are from Mahra's palms."],
+		["Humaid", "I've had… four. I think. Sorry."],
+		["Umm Saif", "Four! In my house a guest eats until he can't stand up."]
+	],
+	"choices": [
+		{"text": "Take another, and thank her properly.", "effect": 2,
+			"reply": [["Umm Saif", "Good. Whoever raised you raised you well."]]},
+		{"text": "Can I help you with the cups?", "effect": 3,
+			"reply": [["Umm Saif", "Sit. A guest does not pour in this majlis."], ["Umm Saif", "…But you may carry them back afterwards. My knees will thank you."]]},
+		{"text": "They're very good. I'll save one for Mahra.", "effect": 1,
+			"reply": [["Umm Saif", "Mahra grows them. She is sick of them. Eat."]]}
+	]
+}

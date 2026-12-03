@@ -21,7 +21,8 @@ static func defaults() -> Dictionary:
 		"party": [],
 		"inventory": {"date_cake": 3}, ## M09: a new game starts with a few date cakes
 		"town": TownRules.new_town(), ## v11 (M10): plots, plans + site crates, queue, works, clock, help
-		"bonds": {},
+		"bonds": {}, ## v13 (M12) person id → bond points (M13: BondRules; Mahra and Umm Saif too)
+		"talks": {}, ## v14 (M13) person id → {"seen": [talk ids], "quiet": next quiet-evening index}
 		"player": {},
 		## v2 (M06) defeated: scene → [enemy ids]; v7 (M08) built: scene → [build ids];
 		## v10 (M09) salvage: scene → {salvage node id → the week it was taken}
@@ -123,6 +124,12 @@ static func validate(state: Variant) -> String:
 	var checklist_problem: String = ChecklistRules.validate(state)
 	if checklist_problem != "":
 		return checklist_problem
+	var bond_problem: String = BondRules.validate(state) # M13
+	if bond_problem != "":
+		return bond_problem
+	var talk_problem: String = MajlisRules.validate(state)
+	if talk_problem != "":
+		return talk_problem
 	# Review #3: construction can only be credited up to now; a clock ahead of the calendar would
 	# freeze building until the calendar caught up. Behind is normal (time passed below the Well).
 	var tc: Dictionary = state["town"]["clock"]

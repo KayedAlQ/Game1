@@ -246,7 +246,7 @@ func test_no_blueprint_bonus() -> void:
 # --- save --------------------------------------------------------------------------------------------
 
 func test_save_v13() -> void:
-	assert_eq(SaveMigrations.CURRENT, 13)
+	assert_gte(SaveMigrations.CURRENT, 13)
 	var old: Dictionary = StateSchema.defaults()
 	old["town"].erase("residents")
 	old["town"].erase("checklist_done")

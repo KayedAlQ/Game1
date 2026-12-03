@@ -261,9 +261,7 @@ func _person_page() -> void:
 	if wish != "":
 		var done: bool = ChecklistRules.is_ticked(st, wish)
 		_text(card, "Wishes for: %s%s" % [ResidentData.item(wish).text, "  ✓" if done else ""], 19, GREEN if done else INK).autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	var bond: int = int(st["bonds"].get(person, 0))
-	if bond > 0:
-		_text(card, "Bond: %d" % bond, 18, FADED)
+	_text(card, "Bond: " + BondRules.view_text(st, person), 18, FADED) # M13: word + number + to the next tier
 	var actions := _hbox(card, 10)
 	if not in_person:
 		# The board only reads (M12 playtest 3): homes, work and roles are given face to face.

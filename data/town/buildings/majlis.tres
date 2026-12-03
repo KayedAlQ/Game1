@@ -1,0 +1,16 @@
+[gd_resource type="Resource" script_class="BuildingDef" format=3]
+
+[ext_resource type="Script" path="res://scripts/data/building_def.gd" id="1_hisof"]
+
+[resource]
+script = ExtResource("1_hisof")
+id = &"majlis"
+display_name = "Majlis"
+category = &"majlis"
+size = &"medium"
+cost = {
+"coral_stone": 4,
+"old_timber": 3,
+"rope": 1
+}
+needs_water = false

@@ -25,10 +25,12 @@ extends RefCounted
 ##       town.checklist_done, town.wish_step; bonds hold resident bond points.
 ##   v12 (M11): town.falaj = {district → {pieces, closed, next}} (finished channel; falaj jobs share
 ##       the town's plans / queue / works under "falaj:<district>:<n>").
+##   v14 (M13): state has "talks" (majlis talks seen, quiet-evening index); bonds may name Mahra and
+##       Umm Saif.
 ## Anything else is UNKNOWN (damaged or foreign) and is refused, never treated as legacy
 ## (M04 review #6: "{}" used to load as v0 and wipe progress).
 
-const CURRENT: int = 13
+const CURRENT: int = 14
 const UNKNOWN: int = -1
 
 
@@ -90,6 +92,8 @@ static func migrate(data: Dictionary) -> Dictionary:
 				env = _v11_to_v12(env)
 			12:
 				env = _v12_to_v13(env)
+			13:
+				env = _v13_to_v14(env)
 			_:
 				return {} # no path from this version
 		version += 1
@@ -265,5 +269,13 @@ static func _v12_to_v13(env: Dictionary) -> Dictionary:
 			town["wish_step"] = {}
 	if typeof(state.get("bonds")) != TYPE_DICTIONARY:
 		state["bonds"] = {}
+	env["state"] = state
+	return env
+
+
+static func _v13_to_v14(env: Dictionary) -> Dictionary:
+	var state: Dictionary = env["state"]
+	if typeof(state.get("talks")) != TYPE_DICTIONARY:
+		state["talks"] = {}
 	env["state"] = state
 	return env

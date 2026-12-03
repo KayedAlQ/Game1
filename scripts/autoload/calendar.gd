@@ -9,6 +9,14 @@ extends Node
 ##   3. otherwise signals, in this order: day_advanced(day) (if the day changed), then
 ##      slot_changed(slot) (if the slot changed or a new day began);
 ##   4. a new week (days 1, 8, 15…) writes the weekly checkpoint (slot 0), if it is eligible.
+## Rest until evening at home (M13; a stand-in until the M14 day loop's "rest until evening"): the
+## rest of the day passes; it's evening. False if it already is evening or night.
+func rest_until_evening() -> bool:
+	if CalendarRules.slot_index(slot()) < CalendarRules.slot_index(&"evening"):
+		return _move_to(day(), &"evening")
+	return false
+
+
 ## Montage skips go through the same path one day at a time, so the checkpoint is the week
 ## boundary itself, and a skip that then misses the moon keeps it (review #4).
 ##

@@ -7,7 +7,7 @@ func test_eight_plots_in_the_well_quarter() -> void:
 	assert_eq(ds.size(), 1)
 	assert_eq(String(ds[0].id), "fereej_al_bir")
 	assert_eq(ds[0].local_name, "Fereej al-Bir")
-	assert_eq(TownData.plot_ids().size(), 8, "Kayed: 8 plots")
+	assert_eq(TownData.plot_ids().size(), 9, "Kayed: 8 plots, plus the majlis's fixed plot (M13)")
 
 
 func test_day_one_three_lived_in_houses_ten_people() -> void:
@@ -25,6 +25,9 @@ func test_day_one_three_lived_in_houses_ten_people() -> void:
 
 func test_every_plot_takes_at_least_two_buildings_of_its_exact_size() -> void:
 	for id: String in TownData.plot_ids():
+		if TownData.plot(id).fixed:
+			assert_eq(TownRules.fitting_buildings(id), ["majlis"], "the majlis plot takes only the majlis")
+			continue
 		assert_gte(TownRules.fitting_buildings(id).size(), 2, id)
 
 
@@ -36,7 +39,7 @@ func test_start_buildings_fit_their_plots() -> void:
 
 
 func test_buildings_are_complete_and_cost_known_items() -> void:
-	assert_eq(TownData.building_ids().size(), 9, "8 from day 1 + the arish seat a checklist reward unlocks")
+	assert_eq(TownData.building_ids().size(), 10, "8 from day 1 + the arish seat a checklist reward unlocks + the majlis (M13)")
 	for id: String in TownData.building_ids():
 		var b: BuildingDef = TownData.building(id)
 		assert_not_null(b, id)

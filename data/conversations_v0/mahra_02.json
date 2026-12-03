@@ -1,0 +1,19 @@
+{
+	"id": "mahra_02",
+	"person": "mahra",
+	"order": 2,
+	"title": "Tired palms",
+	"lines": [
+		["Mahra", "Three palms died this week."],
+		["Humaid", "Is it the water?"],
+		["Mahra", "It's always the water."]
+	],
+	"choices": [
+		{"text": "Hamdan and I are digging the channel again. It'll reach the groves.", "effect": 3,
+			"reply": [["Mahra", "Hamdan has said that for ten years."], ["", "She turns her cup in her hands."], ["Mahra", "Dig it straight, at least."]]},
+		{"text": "I'm sorry. I didn't know palms could die so quickly.", "effect": 1,
+			"reply": [["Mahra", "They don't. These ones are tired."]]},
+		{"text": "Which ones? I could carry water before I go down.", "effect": 2,
+			"reply": [["Mahra", "The old khalas by the wall."], ["Mahra", "You'd spill half."], ["Mahra", "…Morning, then."]]}
+	]
+}

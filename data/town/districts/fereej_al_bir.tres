@@ -81,12 +81,22 @@ start_people = 2
 position = Vector3(8, 0, -53)
 facing = -1.5707963267948966
 
+[sub_resource type="Resource" id="Resource_naetn"]
+script = ExtResource("1_4ldg4")
+id = &"fb_majlis"
+district_id = &"fereej_al_bir"
+size = &"medium"
+allowed_categories = Array[StringName]([&"majlis"])
+position = Vector3(20, 0, 2)
+facing = -1.5707963267948966
+fixed = true
+
 [resource]
 script = ExtResource("2_xu0xf")
 id = &"fereej_al_bir"
 display_name = "the Well quarter"
 local_name = "Fereej al-Bir"
-plots = Array[ExtResource("1_4ldg4")]([SubResource("Resource_brf5g"), SubResource("Resource_blkys"), SubResource("Resource_qh36r"), SubResource("Resource_nsa2v"), SubResource("Resource_plsst"), SubResource("Resource_84w10"), SubResource("Resource_ewdxp"), SubResource("Resource_yui47")])
+plots = Array[ExtResource("1_4ldg4")]([SubResource("Resource_brf5g"), SubResource("Resource_blkys"), SubResource("Resource_qh36r"), SubResource("Resource_nsa2v"), SubResource("Resource_plsst"), SubResource("Resource_84w10"), SubResource("Resource_ewdxp"), SubResource("Resource_yui47"), SubResource("Resource_naetn")])
 grid_origin = Vector3(-14, 0, 12)
 grid_size = Vector2i(15, 38)
 falaj_heads = Array[Vector2i]([Vector2i(7, 37)])

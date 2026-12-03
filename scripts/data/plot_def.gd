@@ -12,3 +12,4 @@ extends Resource
 @export var start_people: int = 0 ## how many live there on day 1 (shown; residents are M12's)
 @export var position: Vector3 ## lot centre in the town scene
 @export var facing: float = 0.0 ## yaw (radians) of the lot's front, toward the street
+@export var fixed: bool = false ## M13: its one building is rebuilt/repaired, never replaced or removed (the majlis)

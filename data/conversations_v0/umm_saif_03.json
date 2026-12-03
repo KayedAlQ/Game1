@@ -1,0 +1,20 @@
+{
+	"id": "umm_saif_03",
+	"person": "umm_saif",
+	"order": 3,
+	"title": "Waiting",
+	"lines": [
+		["", "It is late. Umm Saif sits by the door, watching it."],
+		["Umm Saif", "You go down there every day now, my son."],
+		["Humaid", "I— yes. I'm sorry if it worries you."],
+		["Umm Saif", "Everything worries an old woman. But waiting is not so hard, when you know who you are waiting for."]
+	],
+	"choices": [
+		{"text": "Who are you waiting for?", "effect": 2,
+			"reply": [["Umm Saif", "Mahra, to come home from the groves before dark. Who else?"], ["", "She smiles, and pours him more coffee before he can ask again."]]},
+		{"text": "I'll come back up every time. I promise.", "effect": 3,
+			"reply": [["Umm Saif", "Good. A promise made in a majlis is kept."]]},
+		{"text": "Mahra told me her father went down the Well.", "effect": 1,
+			"reply": [["Umm Saif", "Long ago."], ["", "For a moment she says nothing at all."], ["Umm Saif", "Drink your coffee before it gets cold."]]}
+	]
+}

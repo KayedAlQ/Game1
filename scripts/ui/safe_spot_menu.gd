@@ -3,7 +3,7 @@ extends CanvasLayer
 ## The safe-spot menu (M06 playtest, Kayed).
 ##   In the dungeon: Short rest (N left) · Save · Go back to town (long rest; the day's trip ends,
 ##                   it's evening in town) · Leave.
-##   In town:        Sleep until tomorrow (long rest) · Save · Leave.
+##   In town:        Sleep until tomorrow (long rest) · Rest until evening (M13) · Save · Leave.
 ## Saving happens ONLY here (the pause menu can load but not save). Pauses the tree while open,
 ## like PauseMenu; owns an InputMode MENU token.
 
@@ -20,6 +20,7 @@ var _panel: PanelContainer
 var _title: Label
 var _status: Label
 var _rest: Button
+var _evening: Button ## town only (M13): rest until evening
 var _save: Button
 var _town: Button
 var _leave: Button
@@ -99,6 +100,7 @@ func _unhandled_input(event: InputEvent) -> void:
 
 
 func _refresh_rest() -> void:
+	_evening.visible = _in_town and CalendarRules.slot_index(Calendar.slot()) < CalendarRules.slot_index(&"evening")
 	if _in_town:
 		_rest.text = "Sleep until tomorrow"
 		_rest.disabled = false
@@ -120,6 +122,18 @@ func _on_rest() -> void:
 		return
 	_refresh_rest()
 	rested.emit()
+
+
+## M13: the rest of the day passes at home; it's evening (the majlis gathers). Stand-in until M14.
+func _on_evening() -> void:
+	if Calendar.rest_until_evening():
+		_status.text = "You rest at home until the evening. The lanterns are being lit."
+	_refresh_rest()
+	rested.emit()
+
+
+func evening_button() -> Button:
+	return _evening
 
 
 func _on_save() -> void:
@@ -152,6 +166,7 @@ func _build() -> void:
 	_title.add_theme_font_size_override("font_size", 28)
 	box.add_child(_title)
 	_rest = _button(box, "Rest", _on_rest)
+	_evening = _button(box, "Rest until evening", _on_evening)
 	_save = _button(box, "Save", _on_save)
 	_town = _button(box, "Go back to town (ends the day's trip)", _on_town)
 	_leave = _button(box, "Leave", close)

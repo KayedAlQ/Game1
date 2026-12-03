@@ -15,7 +15,7 @@ const GROUP: StringName = &"town"
 const FOOTPRINT: Dictionary = {&"small": Vector2(6, 6), &"medium": Vector2(8, 8), &"large": Vector2(10, 10)}
 ## Palette indices (assets/textures/palettes/town.png): 0 sand, 1 terracotta, 2 palm green, 3 teal,
 ## 4 indigo, 5 brass, 6 cream plaster, 7 mud brick, 8 plum, 9 red, 10 dark, 11 pale coral stone.
-const COLORS: Dictionary = {&"home": 11, &"elder_home": 6, &"shop": 1, &"workshop": 5, &"garden": 2}
+const COLORS: Dictionary = {&"home": 11, &"elder_home": 6, &"shop": 1, &"workshop": 5, &"garden": 2, &"majlis": 6}
 
 var plot: PlotDef
 var _content: Node3D
@@ -137,6 +137,8 @@ func refresh() -> bool:
 	for c in _content.get_children():
 		c.name = String(c.name) + "_old" # freed at the end of the frame; never matched by name
 		c.queue_free()
+	if built == "" and work.is_empty() and plot.fixed:
+		_ruins() # M13: the majlis, broken, not missing (majlis-bonds.md R2.2)
 	if built != "":
 		var b := _building(TownData.building(built))
 		if popped:
@@ -159,6 +161,8 @@ func _prompt(st: Dictionary, id: String, built: String, plan: Dictionary, work: 
 		var name_text: String = TownRules.building_name(String(plan["building"]))
 		var head: String = ("%s → plan: %s" % [TownRules.building_name(built), name_text]) if built != "" else "Plan: " + name_text
 		return ("Waiting: " + name_text) if id in st["town"]["queue"] else head
+	if plot.fixed:
+		return "The majlis (evenings: go in)" if built != "" else "The ruined majlis (plan its rebuilding)"
 	if built != "":
 		var n: int = ResidentRules.occupants(st, id).size()
 		var lived: String = " (%d live here)" % n if n > 0 else ""
@@ -209,6 +213,22 @@ func _building(b: BuildingDef) -> Node3D:
 	if b.category == &"elder_home":
 		_mesh_box(root, "Courtyard", Vector3(0, h + 0.2, -0.4), Vector3(fp.x - 2.6, 0.4, fp.y - 3.4), 7, false)
 	return root
+
+
+## M13: the ruined majlis: broken walls at uneven heights, a fallen roof beam, rubble. A community space
+## fallen into disrepair, waiting to be rebuilt (cultural care: loss and repair, never spooky).
+func _ruins() -> void:
+	var fp: Vector2 = footprint()
+	var w: float = fp.x - 1.4
+	var d: float = fp.y - 2.2
+	_body(_content, "RuinWallBack", Vector3(-w * 0.15, 1.0, -0.4 - d * 0.5), Vector3(w * 0.7, 2.0, 0.4), 6)
+	_body(_content, "RuinWallLeft", Vector3(-w * 0.5, 0.7, -0.4), Vector3(0.4, 1.4, d * 0.8), 6)
+	_body(_content, "RuinWallRight", Vector3(w * 0.5, 0.4, -0.8), Vector3(0.4, 0.8, d * 0.5), 6)
+	_body(_content, "RuinFront", Vector3(-w * 0.3, 0.3, -0.4 + d * 0.5), Vector3(w * 0.35, 0.6, 0.4), 6)
+	var beam := _body(_content, "FallenBeam", Vector3(0.4, 0.5, -0.6), Vector3(0.3, 0.3, d * 0.9), 1)
+	beam.rotation = Vector3(0.35, 0.4, 0.0)
+	_mesh_box(_content, "Rubble", Vector3(w * 0.25, 0.2, 0.8), Vector3(1.6, 0.4, 1.2), 11, true)
+	_mesh_box(_content, "Rubble2", Vector3(-w * 0.2, 0.15, -1.6), Vector3(1.2, 0.3, 1.0), 6, true)
 
 
 ## Under construction: low walls rising in 4 steps, scaffold poles, a stone pile.

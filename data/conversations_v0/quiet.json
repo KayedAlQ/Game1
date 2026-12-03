@@ -1,0 +1,17 @@
+{
+	"mahra": [
+		[["", "Mahra sharpens a harvesting knife. You sit beside her. Neither of you speaks. It isn't unfriendly."]],
+		[["", "Mahra says nothing, but she slides the plate of dates an inch toward you."]],
+		[["Mahra", "You're still here."], ["Humaid", "I'm still here."], ["Mahra", "Hm."]]
+	],
+	"umm_saif": [
+		[["Umm Saif", "Eat, my son."], ["", "You eat. She looks very pleased with herself."]],
+		[["", "Umm Saif tells you about the year the dates ripened so early the whole quarter harvested by lantern light."]],
+		[["", "You carry the cups back for her. She hums the whole way."]]
+	],
+	"_resident": [
+		[["", "You sit with {name}. They tell you about their day, and ask about yours."]],
+		[["", "{name} pours you coffee. You talk about the quarter, and what it could be again."]],
+		[["", "You and {name} sit quietly and listen to the evening settle over the square."]]
+	]
+}

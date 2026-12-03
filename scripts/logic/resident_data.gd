@@ -6,7 +6,7 @@ extends RefCounted
 
 const ORDER: Array[String] = ["juma", "rashid", "noura", "saeed", "mariam", "salem", "fatima", "hilal",
 	"hamdan", "shamsa", "khalfan", "mubarak", "sheikha", "sultan", "latifa", "alia", "khamis", "ahmad"]
-const CHECKLIST_ORDER: Array[String] = ["story_khalfan", "need_homes_watered", "need_nobody_waiting", "need_work",
+const CHECKLIST_ORDER: Array[String] = ["story_khalfan", "story_majlis", "need_homes_watered", "need_nobody_waiting", "need_work",
 	"wish_juma_0", "wish_juma_1", "wish_rashid_0", "wish_rashid_1", "wish_noura_0", "wish_saeed_0", "wish_mariam_0",
 	"wish_salem_0", "wish_fatima_0", "wish_fatima_1", "wish_hilal_0", "wish_hamdan_0", "wish_hamdan_1", "wish_shamsa_0",
 	"wish_khalfan_0", "wish_khalfan_1", "hidden_palms"]

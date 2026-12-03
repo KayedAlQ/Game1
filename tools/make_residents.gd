@@ -1,6 +1,6 @@
 extends SceneTree
 ## Writes the Well quarter's people and checklist (M12): data/residents/*.tres, data/checklist/*.tres,
-## data/balance/seal.tres, data/town/blueprints/fereej_al_bir.tres.
+## data/balance/seal.tres, data/balance/bonds.tres (M13), data/town/blueprints/fereej_al_bir.tres.
 ## Usage: godot --headless --path . -s tools/make_residents.gd
 ## Names, crafts and wishes are Claude's drafts (Kayed 2026-12-03 "M12 setup"), written under the
 ## cultural-care rules: Gulf names, real local crafts, full people. Kayed reviews them in playtest.
@@ -68,6 +68,8 @@ const CHECKLIST: Array = [
 	["need_nobody_waiting", &"need", "No one waiting for a home.", &"nobody_unhoused", {}, &"", 0, &"", &""],
 	["need_work", &"need", "Everyone who can work has work.", &"nobody_jobless", {}, &"", 0, &"", &""],
 	["story_khalfan", &"story", "Bring Khalfan the potter home.", &"person_home", {"person": "khalfan"}, &"", 0, &"", &""],
+	# M13 (majlis-bonds.md R2.3, Kayed 2026-12-03): rebuilding the majlis is a story goal.
+	["story_majlis", &"story", "Rebuild the quarter's majlis.", &"built_building", {"building": "majlis"}, &"", 0, &"", &""],
 	["hidden_palms", &"hidden", "An old drawing of the street shows date palms on both sides: two gardens in the quarter.", &"built_count", {"category": "garden", "n": 2}, &"", 0, &"arish_seat", &"found_old_drawing_palms"],
 ]
 
@@ -109,6 +111,7 @@ func _initialize() -> void:
 		c.reveal_flag = r[8]
 		failed = failed or not _save(c, "res://data/checklist/%s.tres" % r[0])
 	failed = failed or not _save(SealBalance.new(), "res://data/balance/seal.tres")
+	failed = failed or not _save(BondBalance.new(), "res://data/balance/bonds.tres") # M13
 	var bp := BlueprintDef.new()
 	bp.district_id = &"fereej_al_bir"
 	bp.buildings = {"fb_plot_1": "house_coral", "fb_plot_2": "house_barjeel", "fb_plot_3": "house_coral",

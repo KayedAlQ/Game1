@@ -1,0 +1,20 @@
+{
+	"id": "mahra_01",
+	"person": "mahra",
+	"order": 1,
+	"title": "The rope",
+	"lines": [
+		["", "Mahra sits at the edge of the gathering, as if she might leave at any moment."],
+		["Humaid", "Um. Thank you. For the rope. For… pulling me out."],
+		["Mahra", "You were in my way."],
+		["Mahra", "Nobody goes down that Well."]
+	],
+	"choices": [
+		{"text": "I'm sorry I frightened your grandmother.", "effect": 2,
+			"reply": [["Mahra", "She doesn't frighten. She worries. It's worse."]]},
+		{"text": "I had to. Someone was down there.", "effect": 1,
+			"reply": [["Mahra", "…Someone is always down there."], ["Mahra", "Drink your coffee."]]},
+		{"text": "Could I help in the groves sometime?", "effect": 3,
+			"reply": [["Mahra", "You'd cut the wrong fronds."], ["", "A long pause."], ["Mahra", "Come at dawn. Don't talk."]]}
+	]
+}

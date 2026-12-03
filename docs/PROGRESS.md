@@ -131,6 +131,14 @@
   30% checklist) − capped penalty. Al-Muhsin's blueprint overlay ([B]/(Y)), alignment derived and hidden.
   The M10 stand-in helpers are real residents now. Save v13. 519 tests. Playtest 1: bulletin-board UI (cards + badges), everyone starts jobless (Juma/Hamdan taken on in person), profiles show what suits them. 522 tests. Playtest 2: menus free a captured mouse (board tabs/cards clickable). 524 tests. Playtest 3: the board only shows; homes/work are given by talking to the person.
 
+- **M13 · Majlis & basic bonds (2026-12-03):** the quarter's majlis lies in ruins on a fixed plot on the
+  square (house-sized, 8 work points; "Rebuild the majlis" is a story goal; repaired, never replaced). Rebuilt,
+  it opens each evening: a lantern-lit room with Mahra, Umm Saif and every resident gathered, a guest list with
+  each bond's word + number + points to the next tier; sit with someone → a talk (v0 JSON, 2–3 answers, bonds
+  only go up) or a quiet evening (+1). The evening is spent when a sitting ends. 3 talks each for Mahra and Umm
+  Saif (her third plants one fair clue). BondRules (tiers from data/balance/bonds.tres, cap 100), wishes give
+  bond points through the cap, "Rest until evening" at home (stand-in until M14). Save v14 (talks). 549 tests.
+
 ## Next
 - Kayed: follow docs/TOOLING.md §2 on the PC and confirm the Blender/Godot MCP tests pass.
 - Decide on image generation (provider + key), see TOOLING.md §3.
@@ -145,8 +153,9 @@
 - M09 Codex review processed ✅.
 - M10 playtest ✅ + Codex review ✅.
 - M11 playtest ✅ (erase added).
-- Kayed: playtest **M12 · Residents, seal & blueprints**; Codex prompt `docs/reviews/M12_codex_prompt.md`.
-  Then **M13 · Majlis & basic bonds** on "next".
+- M12 playtests ✅ (3 rounds). Codex prompt `docs/reviews/M12_codex_prompt.md` (answer pending).
+- Kayed: playtest **M13 · Majlis & basic bonds**; Codex prompt `docs/reviews/M13_codex_prompt.md`.
+  Then **M14 · One full week** on "next".
 
 ## Known issues
 - Save safety under a *real* Windows file lock (antivirus/OneDrive) is modelled by fault injection, not tested on Windows.
@@ -154,3 +163,4 @@
 - Codex runs only on the PC; reviews go through docs/reviews/ (see TOOLING.md §2.4).
 - Image generation is not set up yet.
 - The cloud container is temporary; the reinstall snippet is in TOOLING.md §1.
+- Export (M43): the conversation files are plain JSON (data/conversations_v0/*.json); add them to the export include filter, or they will be missing from the build.

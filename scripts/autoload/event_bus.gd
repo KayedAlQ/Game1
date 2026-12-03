@@ -18,3 +18,5 @@ signal before_save ## scenes write runtime state (e.g. player position) into Gam
 signal state_loaded ## GameState.data was replaced by a loaded save; scenes re-apply it
 @warning_ignore("unused_signal")
 signal town_changed(plot_id: StringName) ## M10: a plot's plan, crate, build or building changed
+@warning_ignore("unused_signal")
+signal bond_changed(person: StringName, points: int, tier: int) ## M13: a bond went up (majlis-bonds.md R5.6)

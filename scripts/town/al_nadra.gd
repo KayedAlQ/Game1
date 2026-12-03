@@ -19,6 +19,8 @@ const GROUP: StringName = &"town"
 const HOME_SPOT: Vector3 = Vector3(-15.0, 0.0, 2.0) ## in front of Umm Saif's door
 const WELL_POINT_HEIGHT: float = 1.3
 const START_POSITION: Vector3 = Vector3(0, 0.05, 8)
+const MAJLIS_ROOM_AT: Vector3 = Vector3(200, 0, 0) ## M13: the room inside (out of sight of the square)
+const MAJLIS_DOOR_OUTSIDE: Vector3 = Vector3(14.6, 0.05, 2.0) ## on the square, in front of the majlis door
 
 ## Tests turn this off: no scene changes, no checkpoint write.
 var auto_route: bool = true
@@ -49,6 +51,11 @@ var _last_ticked: Dictionary = {} ## checklist items ticked at the last check (t
 var _message_tween: Tween
 var _chosen: Array = [] ## helpers picked on the helper page
 var _menu_plot: String = ""
+var majlis_room: MajlisRoom ## M13: the rebuilt majlis, inside (built away from the square)
+var majlis_talk: MajlisTalk ## M13: the guest list and the conversation card
+var in_majlis: bool = false
+## Screenshot setup (M13): the majlis rebuilt, the evening, Humaid inside; 1 = a talk open, 2 = choices.
+@export var majlis_demo: int = 0
 
 @onready var _message: Label = %MessageLabel
 
@@ -91,6 +98,11 @@ func _ready() -> void:
 	planner.changed.connect(func() -> void: _after_action(""))
 	planner.closed.connect(func() -> void: (%Humaid as HumaidController).input_enabled = true)
 	planner.word_requested.connect(func(key: String) -> void: _helper_page(key, []))
+	majlis_talk = MajlisTalk.new()
+	majlis_talk.name = "MajlisTalk"
+	add_child(majlis_talk)
+	majlis_talk.finished.connect(_on_sitting_finished)
+	majlis_talk.closed.connect(func() -> void: _refresh_majlis())
 	EventBus.before_save.connect(_on_before_save)
 	EventBus.state_loaded.connect(_on_state_loaded)
 	EventBus.slot_changed.connect(func(_s: StringName) -> void: _announce(sync()))
@@ -105,6 +117,8 @@ func _ready() -> void:
 		_demo_setup()
 	if falaj_demo:
 		_falaj_demo_setup()
+	if majlis_demo > 0:
+		_majlis_demo_setup.call_deferred()
 	if blueprint_demo or board_demo:
 		var st: Dictionary = GameState.data
 		st["town"]["plots"]["fb_plot_5"] = "workshop"
@@ -137,6 +151,8 @@ func sync() -> Array:
 	var events: Array = ConstructionRules.catch_up(GameState.data, Calendar.day(), Calendar.slot())
 	events.append_array(_people_events())
 	_refresh_all()
+	if in_majlis:
+		_refresh_majlis()
 	return events
 
 
@@ -223,6 +239,9 @@ func plot_view(plot_id: String) -> PlotView:
 
 
 func open_plot(plot_id: String) -> void:
+	if plot_id == MajlisRules.PLOT and MajlisRules.is_rebuilt(GameState.data):
+		enter_majlis() # M13: the majlis's door
+		return
 	_menu_plot = plot_id
 	menu.set_status("")
 	_plot_page(plot_id)
@@ -485,7 +504,7 @@ func _categories_text(p: PlotDef) -> String:
 	var names: PackedStringArray = []
 	for c: StringName in p.allowed_categories:
 		names.append({&"home": "a home", &"elder_home": "an elder's home", &"shop": "a shop", &"workshop": "a workshop",
-			&"garden": "a garden"}.get(c, String(c)))
+			&"garden": "a garden", &"majlis": "the quarter's majlis"}.get(c, String(c)))
 	return " or ".join(names)
 
 
@@ -543,6 +562,91 @@ func toggle_blueprints() -> bool:
 	var on: bool = overlay.toggle()
 	show_message("Al-Muhsin's blueprints. Just a suggestion: build your own way if you like." if on else "Blueprints put away.")
 	return on
+
+
+# --- the majlis (M13, design/gdd/majlis-bonds.md) ----------------------------------------------------
+
+## Through the majlis door: refused while it is in ruins or outside the evening (walking in is free;
+## the evening is spent only when a sitting ends — Kayed 2026-12-03).
+func enter_majlis() -> String:
+	var why: String = MajlisRules.can_enter(GameState.data)
+	if why == "":
+		why = Calendar.can_do(&"social") # also "The moon has passed."
+	if why != "":
+		show_message(why)
+		return why
+	in_majlis = true
+	_indoor_light(true)
+	_refresh_majlis()
+	_place_humaid(majlis_room.entry_position(), 0.0)
+	show_message("The majlis is warm with lanterns and coffee. Walk up to someone to sit with them.")
+	return ""
+
+
+func leave_majlis() -> void:
+	in_majlis = false
+	_indoor_light(false)
+	majlis_talk.set_guest_list("", [])
+	_place_humaid(MAJLIS_DOOR_OUTSIDE, -PI * 0.5)
+
+
+## Inside, the lanterns carry the room: the sun and the sky's ambient light are dimmed (restored outside).
+func _indoor_light(inside: bool) -> void:
+	var sun := get_node_or_null("Sun") as DirectionalLight3D
+	var we := get_node_or_null("WorldEnvironment") as WorldEnvironment
+	if sun:
+		if not sun.has_meta("outdoor_energy"):
+			sun.set_meta("outdoor_energy", sun.light_energy)
+		sun.light_energy = 0.12 if inside else float(sun.get_meta("outdoor_energy"))
+	if we and we.environment:
+		if not we.has_meta("outdoor_ambient"):
+			we.set_meta("outdoor_ambient", we.environment.ambient_light_energy)
+		we.environment.ambient_light_energy = 0.12 if inside else float(we.get_meta("outdoor_ambient"))
+
+
+## Sit with someone: their next talk, or a quiet evening once their talks are used up.
+func sit_with(person: String) -> String:
+	var why: String = Calendar.can_do(&"social")
+	if why != "":
+		show_message(why)
+		return why
+	var t: Dictionary = MajlisRules.next_talk(GameState.data, person)
+	if t.is_empty():
+		majlis_talk.open_quiet(person, MajlisRules.quiet_lines(GameState.data, person))
+	else:
+		majlis_talk.open_talk(person, t)
+	return ""
+
+
+## The sitting ended: the bond goes up, the evening is spent, then the card shows the bond now.
+func _on_sitting_finished(person: String, talk_id: String, choice: int) -> void:
+	var st: Dictionary = GameState.data
+	var gain: int = 0
+	if talk_id != "":
+		gain = int(MajlisRules.finish_talk(st, person, talk_id, choice)["gain"])
+	else:
+		gain = MajlisRules.finish_quiet(st, person)
+	Calendar.spend(&"social") # evening → night
+	EventBus.bond_changed.emit(StringName(person), BondRules.points(st, person), BondRules.tier(st, person))
+	majlis_talk.show_result("%s  (+%d)\nThe evening ends; the lanterns burn low." % [BondRules.view_text(st, person), gain])
+
+
+## Who is gathered and how close Humaid is to each (the guest list, R5.7).
+func _refresh_majlis() -> void:
+	if majlis_room == null:
+		return
+	var st: Dictionary = GameState.data
+	var guests: Array[String] = MajlisRules.guests(st)
+	var prompts: Dictionary = {}
+	var lines: PackedStringArray = []
+	for id: String in guests:
+		var fresh: bool = not MajlisRules.next_talk(st, id).is_empty()
+		prompts[id] = "Sit with %s (%s)" % [BondRules.name_of(id), "something to talk about" if fresh else "a quiet evening"]
+		lines.append("%s — %s%s" % [BondRules.name_of(id), BondRules.view_text(st, id), "  ✦" if fresh else ""])
+	majlis_room.seat(guests, prompts)
+	var evening: bool = Calendar.slot() == &"evening"
+	if in_majlis:
+		majlis_talk.set_guest_list("Tonight in the majlis%s  (✦ something to talk about)" % ("" if evening else " — the gathering is over"), lines)
 
 
 ## The quarter board (M12): the district view.
@@ -641,7 +745,7 @@ func _place_humaid(pos: Vector3, yaw: float) -> void:
 
 
 func _unhandled_input(event: InputEvent) -> void:
-	if pause_menu.is_open() or menu.is_open() or planner.is_open() or quarter.is_open():
+	if pause_menu.is_open() or menu.is_open() or planner.is_open() or quarter.is_open() or majlis_talk.is_open():
 		return
 	if event.is_action_pressed("build"): # M12: Al-Muhsin's blueprints
 		get_viewport().set_input_as_handled()
@@ -702,6 +806,23 @@ func _demo_setup() -> void:
 	TownRules.put_in(st, "fb_plot_3", {"coral_stone": 2})
 	st["town"]["works"]["fb_plot_4"] = {"building": "house_barjeel", "progress": 4, "builder": "juma", "helpers": ["salem"]}
 	_place_humaid(Vector3(1.5, 0.05, -30), 0.0)
+
+
+## M13 screenshots: the rebuilt majlis in the evening, Humaid inside; a talk with Mahra (2: at her answers).
+func _majlis_demo_setup() -> void:
+	var st: Dictionary = GameState.data
+	st["town"]["plots"][MajlisRules.PLOT] = MajlisRules.BUILDING
+	st["calendar"]["slot"] = "evening"
+	st["town"]["clock"] = {"day": int(st["calendar"]["day"]), "slot": "evening"}
+	BondRules.add(st, "mahra", 4)
+	BondRules.add(st, "umm_saif", 11)
+	_refresh_all()
+	enter_majlis()
+	_place_humaid(majlis_room.to_global(Vector3(0.0, 0.05, 1.2)), 0.0)
+	sit_with("mahra")
+	if majlis_demo >= 2:
+		for i in 4:
+			majlis_talk.press("Continue")
 
 
 func _falaj_demo_setup() -> void:
@@ -807,6 +928,11 @@ func _build_world() -> void:
 	var qb := _interactable(Vector3(5.0, 1.0, -8.4), "The quarter board (seal, people, checklist)")
 	qb.name = "QuarterBoardPoint"
 	qb.interacted.connect(func(_by: Node) -> void: open_quarter_board())
+	majlis_room = MajlisRoom.new() # M13: inside the majlis, built away from the square
+	majlis_room.position = MAJLIS_ROOM_AT
+	world.add_child(majlis_room)
+	majlis_room.sit_requested.connect(sit_with)
+	majlis_room.leave_requested.connect(leave_majlis)
 	overlay = BlueprintOverlay.new()
 	overlay.setup(_district)
 	world.add_child(overlay)

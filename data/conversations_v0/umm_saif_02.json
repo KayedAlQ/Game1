@@ -1,0 +1,19 @@
+{
+	"id": "umm_saif_02",
+	"person": "umm_saif",
+	"order": 2,
+	"title": "Empty cushions",
+	"lines": [
+		["Umm Saif", "When I was a girl, this majlis was so full the boys sat in the doorway."],
+		["Umm Saif", "Now look. Half the cushions have nobody to sit on them."],
+		["Humaid", "It'll fill again. We're… trying."]
+	],
+	"choices": [
+		{"text": "Tell me who used to sit where.", "effect": 3,
+			"reply": [["Umm Saif", "There, by the coffee, old Bu Khalid, who never stopped talking about his boat."], ["Umm Saif", "And there, the two sisters from the end of the street, who never stopped talking about Bu Khalid."], ["", "She laughs until she has to wipe her eyes."], ["Umm Saif", "Another night. I'll tell you the rest another night."]]},
+		{"text": "I'm sorry. It must be lonely.", "effect": 1,
+			"reply": [["Umm Saif", "Lonely? With Mahra slamming every door in the house? Never."]]},
+		{"text": "Ustad Juma says the houses will be full by summer.", "effect": 2,
+			"reply": [["Umm Saif", "Juma says many things."], ["Umm Saif", "But he builds them, too. That is rarer."]]}
+	]
+}

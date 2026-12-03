@@ -1,0 +1,20 @@
+{
+	"id": "mahra_03",
+	"person": "mahra",
+	"order": 3,
+	"title": "Outsiders",
+	"lines": [
+		["Mahra", "Al-Muhsin's man came again today. Smiled at everyone."],
+		["Mahra", "Outsiders always smile. Then they leave."],
+		["Humaid", "I'm— I'm an outsider."],
+		["Mahra", "Yes."]
+	],
+	"choices": [
+		{"text": "I don't know if I'll stay. I'm sorry. I don't want to lie to you.", "effect": 3,
+			"reply": [["", "She looks at him for a long time."], ["Mahra", "…Good. Don't."]]},
+		{"text": "I'm not here for the money.", "effect": 1,
+			"reply": [["Mahra", "Neither was the last one. He said."]]},
+		{"text": "Then I'll be the outsider who finishes the channel first.", "effect": 2,
+			"reply": [["Mahra", "Talk is cheap. Water isn't."]]}
+	]
+}

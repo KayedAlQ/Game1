@@ -16,6 +16,9 @@ const BUILDINGS: Array = [
 	["garden_dates", "Date garden with an arish shade", &"garden", &"large", {"old_timber": 4, "rope": 3, "iron_nails": 1}, true, 0, 4],
 	# M12 checklist reward (the old drawing's hidden goal): a shaded place to sit. Locked until then.
 	["arish_seat", "Shaded seat (arish)", &"garden", &"small", {"old_timber": 2, "rope": 2}, false, 0, 0, true],
+	# M13 (majlis-bonds.md R2, Kayed 2026-12-03): the quarter's majlis, in ruins on its own fixed plot.
+	# House-sized (medium: 8 work points), a modest cost (about one first delve), needs no water.
+	["majlis", "Majlis", &"majlis", &"medium", {"coral_stone": 4, "old_timber": 3, "rope": 1}, false, 0, 0],
 ]
 
 ## The Well quarter runs north from the square along one street (x = 0); west lots face east (+X),
@@ -30,6 +33,9 @@ const PLOTS: Array = [
 	["fb_plot_6", &"small", [&"garden", &"shop"], &"", false, 0, Vector3(7, 0, -27), -PI * 0.5],
 	["fb_plot_7", &"large", [&"garden", &"elder_home"], &"", false, 0, Vector3(10, 0, -40), -PI * 0.5],
 	["fb_plot_8", &"medium", [&"home", &"elder_home"], &"elder_house", true, 2, Vector3(8, 0, -53), -PI * 0.5],
+	# M13: the majlis plot on the square, opposite Umm Saif's house, its door facing the Well. Fixed:
+	# the majlis can be rebuilt/repaired but never replaced or removed (R2.5).
+	["fb_majlis", &"medium", [&"majlis"], &"", false, 0, Vector3(20, 0, 2), -PI * 0.5, true],
 ]
 
 ## Falaj pieces (M11; falaj-routing.md F5/F7, Kayed 2026-12-03 "1 coral per 2 cells").
@@ -93,6 +99,7 @@ func _initialize() -> void:
 		p.start_people = r[5]
 		p.position = r[6]
 		p.facing = r[7]
+		p.fixed = r.size() > 8 and r[8]
 		d.plots.append(p)
 	failed = failed or not _save(d, "res://data/town/districts/fereej_al_bir.tres")
 	for r: Array in PIECES:

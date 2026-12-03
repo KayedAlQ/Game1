@@ -31,6 +31,8 @@ EXTRA_SHOTS=(
   "res://scenes/town/al_nadra.tscn|blueprints|blueprint_demo=true"
   "res://scenes/town/al_nadra.tscn|quarter_board|board_demo=true"
   "res://scenes/town/al_nadra.tscn|quarter_people|board_demo=true board_page=2"
+  "res://scenes/town/al_nadra.tscn|majlis|majlis_demo=1"
+  "res://scenes/town/al_nadra.tscn|majlis_talk|majlis_demo=2"
 )
 # Render assertions on those shots: "mode|a|b|arg"  (see tools/image_compare.gd)
 IMAGE_CHECKS=(
