@@ -25,6 +25,17 @@ func test_data_loads_and_shares_abilities() -> void:
 	assert_not_null(load("res://data/balance/battle.tres") as BattleBalance)
 
 
+func test_encounter_total_loot_is_the_enemies_loot_summed() -> void:
+	# design/gdd/combat.md F8: rout loot = same sum as victory loot (one loot table: EnemyDef.loot).
+	var enc := load("res://data/encounters/crawlers_two.tres") as EncounterDef
+	var expected: Dictionary = {}
+	for e: EnemyDef in enc.enemies:
+		for item: Variant in e.loot:
+			expected[String(item)] = int(expected.get(String(item), 0)) + int(e.loot[item])
+	assert_false(expected.is_empty(), "the shipped crawlers drop something")
+	assert_eq(enc.total_loot(), expected)
+
+
 func test_basic_play_wins_but_takes_a_few_rounds() -> void:
 	var wins: int = 0
 	var rounds: Array[int] = []

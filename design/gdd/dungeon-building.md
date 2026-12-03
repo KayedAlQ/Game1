@@ -3,12 +3,12 @@
 ## Changes 2026-12-03
 
 Kayed decided these today (DECISIONS 2026-12-03, "Naming", "Dungeon", "Replacing a town building"). Where
-the code still does the old thing, the change is marked **Decided 2026-12-03 — code change pending** below.
+the code still does the old thing, the change is marked **Decided 2026-12-03 — code change pending** below. **All of these were built on 2026-12-03** (gate green, 371 tests).
 
 - **"Blueprints" in the dungeon are now called room sketches.** This document and all future player-facing
   text say "room sketch". The word **blueprints** now means only Al-Muhsin's town layout. Code names
   (`blueprints.gd`, the `blueprint_<kind>` flags, test names) are unchanged; the on-screen text that still
-  says "blueprint" is a code change pending.
+  says "blueprint" was changed — built 2026-12-03.
 - **The "Sketch this room" prompt hides the room's name until it is sketched**, the same as the "?????"
   build menu (the prompt currently shows the name). Code change pending.
 - **One room of each kind per section** (not per layer). This is what the code already does; the open
@@ -135,8 +135,8 @@ dark and carries on.
 - Menu entries in order: Ladder, Rope bridge, then a "Rooms (through a door in a wall)" heading and Safe room,
   Monster pit, Shelter, Coffee house, Storeroom. Each entry reads "Name — cost", or "Name — reason" when it is
   disabled.
-- A room entry is disabled with "a blueprint not yet found" or "already built in this area" (as-built text;
-  **Decided 2026-12-03 — code change pending:** the text says "room sketch", not "blueprint").
+- A room entry is disabled with "a room sketch not yet found" or "already built in this area" (built
+  2026-12-03; was "a blueprint not yet found").
 - **No spoilers:** a room whose room sketch is unknown shows as "?????" with no name and no cost (Kayed).
 - Choosing an entry starts placing: a translucent ghost of the real structure snaps to the best valid spot in
   front of Humaid and follows him as he moves. The hint line reads "<action key> build <object> (<cost>) · [B]
@@ -183,13 +183,12 @@ dark and carries on.
 - Rule: dungeon "blueprints" are renamed **room sketches**; "blueprints" means only Al-Muhsin's town layout
   (DECISIONS 2026-12-03). Code identifiers keep the old name.
 - Each hand-made room holds a visible sketch marker until sketched: a drafting stand with a teal sheet, a soft
-  blue glow and a floating, bobbing "Blueprint" label (playtest 4; as-built label — **Decided 2026-12-03 — code
-  change pending:** renamed to room-sketch wording). The shelter's stands beside the workshop
+  blue glow and a floating, bobbing "Room sketch" label (playtest 4; renamed from "Blueprint", built 2026-12-03). The shelter's stands beside the workshop
   doorway.
-- Interacting ("Sketch this room (blueprint: <name>)", as built) learns it, removes the marker and says how to build it
-  ([B] → Rooms).
-- **Decided 2026-12-03 — code change pending:** the prompt hides the room's name until it is sketched (no
-  spoilers, like the "?????" build menu), and uses "room sketch" wording.
+- Interacting ("Sketch this room (room sketch: ?????)") learns it, removes the marker and says how to build it:
+  "You sketch the room. Room sketch: <name> — build one with [B] → Rooms."
+- The prompt hides the room's name until it is sketched (no spoilers, like the "?????" build menu) and uses
+  "room sketch" wording — built 2026-12-03.
 - Learned room sketches are flags `blueprint_<kind>` (code name unchanged); the safe room (`door`) is always known.
 - Hand-made rooms are not removed by sketching; they stay in the level.
 
@@ -300,11 +299,13 @@ horizontal facing; `max_grit`: a character's maximum Grit.
 - One-time rewards that do not fit in the bag go to the storeroom stash (DECISIONS, M09).
 
 **Observed in code, not decided**
-- A ladder cannot stand on a rubble cell even after the rubble is braced (rubble cells never count as floor for
-  placements). **Decided 2026-12-03 — code change pending:** once braced, a rubble cell counts as a valid ladder
-  spot (bracing makes it solid). Unbraced rubble still can't take one.
-- The world prompt "Sketch this room (blueprint: <name>)" names the room before it is sketched, while the build menu
-  hides it as "?????". Kayed decided 2026-12-03 that the prompt hides the name — code change pending.
+- ~~A ladder cannot stand on a rubble cell even after the rubble is braced.~~ **Built 2026-12-03:** once braced
+  (`DungeonLayout.set_braced`, called when the brace is built and on load before saved placements are applied),
+  a rubble cell counts as a valid ladder spot; placement ids are unchanged. Unbraced rubble still can't take
+  one. Note: in section A no rubble cell borders a floor 1.5–5 m higher, so no rubble ladder spot exists there
+  yet; a future rubble site beside a cliff will offer one.
+- ~~The world prompt names the room before it is sketched.~~ Kayed decided 2026-12-03 that the prompt hides
+  the name — built 2026-12-03.
 - The daily room flags are keyed per section scene, so a second section would have its own pit chest and coffee.
 
 **Decided by Kayed 2026-12-03 (were unclear)**
@@ -387,9 +388,9 @@ Each criterion is covered by an existing test (GUT), run by `bash tools/check.sh
 | AC8 | Payment is all or nothing; built structures survive save/load and long rests | `test_buildables.gd`: `test_pay_is_all_or_nothing`, `test_built_is_permanent_and_survives_save_load_and_long_rest` |
 | AC9 | The menu lists costs; nothing is built without a spot or materials; bridge and ladder work in the scene and persist | `test_layer1_section.gd`: `test_build_menu_lists_three_kinds_with_costs`, `test_nothing_is_built_without_a_spot_or_materials`, `test_free_bridge_over_the_chasm_carries_humaid_and_persists`, `test_free_ladder_up_the_canal_wall_climbs` |
 | AC10 | A safe-room door leads to a separate room; the party board changes the party | `test_safe_room_door_on_a_wall_leads_to_a_separate_room`, `test_party_board_in_the_safe_room_changes_the_party` |
-| AC11 | Rubble blocks until braced; only the rubble is a fixed site | `test_rubble_blocks_until_braced`, `test_only_the_rubble_is_a_fixed_site` |
+| AC11 | Rubble blocks until braced; only the rubble is a fixed site; braced rubble cells are valid ladder spots, unbraced ones are not (built 2026-12-03) | `test_rubble_blocks_until_braced`, `test_only_the_rubble_is_a_fixed_site`, `test_unbraced_rubble_cannot_take_a_ladder`, `test_braced_rubble_is_a_valid_ladder_spot_with_a_stable_id`, `test_bracing_the_rubble_tells_the_layout`, `test_a_saved_brace_is_known_to_the_layout_on_load` |
 | AC12 | Falling puts Humaid back (also before he ever landed); climbing out ends the trip and goes to town | `test_falling_into_the_chasm_puts_humaid_back`, `test_falling_before_ever_landing_returns_to_the_arrival_point`, `test_climbing_out_ends_the_trip_and_goes_to_town` |
-| AC13 | Rooms need their room sketch; undiscovered ones show "?????" with no name; sketching names them; room sketches are visible markers until sketched. Pending (2026-12-03): the world prompt also hides the name until sketched, and UI text says "room sketch" | `test_rooms_need_their_blueprint_from_sketching`, `test_blueprints_are_visible_markers_until_sketched` |
+| AC13 | Rooms need their room sketch; undiscovered ones show "?????" with no name; sketching names them; room sketches are visible markers until sketched. The world prompt also hides the name until sketched, and UI text says "room sketch" (built 2026-12-03) | `test_rooms_need_their_blueprint_from_sketching`, `test_blueprints_are_visible_markers_until_sketched`, `test_sketch_prompt_hides_the_room_name_until_sketched`, `test_room_sketch_wording_replaces_blueprint_in_player_text` |
 | AC14 | Each room kind builds once per section on its own wall | `test_each_room_kind_builds_once_on_its_own_wall` |
 | AC15 | Pit bell starts a fight and its chest refills daily; coffee restores Grit once a day; storeroom stashes, returns and saves | `test_monster_pit_bell_starts_a_fight_and_chest_refills_daily`, `test_coffee_house_restores_grit_once_a_day`, `test_storeroom_stashes_and_returns_materials_and_saves` |
 | AC16 | Khalfan needs a shelter, then comes home with you | `test_potter_needs_a_shelter_then_comes_home_with_you` |
@@ -410,8 +411,8 @@ Each criterion is covered by an existing test (GUT), run by `bash tools/check.sh
 
 1. ~~Can built structures ever be removed or moved?~~ **Answered 2026-12-03 (Kayed): no — dungeon structures are permanent.** No code change.
 2. ~~With several sections per layer, is "one of each room per area" per section or per layer?~~ **Answered 2026-12-03 (Kayed): per section.** No code change.
-3. ~~Should the world sketch prompt hide the room's name until sketched, like the build menu?~~ **Answered 2026-12-03 (Kayed): yes.** Code change pending.
-4. ~~Should ladders be allowed on braced rubble cells?~~ **Answered (Kayed, 2026-12-03): yes** — code change pending.
+3. ~~Should the world sketch prompt hide the room's name until sketched, like the build menu?~~ **Answered 2026-12-03 (Kayed): yes.** Built 2026-12-03.
+4. ~~Should ladders be allowed on braced rubble cells?~~ **Answered (Kayed, 2026-12-03): yes** — built 2026-12-03.
 
 ## Version History
 

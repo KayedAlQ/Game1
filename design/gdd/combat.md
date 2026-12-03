@@ -3,7 +3,7 @@
 ## Changes 2026-12-03
 
 Kayed decided these today (DECISIONS 2026-12-03, "Combat changes"). The code still does the old
-thing until Claude implements them; each is marked **Decided 2026-12-03 — code change pending** below.
+thing until Claude implements them; each is marked **Decided 2026-12-03 — code change pending** below. **All of these were built on 2026-12-03** (gate green, 371 tests).
 
 - **A rout gives full loot.** Routing an outclassed enemy now gives its loot as well as its XP (the
   code gives XP only). Loot follows the normal rule: what doesn't fit in the bag goes to the storeroom.
@@ -177,10 +177,12 @@ growth without grinding through trivial battles.
   removed from the bag, loot given, XP added to `Progress`.
 - Rule: "A lost or retried battle spends nothing (HP, Grit and items roll back together)"
   (DECISIONS 2026-12-02).
-- Defeat panel offers **Continue** and **Retry** (as built). Retry restarts the same fight from the same saved
-  vitals and bag (new seed; with a fixed seed, seed+1). **Decided 2026-12-03 — code change pending:**
-  no Retry after a field loss; a field defeat always rewinds to the start of the week (Kayed). Whether
-  the boot-menu practice battle keeps its Retry is unspecified. Continue after a field defeat sets the game-over
+- Defeat panel offers **Continue** only in a field battle — **no Retry after a field loss** (Kayed;
+  built 2026-12-03): a field defeat always rewinds to the start of the week. Retry is kept only in dev/test
+  battle scenes through `BattleController.allow_retry` (default false; set by
+  `scenes/battle/practice_battle.tscn`, the boot-menu practice battle; forced off for any battle handed over
+  by `SceneRouter.start_battle`). Retry restarts the same fight from the same saved vitals and bag (new seed;
+  with a fixed seed, seed+1). Continue after a field defeat sets the game-over
   reason `defeat`, and SceneRouter goes to the game-over scene, whose "Wake at the start of the week"
   rewinds to the weekly autosave (Calendar). Rule: "Lost battles also rewind to the week's start"
   (DECISIONS 2026-12-02).
@@ -215,8 +217,9 @@ growth without grinding through trivial battles.
 - Rule: "party ≥5 levels above an enemy → it flees, and a first strike routs it (instant win + XP,
   no battle). Within 4 levels → normal. Enemy ≥5 above → red '!!' (too strong)." (DECISIONS 2026-12-01).
 - A **rout**: no battle; XP = encounter's total XP added to `Progress`; enemy marked defeated; message
-  "Routed! +N XP". As built, no loot is given on a rout. **Decided 2026-12-03 — code change pending:**
-  a rout gives **full loot** (the enemies' whole loot, as on a victory; overflow to the storeroom) (Kayed).
+  "Routed! +N XP · <loot>" (`Inventory.given_text`, incl. "(bag full: … sent to the storeroom)"). A rout
+  gives **full loot** (Kayed; built 2026-12-03): `EncounterDef.total_loot()` (the same Σ of `EnemyDef.loot`
+  as a victory) through `Inventory.give` (bag first, overflow to the storeroom).
 - A **deadly** enemy only changes its alert (red "!!"); its behaviour and stats are unchanged.
 - Party level is one shared number in `Progress` (schema v4); per-member levels and the XP curve are
   **Not yet built (M18)**. Until then XP only accumulates and the level is changed by a dev key
@@ -337,8 +340,7 @@ battle XP (victory) = Σ enemy.xp over the encounter's enemies
 rout XP             = encounter.total_xp()  (same sum)
 Progress.xp += max(0, XP)
 loot = Σ per item id over enemies' EnemyDef.loot
-rout loot           = none (as built)
-                    → same Σ as victory loot (Decided 2026-12-03 — code change pending)
+rout loot           = EncounterDef.total_loot() = same Σ as victory loot (built 2026-12-03)
 ```
 crawlers_two: 24 XP, 2 coral stone. No level-up formula exists yet (**Not yet built (M18)**);
 `Progress.MAX_LEVEL = 99`.
@@ -391,8 +393,8 @@ being struck by Humaid, or from a room trigger (monster pit).
 **Not handled / unspecified in code**:
 - Fleeing from a battle: no command exists; unspecified.
 - Reviving a KO'd member mid-battle: no ability targets KO'd allies; unspecified.
-- Rout gives XP but no loot: code does this. Kayed decided 2026-12-03 that a rout gives full loot — code change pending.
-- Field defeat offers unlimited Retry: code does this. Kayed decided 2026-12-03 there is no Retry after a field loss — code change pending.
+- ~~Rout gives XP but no loot.~~ Kayed decided 2026-12-03 that a rout gives full loot — built 2026-12-03.
+- ~~Field defeat offers unlimited Retry.~~ Kayed decided 2026-12-03 there is no Retry after a field loss — built 2026-12-03 (Retry only where `allow_retry` is set: the practice battle).
 - Deadly ("!!") enemies differ only in alert colour; any stat/behaviour difference is unspecified.
 - Stun on an already-stunned target resets the counter to `stun_turns` (no stacking); intent unspecified.
 - Practice battle (boot menu) uses its own 3 date cakes and full vitals, writes nothing back.

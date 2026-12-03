@@ -37,6 +37,10 @@ enum Phase { ANIMATING, MENU, SUBMENU, TARGET, END }
 @export var party_override: Array[CharacterDef] = []
 ## Playback speed multiplier (tests use a high value).
 @export var anim_speed: float = 1.0
+## Dev/test scenes only (the boot menu's practice battle, scenes/battle/practice_battle.tscn): offer
+## Retry on defeat. Real field battles never do — a loss goes to game over and the week-start
+## rewind (Kayed 2026-12-03, design/gdd/combat.md R8); a field hand-off forces this off.
+@export var allow_retry: bool = false
 
 var _cam_tween: Tween
 
@@ -96,6 +100,7 @@ func _ready() -> void:
 	var setup: Dictionary = SceneRouter.take_pending_battle()
 	if not setup.is_empty():
 		_from_field = true
+		allow_retry = false # no Retry after a field loss
 		_battle_token = int(setup.get("token", 0))
 		carry_vitals = true
 		encounter = setup["encounter"]
@@ -150,6 +155,7 @@ func continue_button() -> Button:
 	return _continue_buttons[0] if _phase == Phase.END and _ended_outcome == &"victory" else _continue_buttons[1]
 
 
+## The defeat panel's Retry, or null when this battle offers none (see allow_retry).
 func retry_button() -> Button:
 	return _retry_button
 
@@ -456,7 +462,7 @@ func _make_end_panel(title: String, defeat: bool) -> PanelContainer:
 	cont.pressed.connect(_on_continue)
 	box.add_child(cont)
 	_continue_buttons.append(cont)
-	if defeat:
+	if defeat and allow_retry and not _from_field:
 		var retry := Button.new()
 		retry.text = "Retry"
 		retry.add_theme_font_size_override("font_size", 24)
@@ -1049,7 +1055,7 @@ func received() -> Dictionary:
 
 
 func _on_retry() -> void:
-	if _phase != Phase.END:
+	if _phase != Phase.END or not allow_retry or _from_field:
 		return
 	if not randomize_seed:
 		rng_seed += 1 # a different but reproducible retry

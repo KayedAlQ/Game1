@@ -204,6 +204,7 @@ var _placed: Dictionary = {} ## canonical placement id → true
 var _walls_taken: Dictionary = {} ## "cx,cz>dx,dz" → room id (one door per wall face)
 var _rooms_placed: Dictionary = {} ## room kind → id (one of each per area)
 var _spot_cache: Dictionary = {} ## kind → Array[Dictionary] (cleared when placements change)
+var _braced: Dictionary = {} ## rubble id → true once braced (its cells take a ladder; A4)
 
 
 static func placement_kind(id: String) -> String:
@@ -252,6 +253,30 @@ func _floor_h(c: Vector2i) -> float:
 	return float(cells[c]["h"]) if kind(c) == Kind.FLOOR and not rubble.has(c) else NAN
 
 
+## Like _floor_h, but a braced rubble cell counts too: bracing makes it solid enough to stand a
+## ladder on (Kayed 2026-12-03, design/gdd/dungeon-building.md A4). Unbraced rubble: NAN.
+func _ladder_h(c: Vector2i) -> float:
+	if kind(c) != Kind.FLOOR:
+		return NAN
+	if rubble.has(c) and not _braced.has(rubble[c]):
+		return NAN
+	return float(cells[c]["h"])
+
+
+## Marks the rubble `id` as braced (the brace was built or loaded): its cells become valid ladder
+## spots. Placement ids are unchanged. Unknown ids are ignored. Call before apply_placements on load
+## so a saved ladder on braced rubble is accepted.
+func set_braced(id: StringName) -> void:
+	if _braced.has(id) or not rubble.values().has(id):
+		return
+	_braced[id] = true
+	_spot_cache.clear()
+
+
+func is_braced(id: StringName) -> bool:
+	return _braced.has(id)
+
+
 ## The canonical form of `id` if it describes a structure this layout can hold (ignoring what is
 ## already placed), else "". Converts the first free-building bridge format (pit-cell endpoints).
 func canonical_placement(id: String) -> String:
@@ -262,8 +287,8 @@ func canonical_placement(id: String) -> String:
 	var b: Vector2i = p["b"]
 	match p["kind"]:
 		"ladder":
-			var lo: float = _floor_h(a)
-			var hi: float = _floor_h(b)
+			var lo: float = _ladder_h(a)
+			var hi: float = _ladder_h(b)
 			if not DIRS.has(b - a) or is_nan(lo) or is_nan(hi) or bridges.has(b):
 				return ""
 			return id if hi - lo >= LADDER_MIN and hi - lo <= LADDER_MAX else ""
@@ -459,8 +484,8 @@ func door_spots(room: String = "door") -> Array[Dictionary]:
 func spot_anchor(kind_name: String, spot: Dictionary) -> Vector3:
 	match kind_name:
 		"ladder":
-			var b: Vector3 = center_of(spot["bottom"], _floor_h(spot["bottom"]))
-			var t: Vector3 = center_of(spot["top"], _floor_h(spot["bottom"]))
+			var b: Vector3 = center_of(spot["bottom"], _ladder_h(spot["bottom"]))
+			var t: Vector3 = center_of(spot["top"], _ladder_h(spot["bottom"]))
 			return (b + t) * 0.5
 		"bridge":
 			var h: float = _floor_h(spot["from"])

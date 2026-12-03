@@ -124,6 +124,48 @@ func test_outclassed_enemy_struck_first_is_routed_without_battle() -> void:
 	GameState.reset()
 
 
+## Routs a level-20 party through crawler_a; returns the foe's expected loot.
+func _rout_crawler_a(room: Node) -> Dictionary:
+	room.set_party_level(20)
+	var h: HumaidController = room.humaid()
+	var e: FieldEnemy = room.enemy(&"crawler_a")
+	var loot: Dictionary = e.encounter.total_loot()
+	e.set_target(null)
+	e.global_position = h.global_position + h.facing() * 1.6
+	e.set_home(e.global_position)
+	await wait_physics_frames(3)
+	h.strike()
+	await wait_physics_frames(3)
+	return loot
+
+
+func test_a_rout_gives_the_full_battle_loot_and_says_so() -> void:
+	# Kayed 2026-12-03 (design/gdd/combat.md R11/F8): a rout gives full loot.
+	var room := _room()
+	var xp_before: int = Progress.xp()
+	var loot: Dictionary = await _rout_crawler_a(room)
+	assert_false(loot.is_empty(), "the crawler drops something")
+	for id: String in loot:
+		assert_eq(Inventory.count(id), int(loot[id]), "%s in the bag" % id)
+	var xp: int = Progress.xp() - xp_before
+	var want: String = "Routed! +%d XP · %s" % [xp, Inventory.given_text({"bag": loot, "stored": {}})]
+	assert_eq(room.message_text(), want)
+	GameState.reset()
+
+
+func test_a_rout_with_a_full_bag_sends_the_loot_to_the_storeroom() -> void:
+	var room := _room()
+	var loot: Dictionary = room.enemy(&"crawler_a").encounter.total_loot()
+	for id: String in loot:
+		Inventory.add(id, Items.stack_max(id))
+	await _rout_crawler_a(room)
+	for id: String in loot:
+		assert_eq(Storage.count(id), int(loot[id]), "%s overflowed to the storeroom" % id)
+		assert_eq(Inventory.count(id), Items.stack_max(id))
+	assert_string_contains(room.message_text(), "sent to the storeroom")
+	GameState.reset()
+
+
 func test_action_button_uses_focus_else_strikes() -> void:
 	var room := _room()
 	var h: HumaidController = room.humaid()

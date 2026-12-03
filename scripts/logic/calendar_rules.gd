@@ -14,9 +14,10 @@ const MONTH_NAMES: Array[String] = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "J
 	"Sep", "Oct", "Nov", "Dec"]
 const SUMMER_MONTHS: Array[int] = [5, 6, 7, 8, 9]
 const SYNODIC: float = 29.53 ## days from full moon to full moon
-## activity → slots it may start in
+## activity → slots it may start in. Delves start in the morning only
+## (Kayed 2026-12-03, design/gdd/calendar.md R12).
 const ALLOWED: Dictionary = {
-	&"dungeon": [&"morning", &"afternoon"],
+	&"dungeon": [&"morning"],
 	&"town_outdoor": [&"morning", &"afternoon", &"evening"],
 	&"town_indoor": [&"morning", &"afternoon", &"evening"],
 	&"social": [&"evening"],
@@ -73,7 +74,7 @@ static func can_do(activity: StringName, day: int, slot: StringName) -> String:
 	if not (slot in ALLOWED[activity]):
 		match activity:
 			&"dungeon":
-				return "A trip down the Well takes the day. Go in the morning or afternoon."
+				return "The Well is entered in the morning."
 			&"social":
 				return "The majlis gathers in the evening."
 			_:

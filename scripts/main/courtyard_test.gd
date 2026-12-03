@@ -55,7 +55,7 @@ func _ready() -> void:
 		Calendar.ensure_rewind_point() # a new game always has a week start to wake up at
 
 
-## Down the Well: only in the morning or afternoon (a trip takes the day).
+## Down the Well: only in the morning (a trip takes the day; Kayed 2026-12-03).
 func go_down_the_well() -> void:
 	var why: String = Calendar.can_do(&"dungeon")
 	if why != "":

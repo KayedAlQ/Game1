@@ -3,7 +3,7 @@ extends Control
 
 const PERF_SCENE: String = "res://scenes/main/perf_baseline.tscn"
 const SHADER_LAB_SCENE: String = "res://scenes/main/shader_lab.tscn"
-const BATTLE_SCENE: String = "res://scenes/battle/battle.tscn"
+const BATTLE_SCENE: String = "res://scenes/battle/practice_battle.tscn" ## practice: keeps Retry
 const DUNGEON_SCENE: String = "res://scenes/dungeon/test_room.tscn"
 const COURTYARD_SCENE: String = "res://scenes/main/courtyard_test.tscn"
 const CALENDAR_SCENE: String = "res://scenes/main/calendar_test.tscn"

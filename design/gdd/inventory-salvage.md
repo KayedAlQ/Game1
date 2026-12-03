@@ -3,7 +3,7 @@
 ## Changes 2026-12-03
 
 Kayed decided these today (DECISIONS 2026-12-03). They touch the bag and the storeroom; where the code
-still does the old thing, the change is marked **Decided 2026-12-03 — code change pending** below.
+still does the old thing, the change is marked **Decided 2026-12-03 — code change pending** below. **All of these were built on 2026-12-03** (gate green, 371 tests).
 
 - **A rout gives full loot.** Loot from a routed enemy goes into the bag like battle loot (overflow to
   the storeroom, never lost). The code gives no loot on a rout yet. Code change pending.
@@ -175,10 +175,10 @@ rewarding"; his answer is not recorded in the sources.
   consumables used removed from the bag, loot given via `Inventory.give`, XP added.
 - **Defeat or retry writes nothing**: HP, Grit and items roll back together; a retry starts from
   the same saved state ("a lost or retried battle spends nothing" — decision, M09 review).
-  **Decided 2026-12-03 — code change pending:** no Retry after a field loss (a loss rewinds to the start
-  of the week); the practice battle is unaffected.
-- **Rout** (no battle, outclassed enemy): as built, XP only. **Decided 2026-12-03 — code change pending:**
-  a rout gives the enemies' full loot via `Inventory.give` (bag first, overflow to the storeroom).
+  **Built 2026-12-03:** no Retry after a field loss (a loss rewinds to the start of the week); the
+  practice battle keeps its Retry (`allow_retry`).
+- **Rout** (no battle, outclassed enemy): XP plus the enemies' full loot (`EncounterDef.total_loot()`) via
+  `Inventory.give` (bag first, overflow to the storeroom), shown in the "Routed!" message (built 2026-12-03).
 - The victory panel shows what actually arrived in the bag, plus "Bag full: … sent to the
   storeroom" when loot overflowed; "No loot" if neither. Practice battles show the raw drop.
 - Date cake (battle ability): heals a single ally for 30 HP.

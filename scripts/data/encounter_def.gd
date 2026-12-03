@@ -22,3 +22,16 @@ func total_xp() -> int:
 		if e:
 			sum += e.xp
 	return sum
+
+
+## Loot for beating the whole group: {item id (String) → count}, summed over each EnemyDef.loot —
+## the one loot table. A victory (BattleEngine.result) and a rout give this same sum
+## (design/gdd/combat.md F8).
+func total_loot() -> Dictionary:
+	var sum: Dictionary = {}
+	for e in enemies:
+		if e:
+			for item: Variant in e.loot:
+				var id: String = String(item)
+				sum[id] = int(sum.get(id, 0)) + int(e.loot[item])
+	return sum

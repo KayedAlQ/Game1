@@ -42,13 +42,19 @@ func test_summer_afternoon_blocks_outdoor_work_only() -> void:
 
 func test_slot_rules() -> void:
 	assert_eq(CalendarRules.can_do(&"dungeon", 1, &"morning"), "")
-	assert_eq(CalendarRules.can_do(&"dungeon", 1, &"afternoon"), "")
+	assert_ne(CalendarRules.can_do(&"dungeon", 1, &"afternoon"), "", "delves start in the morning only")
 	assert_ne(CalendarRules.can_do(&"dungeon", 1, &"evening"), "", "a trip down takes the day")
 	assert_ne(CalendarRules.can_do(&"town_indoor", 1, &"night"), "", "night is for rest")
 	assert_eq(CalendarRules.can_do(&"social", 1, &"evening"), "")
 	assert_ne(CalendarRules.can_do(&"social", 1, &"morning"), "", "the majlis meets in the evening")
 	assert_eq(CalendarRules.can_do(&"sleep", 1, &"morning"), "", "you can always go to bed")
 	assert_ne(CalendarRules.can_do(&"juggling", 1, &"morning"), "", "unknown activity")
+
+
+func test_well_refusal_says_it_is_entered_in_the_morning() -> void:
+	# Kayed 2026-12-03 (design/gdd/calendar.md R12): delves start in the morning only.
+	for slot: StringName in [&"afternoon", &"evening", &"night"]:
+		assert_eq(CalendarRules.can_do(&"dungeon", 1, slot), "The Well is entered in the morning.", String(slot))
 
 
 func test_slot_cost() -> void:

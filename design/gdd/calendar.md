@@ -3,10 +3,10 @@
 ## Changes 2026-12-03
 
 Kayed decided these today (DECISIONS 2026-12-03, "Daily rhythm", "Chapter 1 moon", "Dungeon"). Where the
-code still does the old thing, the change is marked **Decided 2026-12-03 — code change pending** below.
+code still does the old thing, the change is marked **Decided 2026-12-03 — code change pending** below. **All of these were built on 2026-12-03** (gate green, 371 tests).
 
 - **Delves start in the morning only.** A trip down the Well can no longer start in the afternoon (the code
-  still allows it). Code change pending.
+  still allows it). Built 2026-12-03.
 - **Chapter 1's moon stays day 45 (15 Oct).** The M26 prologue line "moon in 10 days" is wrong and will be
   fixed to match; the code is already right. Open question closed.
 - **Rewind stays at the start of the current week** (7-day blocks; for chapter 1 the last one is day 43).
@@ -120,8 +120,8 @@ The evening always belongs to people: even after a full day below, the majlis is
 10. **Enemy respawn** (Kayed, 2026-12-02): beaten field enemies come back after a long rest
     (`PartyVitals.long_rest` → `WorldState.respawn_all`), including the same-evening return.
 11. **Salvage piles refill each in-game week** (DECISIONS 2026-12-02, M09).
-12. **Delves start in the morning only** (Kayed, DECISIONS 2026-12-03 "Daily rhythm"). **Decided
-    2026-12-03 — code change pending:** the code still lets a delve start in the afternoon (table below).
+12. **Delves start in the morning only** (Kayed, DECISIONS 2026-12-03 "Daily rhythm"). **Built
+    2026-12-03:** `CalendarRules.ALLOWED[&"dungeon"]` is morning only (table below).
 13. **Saving only at safe spots** (Kayed, 2026-12-01). The weekly checkpoint (slot 0) is an automatic
     rewind point, separate from the player's safe-spot saves.
 
@@ -129,7 +129,7 @@ The evening always belongs to people: even after a full day below, the majlis is
 
 | Activity id | May start in | Slots used | Refusal text |
 |---|---|---|---|
-| `dungeon` | morning, afternoon (as built; **Decided 2026-12-03 — code change pending: morning only**) | 0 at entry; the trip ends at evening on return | "A trip down the Well takes the day. Go in the morning or afternoon." (refusal text to change with the rule) |
+| `dungeon` | morning only (**built 2026-12-03**; was morning, afternoon) | 0 at entry; the trip ends at evening on return | "The Well is entered in the morning." (afternoon, evening, night) |
 | `town_outdoor` | morning, afternoon, evening (not summer afternoon) | 1 | night: "It's night. Time to rest."; summer afternoon: "Too hot to work outside on a summer afternoon. Rest, or work indoors." |
 | `town_indoor` | morning, afternoon, evening | 1 | night: "It's night. Time to rest." |
 | `social` (majlis) | evening | 1 | "The majlis gathers in the evening." |
@@ -158,9 +158,9 @@ Entry points: `advance_slot()`, `advance_day()` / `sleep()` (to next morning fro
 `skip_days(n, reason)` (one day at a time; stops at a miss), `debug_jump_to(day)` (calendar test).
 
 ### The Well in the real game
-- Courtyard "Go down the Well" checks `Calendar.can_do(&"dungeon")`; refused in the evening and night (as
-  built). **Decided 2026-12-03 — code change pending:** also refused in the afternoon (delves start in the
-  morning only).
+- Courtyard "Go down the Well" checks `Calendar.can_do(&"dungeon")`; refused in the afternoon, evening and night
+  with "The Well is entered in the morning." (delves start in the morning only — built 2026-12-03). The calendar
+  test's "Go down the Well?" button shows the same refusal.
 - "Go back to town" at a safe spot and climbing out both call `PartyVitals.long_rest()` then
   `Calendar.return_from_dungeon()`.
 - "Sleep until tomorrow" at the home safe spot in town: `PartyVitals.long_rest()` then `Calendar.sleep()`.
@@ -425,4 +425,4 @@ Worked values (chapter 1, `moon_day = 45`):
 | Date | Author | Changes |
 |------|--------|---------|
 | 2026-12-02 | Claude (reverse-doc) | Initial reverse-documentation from the M07 code, tests and docs |
-| 2026-12-03 | Claude | Kayed's decisions: delves morning only (code change pending); moon stays day 45; rewind stays at week start |
+| 2026-12-03 | Claude | Kayed's decisions: delves morning only (built 2026-12-03); moon stays day 45; rewind stays at week start |

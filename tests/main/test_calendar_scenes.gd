@@ -105,6 +105,27 @@ func test_the_well_refuses_in_the_evening_and_opens_in_the_morning() -> void:
 	assert_signal_emitted(c, "well_entered")
 
 
+func test_the_well_refuses_in_the_afternoon_with_a_readable_message() -> void:
+	# Kayed 2026-12-03: delves start in the morning only.
+	var c: Node = COURTYARD.instantiate()
+	c.set(&"auto_route", false)
+	add_child_autofree(c)
+	watch_signals(c)
+	GameState.data["calendar"]["slot"] = "afternoon"
+	c.call(&"go_down_the_well")
+	assert_signal_not_emitted(c, "well_entered")
+	assert_eq((c.get_node("%MessageLabel") as Label).text, "The Well is entered in the morning.")
+
+
+func test_calendar_test_well_button_refuses_in_the_afternoon() -> void:
+	var s: Node = CAL_TEST.instantiate()
+	s.set(&"auto_route", false)
+	add_child_autofree(s)
+	(s.call(&"button", "Next slot") as Button).pressed.emit() # afternoon
+	(s.call(&"button", "Go down the Well?") as Button).pressed.emit()
+	assert_eq(s.call(&"message"), "The Well is entered in the morning.")
+
+
 func test_courtyard_places_humaid_from_a_load_made_elsewhere() -> void:
 	GameState.data["player"] = {"scene": "res://scenes/main/courtyard_test.tscn", "position": [3, 0.05, -2], "yaw": 1.0}
 	assert_eq(SceneRouter.resume_saved(), &"resumed")

@@ -171,6 +171,22 @@ func test_rubble_blocks_until_braced() -> void:
 	h.clear_move_input()
 
 
+func test_bracing_the_rubble_tells_the_layout() -> void:
+	# Braced rubble cells are ladder spots (A4). In section A no rubble cell borders a higher floor,
+	# so this checks the wiring; the rule itself is tested in test_dungeon_layout.gd.
+	_give_all()
+	var s := _section()
+	assert_false(s.layout.is_braced(L.BRACE))
+	s.buildable(L.BRACE).try_build()
+	assert_true(s.layout.is_braced(L.BRACE), "build mode now sees the braced rubble")
+
+
+func test_a_saved_brace_is_known_to_the_layout_on_load() -> void:
+	WorldState.mark_built(PATH, L.BRACE)
+	var s := _section()
+	assert_true(s.layout.is_braced(L.BRACE), "set before saved placements are applied")
+
+
 func test_falling_into_the_chasm_puts_humaid_back() -> void:
 	var s := _section()
 	var h: HumaidController = s.humaid()
@@ -321,6 +337,35 @@ func test_blueprints_are_visible_markers_until_sketched() -> void:
 	await wait_frames(2)
 	assert_null(s.get_node_or_null("World/BlueprintMarker_shelter"), "gone once sketched")
 	assert_true(Blueprints.known("shelter"))
+
+
+func test_sketch_prompt_hides_the_room_name_until_sketched() -> void:
+	# Kayed 2026-12-03 (design/gdd/dungeon-building.md R6): no spoilers, like the "?????" build menu.
+	var s := _section()
+	for k: String in ["maqha", "shelter", "pit", "store"]:
+		var it := s.get_node_or_null("World/Sketch_" + k) as Interactable
+		assert_not_null(it, k + " prompt")
+		if it:
+			assert_eq(it.prompt_text, "Sketch this room (room sketch: ?????)", k)
+			assert_false(it.prompt_text.contains(String(Blueprints.NAMES[k])), k + ": name hidden")
+
+
+func test_room_sketch_wording_replaces_blueprint_in_player_text() -> void:
+	# Kayed 2026-12-03: player-facing text says "room sketch"; code ids and save flags keep "blueprint".
+	var s := _section()
+	var label: Label3D = null
+	for c: Node in s.get_node("World/BlueprintMarker_maqha").get_children():
+		if c is Label3D:
+			label = c
+	assert_eq(label.text if label else "", "Room sketch")
+	assert_eq(s.build_mode.why_not("maqha"), "a room sketch not yet found")
+	s.build_mode.open_menu()
+	var menu_text: String = s.build_mode.menu_button("maqha").text
+	s.build_mode.close_menu()
+	assert_false(menu_text.to_lower().contains("blueprint"), menu_text)
+	s.sketch("maqha")
+	assert_eq(s.message_text(), "You sketch the room. Room sketch: Coffee house — build one with [B] → Rooms.")
+	assert_true(GameState.get_flag(&"blueprint_maqha", false), "save flag name unchanged")
 
 
 func test_the_bag_waits_for_travel_and_build_placement() -> void:

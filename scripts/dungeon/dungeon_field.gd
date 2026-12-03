@@ -358,13 +358,20 @@ func start_room_battle(encounter: EncounterDef) -> bool:
 	return true
 
 
-## Outclassed and struck first: no battle. The enemy is beaten, XP is earned, play goes on.
+## Outclassed and struck first: no battle. The enemy is beaten, XP and its full battle loot are
+## earned (loot through Inventory.give: bag first, overflow to the storeroom — Kayed 2026-12-03,
+## design/gdd/combat.md R11/F8), play goes on.
 func _rout(foe: FieldEnemy) -> void:
 	var xp: int = foe.encounter.total_xp() if foe.encounter else 0
+	var loot: Dictionary = foe.encounter.total_loot() if foe.encounter else {}
 	Progress.add_xp(xp)
+	var given: Dictionary = Inventory.give(loot)
 	WorldState.mark_defeated(scene_file_path, foe.enemy_id)
 	routed.emit(foe.enemy_id)
-	show_message("Routed! +%d XP" % xp)
+	var text: String = "Routed! +%d XP" % xp
+	if not (given["bag"] as Dictionary).is_empty() or not (given["stored"] as Dictionary).is_empty():
+		text += " · " + Inventory.given_text(given)
+	show_message(text)
 	foe.set_physics_process(false)
 	foe.set_target(null)
 	var tw := foe.create_tween()

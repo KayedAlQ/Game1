@@ -53,23 +53,23 @@ listed every place where the older docs and the code disagree. They changed noth
   battle attempt commit/rollback, pure battle engine with seeded RNG, field-enemy perception/strikes,
   render budget with all rooms built. See `docs/architecture/architecture-review-2026-12-02.md`.
 
-## E. Code changes Kayed decided (pending)
+## E. Code changes Kayed decided — all built 2026-12-03
 
 Decided 2026-12-03 (DECISIONS.md). The design docs already say so, marked "Decided 2026-12-03 — code change
 pending"; the code still does the old thing until Claude implements each one (test first).
 
-1. **Delves start in the morning only.** `CalendarRules` lets `dungeon` start in the afternoon too; make it
+1. ✅ Built 2026-12-03 — **Delves start in the morning only.** `CalendarRules` lets `dungeon` start in the afternoon too; make it
    morning only and update the refusal text ("Go in the morning or afternoon."). — `design/gdd/calendar.md`
-2. **A rout gives full loot.** A rout gives XP only; give the enemies' loot too, through `Inventory.give`
+2. ✅ Built 2026-12-03 — **A rout gives full loot.** A rout gives XP only; give the enemies' loot too, through `Inventory.give`
    (overflow to the storeroom) and say so in the message. — `design/gdd/combat.md` R11/F8,
    `design/gdd/inventory-salvage.md` R6
-3. **No Retry after a field loss.** Remove the field defeat panel's Retry; a loss always goes to game over and
-   "Wake at the start of the week". (Practice battle: unspecified.) — `design/gdd/combat.md` R8
-4. **Hide the room name in the "Sketch this room" prompt** until it is sketched, like the "?????" build
+3. ✅ Built 2026-12-03 — **No Retry after a field loss.** Remove the field defeat panel's Retry; a loss always goes to game over and
+   "Wake at the start of the week". (Retry stays only in the boot menu's practice battle, `scenes/battle/practice_battle.tscn`.) — `design/gdd/combat.md` R8
+4. ✅ Built 2026-12-03 — **Hide the room name in the "Sketch this room" prompt** until it is sketched, like the "?????" build
    menu (A1). — `design/gdd/dungeon-building.md` R6
-5. **Rename "blueprints" to "room sketches" in UI text** (build-menu reasons such as "a blueprint not yet
+5. ✅ Built 2026-12-03 — **Rename "blueprints" to "room sketches" in UI text** (build-menu reasons such as "a blueprint not yet
    found", the floating "Blueprint" label, the sketch prompt). "Blueprints" stays only for Al-Muhsin's town
    layout. Code identifiers and save flags (`blueprint_<kind>`) can keep their names. —
    `design/gdd/dungeon-building.md`
 6. ~~**Fix the M26 prologue "moon in 10 days"** to match day 45 (A8).~~ Done in 15ab6f4. — `docs/milestones/M26_prologue.md`
-7. **Ladders on braced rubble** (A4): a braced rubble cell becomes a valid ladder spot. — `design/gdd/dungeon-building.md`
+7. ✅ Built 2026-12-03 — **Ladders on braced rubble** (A4): a braced rubble cell becomes a valid ladder spot. — `design/gdd/dungeon-building.md`

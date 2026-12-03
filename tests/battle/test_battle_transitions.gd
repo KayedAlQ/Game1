@@ -8,9 +8,10 @@ func after_each() -> void:
 	InputMode.reset()
 
 
-func _make(auto: bool, party_override: Array[CharacterDef] = []) -> BattleController:
+func _make(auto: bool, party_override: Array[CharacterDef] = [], allow_retry: bool = false) -> BattleController:
 	var b := BATTLE.instantiate() as BattleController
 	b.auto_route = false
+	b.allow_retry = allow_retry
 	b.randomize_seed = false
 	b.rng_seed = 5
 	b.anim_speed = 12.0
@@ -102,7 +103,7 @@ func test_defeat_retry_runs_a_fresh_battle_and_reports_once() -> void:
 	weak.display_name = "Weak"
 	weak.max_hp = 1
 	weak.abilities = [load("res://data/abilities/strike.tres")]
-	var b := _make(true, [weak])
+	var b := _make(true, [weak], true) # Retry: dev/test scenes only
 	watch_signals(b)
 	assert_true(await _until(func() -> bool: return b.defeat_panel().visible), "defeat shown")
 	var first_engine: BattleEngine = b.engine()

@@ -46,6 +46,8 @@ func _build_world() -> void:
 	for id: StringName in WorldState.built_in(scene_file_path):
 		if DungeonLayout.placement_kind(String(id)) != "":
 			saved.append(String(id))
+	if WorldState.is_built(scene_file_path, L.BRACE):
+		layout.set_braced(L.BRACE) # before placements: a saved ladder may stand on the braced rubble
 	var placements: Array[String] = layout.apply_placements(saved)
 	_rails = DungeonKit.build(layout, world)
 	_add_brace(world)
@@ -124,8 +126,9 @@ func _add_brace(world: Node3D) -> void:
 	for s in [-1.0, 1.0]:
 		DungeonKit.box(frame, "Post", Vector3(2.7 * s, 1.4, 0), Vector3(0.3, 2.8, 0.3), DungeonKit.WOOD_COLOR, false, true)
 	DungeonKit.box(frame, "Lintel", Vector3(0, 2.9, 0), Vector3(5.8, 0.3, 0.4), DungeonKit.WOOD_COLOR, false, true)
-	_site(world, L.BRACE, "res://data/buildables/brace.tres", Vector3(13, -3, -29), frame, rubble,
+	var site := _site(world, L.BRACE, "res://data/buildables/brace.tres", Vector3(13, -3, -29), frame, rubble,
 		Vector3(0, 0.9, -2.0)) # the prompt stands on the lower-street side
+	site.built.connect(func(_id: StringName) -> void: layout.set_braced(L.BRACE)) # ladders may go on it now
 
 
 ## A placed structure (from build mode or the save). Doors also bring the safe room.
@@ -210,7 +213,8 @@ func _any_menu_open() -> bool:
 ## "Sketch this room": learn its blueprint (build one like it anywhere, through a wall door).
 ## A blueprint you can see from across the room (M08 playtest 4: "can't find the shelter
 ## blueprint" — the bare prompt only showed up when you were right next to it): a drafting stand
-## with a blue sheet, a soft blue glow and a floating "Blueprint" label.
+## with a blue sheet, a soft blue glow and a floating "Room sketch" label. The prompt hides the room's
+## name until it is sketched (Kayed 2026-12-03, design/gdd/dungeon-building.md R6).
 func _add_sketch(world: Node3D, kind: String, at: Vector3) -> void:
 	if Blueprints.known(kind):
 		return
@@ -234,7 +238,7 @@ func _add_sketch(world: Node3D, kind: String, at: Vector3) -> void:
 	glow.position = Vector3(0, 1.4, 0)
 	marker.add_child(glow)
 	var label := Label3D.new()
-	label.text = "Blueprint"
+	label.text = "Room sketch" # player text says "room sketch" (Kayed 2026-12-03)
 	label.font_size = 48
 	label.pixel_size = 0.006
 	label.outline_size = 14
@@ -245,13 +249,13 @@ func _add_sketch(world: Node3D, kind: String, at: Vector3) -> void:
 	var bob := label.create_tween().set_loops()
 	bob.tween_property(label, "position:y", 2.05, 0.9).set_trans(Tween.TRANS_SINE)
 	bob.tween_property(label, "position:y", 1.9, 0.9).set_trans(Tween.TRANS_SINE)
-	var it := _look(world, "Sketch_" + kind, at, "Sketch this room (blueprint: %s)" % Blueprints.NAMES[kind], "")
+	var it := _look(world, "Sketch_" + kind, at, "Sketch this room (room sketch: %s)" % BuildMode.MYSTERY, "") # name hidden until sketched
 	it.interacted.connect(func(_by: Node) -> void: sketch(kind, it))
 
 
 func sketch(kind: String, it: Node = null) -> void:
 	if Blueprints.learn(kind):
-		show_message("You sketch the room. Blueprint: %s — build one with [B] → Rooms." % Blueprints.NAMES[kind])
+		show_message("You sketch the room. Room sketch: %s — build one with [B] → Rooms." % Blueprints.NAMES[kind])
 	for n: Node in [it, get_node_or_null("World/BlueprintMarker_" + kind)]:
 		if n and is_instance_valid(n):
 			n.queue_free()

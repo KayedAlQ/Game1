@@ -48,6 +48,67 @@ func test_pit_bridge_rubble_ladder() -> void:
 	assert_eq(l.path_length(Vector2i(0, 1), Vector2i(0, 0), {&"l": true}), 1)
 
 
+# --- ladders on braced rubble (Kayed 2026-12-03, design/gdd/dungeon-building.md, A4) ------------
+
+## A low floor (h 0) with rubble on cell (0,0) and a high ledge (h 3) on cell (1,0).
+func _rubble_by_a_wall() -> DungeonLayout:
+	var l := DungeonLayout.new()
+	l.add_floor(0, 0, 2, 2, 0.0)
+	l.add_floor(2, 0, 4, 2, 3.0)
+	l.add_rubble(&"r", 0, 0, 2, 2)
+	return l
+
+
+func _ladder_ids(l: DungeonLayout) -> Array[String]:
+	var out: Array[String] = []
+	for sp: Dictionary in l.ladder_spots():
+		out.append(sp["id"])
+	return out
+
+
+func test_unbraced_rubble_cannot_take_a_ladder() -> void:
+	var l := _rubble_by_a_wall()
+	var id: String = DungeonLayout.placement_id("ladder", Vector2i(0, 0), Vector2i(1, 0))
+	assert_eq(l.canonical_placement(id), "")
+	assert_false(l.can_place(id))
+	assert_does_not_have(_ladder_ids(l), id)
+	assert_eq(l.apply_placements([id]), [] as Array[String])
+
+
+func test_braced_rubble_is_a_valid_ladder_spot_with_a_stable_id() -> void:
+	var l := _rubble_by_a_wall()
+	var id: String = "ladder@0,0>1,0"
+	assert_does_not_have(_ladder_ids(l), id, "fills the spot cache before bracing")
+	l.set_braced(&"r")
+	assert_true(l.is_braced(&"r"))
+	assert_eq(l.canonical_placement(id), id, "same id shape as any ladder")
+	assert_true(l.can_place(id))
+	assert_has(_ladder_ids(l), id, "the spot cache is refreshed by bracing")
+	assert_eq(l.apply_placements([id]), [id] as Array[String])
+	assert_eq(l.path_length(Vector2i(0, 0), Vector2i(1, 0), {&"r": true, StringName(id): true}), 1, "climbable")
+	var mid: Vector3 = l.spot_anchor("ladder", {"bottom": Vector2i(0, 0), "top": Vector2i(1, 0)})
+	assert_true(mid.is_finite(), "the ghost has a place to stand")
+
+
+func test_bracing_an_unknown_id_changes_nothing() -> void:
+	var l := _rubble_by_a_wall()
+	l.set_braced(&"nope")
+	assert_false(l.is_braced(&"nope"))
+	assert_eq(l.canonical_placement("ladder@0,0>1,0"), "")
+
+
+func test_braced_rubble_by_a_higher_ledge_takes_a_ladder_either_way_round() -> void:
+	# A rubble cell can be either end; a high rubble cell over a low floor works too.
+	var l := DungeonLayout.new()
+	l.add_floor(0, 0, 2, 2, 0.0)
+	l.add_floor(2, 0, 4, 2, 3.0)
+	l.add_rubble(&"top", 2, 0, 4, 2)
+	var id: String = "ladder@0,0>1,0"
+	assert_eq(l.canonical_placement(id), "", "rubble at the top, unbraced")
+	l.set_braced(&"top")
+	assert_eq(l.canonical_placement(id), id, "braced")
+
+
 # --- section A design ---------------------------------------------------------------------
 
 func _c(p: Vector3) -> Vector2i:

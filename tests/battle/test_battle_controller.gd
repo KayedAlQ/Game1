@@ -121,12 +121,13 @@ const DATE_CAKE := preload("res://data/abilities/date_cake.tres")
 
 
 ## Starts a field battle with `cakes` in the bag and eats one for real on the first party turn.
-func _field_battle_eating_a_cake(cakes: int) -> BattleController:
+func _field_battle_eating_a_cake(cakes: int, allow_retry: bool = false) -> BattleController:
 	GameState.reset()
 	Inventory.remove("date_cake", Inventory.count("date_cake"))
 	Inventory.add("date_cake", cakes)
 	var b := _make()
 	b.carry_vitals = true
+	b.allow_retry = allow_retry
 	add_child(b)
 	for i in 400:
 		if b.get("_phase") == BattleController.Phase.MENU:
@@ -180,7 +181,8 @@ func test_full_stack_loot_goes_to_the_storeroom_and_the_panel_says_so() -> void:
 
 
 func test_defeat_and_retry_roll_the_attempt_back() -> void:
-	var b := await _field_battle_eating_a_cake(2)
+	# Retry is a dev/test-scene feature (allow_retry); a lost attempt still spends nothing.
+	var b := await _field_battle_eating_a_cake(2, true)
 	b.call("_enter_end", &"defeat")
 	assert_eq(Inventory.count("date_cake"), 2, "a lost attempt spends nothing")
 	b.retry_button().pressed.emit()
@@ -191,3 +193,63 @@ func test_defeat_and_retry_roll_the_attempt_back() -> void:
 	assert_eq(Progress.xp(), 0, "no XP for a defeat")
 	b.free()
 	GameState.reset()
+
+
+# --- No Retry after a field loss (Kayed 2026-12-03, design/gdd/combat.md R8) ----------------
+
+func _defeat_buttons(b: BattleController) -> PackedStringArray:
+	var out: PackedStringArray = []
+	for c: Node in b.defeat_panel().get_child(0).get_children():
+		if c is Button:
+			out.append((c as Button).text)
+	return out
+
+
+func test_a_battle_offers_no_retry_unless_the_scene_allows_it() -> void:
+	var b := _make()
+	add_child_autofree(b)
+	await get_tree().process_frame
+	b.call("_enter_end", &"defeat")
+	assert_null(b.retry_button(), "no Retry by default")
+	assert_eq(_defeat_buttons(b), PackedStringArray(["Continue"]))
+
+
+func test_a_field_battle_never_offers_retry_and_a_loss_goes_to_game_over() -> void:
+	GameState.reset()
+	SceneRouter.navigate = false
+	SceneRouter.clear_handoff()
+	Calendar.take_game_over_reason()
+	var token: int = SceneRouter.start_battle(load("res://data/encounters/crawlers_two.tres"), &"normal",
+		&"crawler_a", "res://scenes/dungeon/test_room.tscn", Vector3.ZERO, 0.0)
+	assert_ne(token, 0)
+	var b := _make()
+	b.allow_retry = true # even a scene flagged for Retry: a real field battle never offers it
+	add_child_autofree(b)
+	await get_tree().process_frame
+	b.call("_enter_end", &"defeat")
+	assert_null(b.retry_button(), "no Retry after a field loss")
+	assert_eq(_defeat_buttons(b), PackedStringArray(["Continue"]))
+	b.continue_button().pressed.emit()
+	assert_eq(Calendar.take_game_over_reason(), &"defeat", "the loss goes the defeat/rewind path")
+	assert_eq(SceneRouter.last_destination(), SceneRouter.GAME_OVER_SCENE)
+	SceneRouter.navigate = true
+	SceneRouter.clear_handoff()
+	GameState.reset()
+
+
+func test_the_practice_battle_scene_keeps_retry() -> void:
+	var b: BattleController = (load("res://scenes/battle/practice_battle.tscn") as PackedScene).instantiate()
+	b.auto_route = false
+	b.randomize_seed = false
+	b.anim_speed = 12.0
+	add_child_autofree(b)
+	await get_tree().process_frame
+	assert_true(b.allow_retry)
+	b.call("_enter_end", &"defeat")
+	assert_not_null(b.retry_button())
+	assert_true(b.retry_button().visible)
+
+
+func test_the_boot_menu_practice_battle_uses_the_practice_scene() -> void:
+	var consts: Dictionary = (load("res://scripts/main/boot.gd") as GDScript).get_script_constant_map()
+	assert_eq(consts.get("BATTLE_SCENE", ""), "res://scenes/battle/practice_battle.tscn")

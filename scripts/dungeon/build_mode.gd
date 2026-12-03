@@ -74,7 +74,7 @@ func has_safe_room() -> bool:
 func why_not(kind: String) -> String:
 	if DungeonLayout.is_room_kind(kind):
 		if not Blueprints.known(kind):
-			return "a blueprint not yet found"
+			return "a room sketch not yet found"
 		if has_room(kind):
 			return "already built in this area"
 	return ""
