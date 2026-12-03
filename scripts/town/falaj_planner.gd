@@ -25,6 +25,13 @@ var _mode_token: int = 0
 var _camera: Camera3D
 var _previous_camera: Camera3D
 var _height: float = 24.0
+## Where the camera looks. Keys/stick: it follows the cursor. Mouse: it stays put (so the ground never
+## slides under a still mouse — M11 self-playtest) and pans when the mouse nears a screen edge.
+var _view: Vector3
+var _follow: bool = true
+var _mouse: Vector2 = Vector2(-1, -1) ## the last pointer position the planner was told about
+const EDGE_PX: float = 28.0
+const EDGE_PAN: float = 14.0 ## m/s
 var _cursor_node: Node3D
 var _ghost: Node3D
 var _path: Array[Vector2i] = []
@@ -74,6 +81,9 @@ func open() -> void:
 	_open = true
 	_undo.clear()
 	_previous_camera = get_viewport().get_camera_3d()
+	_follow = true
+	_mouse = Vector2(-1, -1)
+	_view = FalajGrid.cell_center(district, cursor)
 	_place_camera(true)
 	_camera.current = true
 	_cursor_node.visible = true
@@ -212,9 +222,12 @@ func open_piece_menu() -> void:
 		var key: String = claimed[id]
 		var pl: Dictionary = st["town"]["plans"][key]
 		title = "Planned: " + TownRules.job_name(pl)
+		var straight: bool = FalajGrid.kind_of({"k": "s", "o": int(pl["falaj"]["cells"][id]["o"])}) == "straight"
 		for k: Array in [["s", "Plain channel"], ["g", "Sluice gate"], ["c", "Cistern"]]:
 			var kk: String = k[0]
-			items.append({"text": k[1], "cb": func() -> void: _after(FalajRules.set_kind(st, key, id, kk), "Changed.")})
+			var no_gate: bool = kk == "g" and not straight
+			items.append({"text": k[1] + (" — only on a straight run" if no_gate else ""), "disabled": no_gate,
+				"cb": func() -> void: _after(FalajRules.set_kind(st, key, id, kk), "Changed.")})
 		if not key in st["town"]["queue"]:
 			items.append({"text": "Give Hamdan the word…", "cb": func() -> void:
 				menu.close()
@@ -272,7 +285,9 @@ func _unhandled_input(event: InputEvent) -> void:
 		close()
 		return
 	if event is InputEventMouseMotion:
-		var c: Vector2i = _cell_under_mouse((event as InputEventMouseMotion).position)
+		_follow = false # the mouse aims; the camera holds still
+		_mouse = (event as InputEventMouseMotion).position
+		var c: Vector2i = _cell_under_mouse(_mouse)
 		if FalajGrid.in_grid(district, c):
 			set_cursor(c)
 		return
@@ -297,12 +312,15 @@ func _unhandled_input(event: InputEvent) -> void:
 		if d != Vector2i.ZERO:
 			get_viewport().set_input_as_handled()
 			_repeat = STEP_REPEAT * 2.0
+			_follow = true
 			set_cursor(cursor + d)
 
 
 func _process(delta: float) -> void:
 	if not _open:
 		return
+	if not _follow and not (menu and menu.is_open()):
+		_edge_pan(delta)
 	_place_camera(false, delta)
 	if menu and menu.is_open():
 		return
@@ -313,7 +331,32 @@ func _process(delta: float) -> void:
 	_repeat -= delta
 	if _repeat <= 0.0:
 		_repeat = STEP_REPEAT
+		_follow = true
 		set_cursor(cursor + held)
+
+
+## Mouse mode: pan when the pointer is near an edge, and keep the cursor on the cell under it.
+func _edge_pan(delta: float) -> void:
+	var m: Vector2 = _mouse
+	if m.x < 0.0:
+		return
+	var size: Vector2 = get_viewport().get_visible_rect().size
+	var pan: Vector3 = Vector3.ZERO
+	if m.x < EDGE_PX:
+		pan.x -= 1.0
+	elif m.x > size.x - EDGE_PX:
+		pan.x += 1.0
+	if m.y < EDGE_PX:
+		pan.z -= 1.0
+	elif m.y > size.y - EDGE_PX:
+		pan.z += 1.0
+	if pan == Vector3.ZERO:
+		return
+	_view += pan.normalized() * EDGE_PAN * delta
+	_place_camera(true)
+	var c: Vector2i = _cell_under_mouse(m)
+	if FalajGrid.in_grid(district, c):
+		set_cursor(c)
 
 
 ## Up the screen = up the quarter (+j).
@@ -355,7 +398,9 @@ func _cell_under_mouse(screen: Vector2) -> Vector2i:
 # --- view ---------------------------------------------------------------------------------------------
 
 func _place_camera(snap: bool, delta: float = 0.0) -> void:
-	var target: Vector3 = FalajGrid.cell_center(district, cursor)
+	if _follow:
+		_view = FalajGrid.cell_center(district, cursor)
+	var target: Vector3 = _view
 	var want: Vector3 = target + Vector3(0, _height, _height * 0.45)
 	_camera.global_position = want if snap else _camera.global_position.lerp(want, clampf(delta * 6.0, 0.0, 1.0))
 	_camera.look_at(_camera.global_position + (target - want).normalized(), Vector3.UP)
@@ -371,7 +416,7 @@ func _draw_ghost() -> void:
 	for c in _ghost.get_children():
 		c.queue_free()
 	for c: Vector2i in _path:
-		_box(_ghost, "GhostCell", FalajGrid.cell_center(district, c) + Vector3(0, 0.2, 0), Vector3(1.4, 0.06, 1.4), 6)
+		_box(_ghost, "GhostCell", FalajGrid.cell_center(district, c) + Vector3(0, 0.22, 0), Vector3(1.3, 0.08, 1.3), CURSOR_COLOR)
 
 
 func _build_hud() -> void:
@@ -379,7 +424,7 @@ func _build_hud() -> void:
 	_hud.layer = 40
 	add_child(_hud)
 	var panel := PanelContainer.new()
-	panel.position = Vector2(16, 16)
+	panel.position = Vector2(16, 150) # below the F3 debug readout (base 1920×1080 coordinates)
 	panel.custom_minimum_size = Vector2(560, 0)
 	_hud.add_child(panel)
 	var box := VBoxContainer.new()

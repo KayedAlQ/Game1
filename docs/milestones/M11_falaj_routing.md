@@ -70,3 +70,18 @@ chalk (no "ghost water" yet); removing finished channel works per stretch (betwe
 4. Sleep / delve and come back: when a job finishes, water runs and the houses beside it turn **wet**.
 5. Leave one building dry on purpose; close a gate and see what dries up.
 6. **Most important:** is routing water fun and relaxing, or fiddly? Be brutal — we change it now if needed.
+
+## Self-playtest (Claude, 2026-12-03, real input events under Xvfb)
+Walked to Hamdan's board, opened the planner with the action button, dragged a channel with the mouse,
+branched with Space + D, put a gate on with B, filled crates, gave the word, slept 7 nights: Hamdan dug
+both jobs one after the other (slow in September: morning shifts only), water ran, the elder's house
+turned "Watered", the head showed "1 of 6", closing the gate worked. Fixed what it found:
+- Mouse aiming drifted: the planner camera chased the cursor, so the ground slid under a still pointer.
+  Now the mouse aims with the camera held still and pans at the screen edges; keys/stick still follow.
+- Humaid's "[Space] Hamdan's planning board" prompt stayed over the planner → Humaid is frozen and his
+  prompts hidden while planning.
+- The planner info box sat under the F3 debug readout → moved down.
+- The dragged path was cream on the cream street → bright brass.
+- "Sluice gate" was offered on cells where it can't go → greyed out with "only on a straight run".
+Tests: `test_with_the_mouse_the_ground_never_slides_under_a_still_pointer`, `test_humaid_stands_still…`,
+`test_the_gate_choice_is_greyed_out…`. 482 tests.

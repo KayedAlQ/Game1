@@ -129,3 +129,47 @@ func test_the_crate_in_the_world_opens_the_crate_menu() -> void:
 	assert_true(town.menu.press("Give the word"))
 	assert_true(GameState.data["town"]["works"].has(r["key"]))
 	town.menu.close()
+
+
+# --- self-playtest fixes (M11) ---------------------------------------------------------------------
+
+func _motion_to(cell: Vector2i) -> Vector2:
+	var cam: Camera3D = planner.get_node("PlannerCamera")
+	return cam.unproject_position(FalajGrid.cell_center(planner.district, cell))
+
+
+func _move_mouse(screen: Vector2) -> void:
+	var e := InputEventMouseMotion.new()
+	e.position = screen
+	planner._unhandled_input(e)
+
+
+func test_with_the_mouse_the_ground_never_slides_under_a_still_pointer() -> void:
+	town.open_planner()
+	await wait_frames(5)
+	var at: Vector2 = _motion_to(Vector2i(7, 30))
+	_move_mouse(at)
+	assert_eq(planner.cursor, Vector2i(7, 30))
+	await wait_frames(30) # the old camera chased the cursor here
+	_move_mouse(at) # the same pointer position
+	assert_eq(planner.cursor, Vector2i(7, 30), "still the same cell: the camera held still")
+
+
+func test_humaid_stands_still_and_his_prompts_hide_in_the_planner() -> void:
+	var h: HumaidController = town.get_node("%Humaid")
+	town.open_planner()
+	assert_false(h.input_enabled)
+	assert_null(h.focused_interactable())
+	planner.close()
+	assert_true(h.input_enabled)
+
+
+func test_the_gate_choice_is_greyed_out_where_a_gate_cant_go() -> void:
+	town.open_planner()
+	_drag(Vector2i(7, 37), Vector2i(7, 32))
+	planner.set_cursor(Vector2i(7, 32)) # the dead end
+	planner.open_piece_menu()
+	var gate: Button = town.menu.buttons().filter(func(b: Button) -> bool: return b.text.begins_with("Sluice gate"))[0]
+	assert_true(gate.disabled)
+	assert_string_contains(gate.text, "only on a straight run")
+	town.menu.close()

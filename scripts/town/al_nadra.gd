@@ -66,6 +66,7 @@ func _ready() -> void:
 	planner.setup(_district, menu)
 	add_child(planner)
 	planner.changed.connect(func() -> void: _after_action(""))
+	planner.closed.connect(func() -> void: (%Humaid as HumaidController).input_enabled = true)
 	planner.word_requested.connect(func(key: String) -> void: _helper_page(key, []))
 	EventBus.before_save.connect(_on_before_save)
 	EventBus.state_loaded.connect(_on_state_loaded)
@@ -471,8 +472,9 @@ func water_state(plot_id: String, solve: Dictionary = {}) -> String:
 	return "full" if solve["full"].has(plot_id) else "dry"
 
 
-## Opens Hamdan's planner (from his planning board).
+## Opens Hamdan's planner (from his planning board). Humaid stands still and his prompts hide.
 func open_planner() -> void:
+	(%Humaid as HumaidController).input_enabled = false
 	planner.open()
 
 
