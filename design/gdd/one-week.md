@@ -19,8 +19,25 @@ first draft.
 - Chapter 1's moon stays on **day 45** (15 Oct).
 - A new list of **required code changes** collects everything the decisions change in built code.
 
+**Kayed's answers, later on 2026-12-03** (DECISIONS rows "Bonds & rewind", "Daily flow details", and the
+town rows "Humaid on site", "Build times", "Helpers"):
+
+- **Summer afternoons** offer the free acts, **indoor afternoon tasks** (e.g. crafting, sorting finds
+  with Obaid) and a **"rest until evening"** skip (N3, P11).
+- **Retry stays only in dev/test battle scenes**, never in the real game (N6, C2).
+- **On waking:** a **short one-line reminder** of what's open, then a corner hint, plus small markers
+  on usable places (N2, §2a).
+- **No site help in the evening** — the builders have gone home (N4, §2c).
+- **"Finished while you were away"** notice after the haul summary when something finished during a
+  delve (N8).
+- **Organising is free** (planning, filling crates, giving the word) — already folded in (N1).
+- **Build numbers** come from `town-district.md` (work points: small 4, medium 8, large 12; builder 2 per
+  shift, helper or Humaid 1; summer = morning shift only), and the majlis is **house-sized, 8 work
+  points** (`majlis-bonds.md`). F8 and the sample week now use these numbers (answers N5).
+- **Status:** approved by Kayed; the questions still open are listed at the end.
+
 ---
-**Status**: Draft — needs Kayed's approval (revised 2026-12-03 with Kayed's decisions)
+**Status**: Approved by Kayed 2026-12-03 (remaining open questions listed)
 **Milestone**: M14 (`docs/milestones/M14_one_week.md`)
 **Author**: Claude (lead developer) for Kayed (creative director)
 **Date**: 2026-12-03
@@ -139,7 +156,7 @@ menu on waking; the player walks to the Well, a building site, the district boar
 | State | Entered when | What the player can do | Leaves to |
 |---|---|---|---|
 | **Morning in town** | Morning slot starts in town (after waking) | Walk to: the **Well** (delve), a **building site** (help for a slot), the **district view** (place plans, assign builders, house residents), **home** (rest). A small reminder shows the options (§2a). | In the Well / Town work / Rest |
-| **Afternoon in town** | Afternoon slot starts in town (morning was town work or rest) | Town work (summer: outdoor refused, S6), indoor tasks, rest. **The Well is closed** (S2): refused with the delve-morning text (§7, C1). | Town work / Rest |
+| **Afternoon in town** | Afternoon slot starts in town (morning was town work or rest) | Town work (summer: outdoor refused, S6), **indoor afternoon tasks**, free acts, or **"rest until evening"** (P11, decided). **The Well is closed** (S2): refused with the delve-morning text (§7, C1). | Town work / Evening in town |
 | **In the Well** | Party goes down the Well (morning only) | Explore, fight, salvage, build, shelter lost people, short rests (built systems) | Haul summary (on climb out / "Go back to town") |
 | **Haul summary** | Return from the Well (S2) | Read what the delve brought home; one button to continue | Evening in town |
 | **Town work** | A slot-costing town task is done (e.g. helping on a site) | Each finished task spends 1 slot (S3) | Next slot's state |
@@ -147,12 +164,14 @@ menu on waking; the player walks to the Well, a building site, the district boar
 | **Night** | Evening slot spent, or the player goes home to sleep | **Day summary**, then sleep; on day 7 the **week summary** follows the day summary (S5) | Next morning (Morning in town) |
 | **Game over** | Missed moon or field defeat (S10) — **no Retry** | Existing game-over scene (`calendar.md`): rewind to week start / menu | Rewind to week start / menu |
 
-**2a. The options reminder** `[Proposal — Kayed to decide: exact form]`. On entering Morning, Afternoon
-and Evening in town, a small, non-blocking line appears at the top of the screen for a few seconds and
-then stays as a faint corner hint, e.g. *"Morning — the Well · building sites · district · home"*;
-*"Afternoon (too hot to build) — district · home"*; *"Evening — the majlis · one town task · home"*. Only
-options that `Calendar.can_do` currently allows are listed. Places in the world (the Well, active sites,
-the majlis door) carry a small marker while usable.
+**2a. The options reminder** (decided, Kayed 2026-12-03 "Daily flow details"; answers N2). **On waking**,
+a **short one-line reminder** of what's open appears at the top of the screen for a few seconds, then
+stays as a **faint corner hint**; **small markers** sit on usable places in the world (the Well, active
+sites, the majlis door) while usable. E.g. *"Morning — the Well · building sites · district · home"*.
+Only options that `Calendar.can_do` currently allows are listed. `[Proposal — Kayed to decide]` (N9): on
+entering the Afternoon and the Evening the corner hint simply updates (*"Afternoon (too hot to build) —
+indoor tasks · district · rest until evening"*; *"Evening — the majlis · one town task · home"*) without
+showing the one-line reminder again.
 
 **2b. Which town acts cost a slot** `[Proposal — Kayed to decide]`. Kayed: plans are free; Humaid
 "assigns the work and goes"; he "can also help for a slot" (DECISIONS 2026-12-03).
@@ -160,17 +179,20 @@ the majlis door) carry a small marker while usable.
   crate; giving the word / assigning a builder or helpers (organising is free: Kayed 2026-12-03 "Humaid on
   site"); housing a resident and giving them a job; dragging a falaj path plan; replacing a
   building (the refund is town-district's rule). These can be done at any slot when Humaid is in town.
-- **1 slot:** Humaid helping on a building or falaj site; crafting (M20); a request/wish errand that the
-  checklist marks as taking time (`residents-seal.md`).
+- **1 slot:** Humaid helping on a building or falaj site (morning or non-summer afternoon only); an
+  **indoor afternoon task** such as crafting (M20) or sorting finds with Obaid (Kayed 2026-12-03); a
+  request/wish errand that the checklist marks as taking time (`residents-seal.md`).
 - Outdoor 1-slot tasks are refused on summer afternoons (S6); in the evening, one 1-slot task may be
-  done instead of the majlis (S4).
+  done instead of the majlis (S4) — but **not site help**: the builders have gone home (§2c).
 
 **2c. Builders work without Humaid.** Assigned builders and helpers work through the working slots
 (morning and afternoon; not summer afternoons, S6) whether Humaid is in town, in the Well or resting
 (DECISIONS 2026-12-03: "assigns the work and goes"). Their progress is the construction system's state
-(`town-district.md`); the day loop only shows it in the summaries. Whether builders work evenings:
-`[Proposal — Kayed to decide]` no (evenings belong to people). When a building finishes, the next
-summary says so and, if it happens while Humaid is in town, a short notice shows.
+(`town-district.md`); the day loop only shows it in the summaries. **Builders don't work evenings, and
+there is no site help in the evening** — "The builders have gone home." (decided, Kayed 2026-12-03 "Daily
+flow details"; answers N4). When a building finishes, the next summary says so; if it happens while
+Humaid is in town, a short notice shows; if it happens while he is in the Well, a **"finished while you
+were away"** notice follows the haul summary (decided, Kayed 2026-12-03; answers N8).
 
 - Down the Well uses the existing courtyard Well interaction and `Calendar.can_do(&"dungeon")`
   (calendar, "The Well in the real game").
@@ -179,7 +201,9 @@ summary says so and, if it happens while Humaid is in town, a short notice shows
   district view), bond changes (word + number, `majlis-bonds.md`), the moon countdown.
 - **Haul summary contents:** `[Proposal — Kayed to decide]` — materials gained (bag + storeroom, F3),
   including **loot from routs** (S20); people brought home (S14); battles won and routs; structures
-  built below. The checklist only says "a haul summary".
+  built below. The checklist only says "a haul summary". **After it** (decided, N8): a short **"finished
+  while you were away"** notice listing town buildings and falaj jobs finished during the delve (only
+  when there are any), then the evening.
 - **Week summary contents (day 7):** see P7 (decided) and F5.
 
 ### 3. Integration proposals (the sources are silent or ambiguous)
@@ -191,7 +215,9 @@ Option B — the town is the menu**, with a small reminder of the options (§2, 
 - Option B: no blocking menu; a one-line prompt ("Morning. The Well, the district, or rest?") and the player
   walks to the Well, a plot or home. The "menu" is the town itself. **← chosen**
 
-**P2. What "Rest" in the morning/afternoon does.** `[Proposal — Kayed to decide]` Today `Calendar.sleep`
+**P2. What "Rest" in the morning/afternoon does.** **Partly decided (Kayed 2026-12-03):** in the
+afternoon, **"rest until evening"** passes the afternoon and goes straight to the evening (P11). For the
+morning it is still `[Proposal — Kayed to decide]`. Today `Calendar.sleep`
 from any slot skips the rest of the day (calendar Open Question). This matters more now: summer
 afternoons after a town morning have no delve and no outdoor work (S2, S6).
 - Option A: **Rest = pass one slot** at home (no work, no long rest). Sleeping to the next morning only from
@@ -204,9 +230,11 @@ Option A — the evening offers the majlis or one town task** (current code, no 
   cost. **← chosen**
 - Option B: evenings are majlis only (or rest), matching the GDD wording; change `CalendarRules.ALLOWED`.
 
-**P4. Which town tasks are indoor.** Week 1 is summer (S6), so afternoon work must be indoor. `[Proposal —
-Kayed to decide]` Now that planning and assigning are free (§2b), this question is only about slot-costing
-tasks.
+**P4. Which town tasks are indoor.** Week 1 is summer (S6), so afternoon work must be indoor. **Partly
+decided (Kayed 2026-12-03):** there are **indoor afternoon tasks**, e.g. crafting and sorting finds with
+Obaid. Still `[Proposal — Kayed to decide]` (N10): which of them exist in M14, before crafting (M20) and
+before Obaid arrives in Chapter 1. Now that planning and assigning are free (§2b), this question is only
+about slot-costing tasks.
 - Option A: helping on a building or falaj site = `town_outdoor`; crafting (M20) and timed wish errands
   that happen inside = `town_indoor`. Summer afternoons then mean: free planning acts, rest, or an indoor
   task.
@@ -256,37 +284,42 @@ M14/M18; the later rests decision (S7) already defines it. `[Proposal — Kayed 
 calendar's refusal text and "Sleep". (Restates `Calendar.can_do`; not a new rule.)
 
 **P11. Summer afternoons after a town morning.** *(New, raised by morning-only delves + no summer
-afternoon work.)* `[Proposal — Kayed to decide]` In week 1 a town morning is followed by an afternoon with
-no delve and no outdoor work. Option A (recommended): the reminder offers the free planning acts, any
-indoor task (P4) and "Rest until evening" (passes the slot, P2 A) — the afternoon is short by design.
-Option B: on summer afternoons with nothing allowed but rest, the loop offers to skip straight to the
-evening.
+afternoon work.)* **Decided (Kayed, 2026-12-03 "Bonds & rewind"; answers N3):** a summer afternoon offers
+the **free acts**, **indoor afternoon tasks** (e.g. crafting, sorting finds with Obaid; 1 slot,
+`town_indoor`) and a **"rest until evening"** skip that passes the afternoon slot and goes straight to the
+evening (no long rest, no day change). The afternoon is short by design.
+- Option A (chosen, with Kayed's indoor-task examples): the reminder offers the free planning acts, any
+  indoor task (P4) and "Rest until evening".
+- Option B: on summer afternoons with nothing allowed but rest, the loop offers to skip straight to the
+  evening.
 
 ### 4. Sample week — the playtest script (week 1, 1–7 September, summer)
 
 Party: Humaid + 2 of Mahra / Kayed / George (`dungeon-building.md` R10). Majlis characters: Mahra and Umm
 Saif (M13 test conversations). Builder: Ustad Juma, the mason (in town from day 1, S21). Slots marked ☀ are summer
 afternoons: no outdoor work, **builders do not work** (S6). Delves start in the morning only (S2). Build times
-and costs are **illustrative** — they follow `town-district.md`'s rules. Reading "house ~2 days" as 4 working
-slots (F8, N5), a house takes the mason 4 summer mornings alone, or 3 with Humaid helping once. This is a
+and costs are **illustrative** — they follow `town-district.md`'s rules: a house (and the majlis) is medium,
+**8 work points**; Ustad Juma does 2 per shift, a helper or Humaid 1; summer = the morning shift only (F8).
+So a house takes the mason **4 summer mornings alone**, or 3 with Humaid helping once and a neighbour helping
+two mornings. The helping neighbour is a day-1 resident who has no job yet (so nothing is paused). This is a
 **script for the autoplay and for a guided playtest**, not a rule; Kayed is free to play the
 week his own way (M14 "How Kayed tests this", step 1).
 
 | Day | Morning | Afternoon ☀ | Evening | Night | What it proves |
 |---|---|---|---|---|---|
 | 1 (1 Sep) | Wake; reminder line. Down the Well: section A, salvage piles, meet Khalfan (no shelter yet) | (in the Well) build a safe-room door + a short rest; climb out | Haul summary → majlis is **in ruins** (refused) → free acts in the district view: **place the plan "Rebuild the majlis"**, fill its site crate (from the bag, then "fill from storeroom"), give Ustad Juma the word → rest | **Day summary** (materials, plan placed, "starts tomorrow") → sleep | town is the menu; morning delve; same-evening return; plans free; ruined majlis |
-| 2 | Mason **starts the majlis** (its full site crate is used up); Humaid **helps on the site** (1 slot) | Builders stop (summer). Humaid tries the Well → refused "morning only" (C1); free acts in the district view (reads the checklist), then rest (P2, P11) | Majlis still in ruins; builders have gone home (§2c) → rest | Day summary: "Majlis — 2 of 4 work" → sleep | crate used up at start; helping costs a slot; summer slowdown; no afternoon delve |
-| 3 | Down the Well: pit chest + coffee (daily, S13); **rout** a weak enemy (full loot, S20). Mason works the majlis alone | (in the Well) climb out | Haul summary (rout loot listed) → **one town task**: a neighbour's wish errand from the checklist (1 slot) | Day summary: "Majlis — 3 of 4", checklist item done → sleep | builders work while Humaid delves; rout loot; evening = one town task |
-| 4 | Down the Well: build a shelter; Khalfan moves in; salvage piles empty (taken this week, S12). Mason **finishes the majlis** | (in the Well) climb out | Haul summary → "finished while you were away: the majlis" → Khalfan comes home (S14) → free acts: house him in a spare home, give him a job; place a plan for a new house → majlis open: first sitting, **Mahra** | Day summary (majlis built, resident housed, seal change, Mahra's word + number) → sleep | lost person → resident; home + job; majlis opens |
-| 5 | New house: its site crate is not full → **plan waits**; Humaid removes an unused shed (instant, half to the storeroom), presses "fill from storeroom", the crate is full and the house starts; Humaid helps (1 slot) | Builders stop. Rest / indoor task | Majlis: **Umm Saif** | Day summary: "House — 2 of 4" → sleep | plan waits while its crate isn't full; remove = half refund |
-| 6 | Down the Well: fight respawned enemies (S7). Mason works the house alone | (in the Well) climb out | Haul summary → **one town task**: Mahra's wish errand (1 slot) → wish done, Mahra's bond rises; free acts: drag a **falaj path plan**, assign Hamdan | Day summary: house 3 of 4, wish done, falaj planned → sleep | respawn after long rest; wish → bond; falaj planned like a building |
-| 7 | Mason **finishes the house**; Hamdan starts digging the falaj and Humaid helps (1 slot) | Builders stop. Rest | Majlis: **Mahra** | **Day summary → week summary** (week's materials, majlis + house built, falaj started, Khalfan housed, seal and bonds over the week, checklist items done) → sleep | week summary on day 7 only |
+| 2 | Mason **starts the majlis** (its full site crate is used up) with a jobless neighbour helping; Humaid **helps on the site** (1 slot) → 2 + 1 + 1 = 4 | Builders stop (summer). Humaid tries the Well → refused "morning only" (C1); free acts in the district view (reads the checklist), then **"rest until evening"** (P11) | Majlis still in ruins; site help refused, builders have gone home (§2c) → rest | Day summary: "Majlis — 4 of 8 work" → sleep | crate used up at start; helping costs a slot; summer slowdown; no afternoon delve; rest-until-evening skip |
+| 3 | Down the Well: pit chest + coffee (daily, S13); **rout** a weak enemy (full loot, S20). Mason and the neighbour work the majlis (+3) | (in the Well) climb out | Haul summary (rout loot listed) → **one town task**: a neighbour's wish errand from the checklist (1 slot) | Day summary: "Majlis — 7 of 8", checklist item ticked (announced at once and listed here) → sleep | builders work while Humaid delves; rout loot; evening = one town task |
+| 4 | Down the Well: build a shelter; Khalfan moves in; salvage piles empty (taken this week, S12). Mason **finishes the majlis** (+2 → 9 ≥ 8) | (in the Well) climb out | Haul summary → **"finished while you were away: the majlis"** (N8) → Khalfan comes home (S14) → free acts: house him in a spare home, give him a job; place a plan for a new house → majlis open: first sitting, **Mahra** | Day summary (majlis built, "Rebuild the majlis" ticked, resident housed, seal change, Mahra's word + number) → sleep | lost person → resident; home + job; majlis opens |
+| 5 | New house: its site crate is not full → **plan waits**; Humaid removes an unused shed (instant, half to the storeroom), presses "fill from storeroom", the crate is full and the house starts with the neighbour helping; Humaid helps (1 slot) → 4 | Builders stop. An **indoor afternoon task** (e.g. sorting the week's finds, 1 slot) or rest until evening | Majlis: **Umm Saif** | Day summary: "House — 4 of 8" → sleep | plan waits while its crate isn't full; remove = half refund; indoor afternoon |
+| 6 | Down the Well: fight respawned enemies (S7). Mason and the neighbour work the house (+3) | (in the Well) climb out | Haul summary → **one town task**: Mahra's wish errand (1 slot) → wish done, Mahra's bond rises; free acts: drag a **falaj path plan**, assign Hamdan | Day summary: house 7 of 8, wish done, falaj planned → sleep | respawn after long rest; wish → bond; falaj planned like a building |
+| 7 | Mason **finishes the house** (+2 → 9 ≥ 8); Hamdan starts digging the falaj and Humaid helps (1 slot) | Builders stop. Rest | Majlis: **Mahra** | **Day summary → week summary** (week's materials, majlis + house built, falaj started, Khalfan housed, seal and bonds over the week, checklist items done) → sleep | week summary on day 7 only |
 | 8 (8 Sep) | Wake: weekly checkpoint written (S9); salvage piles back (S12); falaj digging continues | — | — | — | week boundary; end of script |
 
 **Failure branches the script also runs (autoplay only):**
 - **Defeat branch:** on day 3 the party loses a field battle → **no Retry** → game over → "Wake at the start
   of the week" → day 1 morning, state as saved on day 1 (S10): the majlis is back in ruins with no plan
-  placed, Khalfan not found.
+  placed, Khalfan not found, and the week's bond points taken back (`majlis-bonds.md` N7).
 - **Moon branch (P8 Option A):** debug start day 43, moon task undone, sleep to day 46 through the day loop →
   game over (moon text) → rewind to day 43.
 - **Afternoon Well branch:** on day 2 afternoon the script tries the Well → refused with the morning-only text,
@@ -325,7 +358,7 @@ acceptance criteria without C1–C4.
 | # | Change | Where (today) | Owner doc | Test |
 |---|---|---|---|---|
 | C1 | **Delves start in the morning only.** `CalendarRules.ALLOWED[&"dungeon"]` from `[&"morning", &"afternoon"]` to `[&"morning"]`; afternoon refusal text `[Proposal]` "The Well is entered in the morning." `cost_of(&"dungeon")` keeps ending the trip at evening. | `scripts/logic/calendar_rules.gd` (line 19) and its tests | `design/gdd/calendar.md` (Slots and activities) | `can_do(&"dungeon")` refused in afternoon/evening/night with the new text; allowed in the morning |
-| C2 | **No Retry after a field loss.** The defeat screen of a field battle shows no Retry; a loss goes to game over → rewind to the start of the week. `[Proposal — Kayed to decide]` Keep Retry only for dev test battles not launched from the field (`_from_field == false`). | `scripts/battle/battle_controller.gd` (Retry button, `_on_retry`) | `design/gdd/combat.md` | field defeat: no Retry button exists; game over shown; rewind lands on week start |
+| C2 | **No Retry after a field loss.** The defeat screen of a field battle shows no Retry; a loss goes to game over → rewind to the start of the week. **Retry stays only in dev/test battle scenes** not launched from the field (`_from_field == false`), never in the real game (decided, Kayed 2026-12-03, N6). | `scripts/battle/battle_controller.gd` (Retry button, `_on_retry`) | `design/gdd/combat.md` | field defeat: no Retry button exists; game over shown; rewind lands on week start |
 | C3 | **A rout gives full loot** (same loot table as a won battle) plus XP. | rout handling in combat / field code (`combat.md`: "No loot is given on a rout") | `design/gdd/combat.md` | a rout adds the enemy's loot to the bag (overflow to storeroom per full-bag rule) |
 | C4 | **Night = day summary, then sleep; week summary on day 7.** Sleeping from the evening/night first shows the day summary (and on day 7 the week summary), then calls `Calendar.sleep`. | new: `scripts/main/day_loop.gd` | this document | summary shown before the day advances; week summary only when the day is the 7th of its week |
 | C5 | **Construction progresses with time.** The construction system advances builders' work on each working slot that passes (not summer afternoons, not evenings), listening to `slot_changed` / `day_advanced`; it never moves time (S17). | town construction system (M10, being redesigned) | `design/gdd/town-district.md` | a house started in a summer morning gains no progress in the afternoon; finishes after the expected working slots |
@@ -373,8 +406,9 @@ Week 1 → 45 − 7 = 38 days; week 6 → 3 days (HUD red ≤ 3); week 7 contain
 
 **F4. Seal strength change** (day summary): `Δseal = seal_end − seal_start`, where `seal` is the district
 strength defined in `design/gdd/residents-seal.md`. The district view now shows words + numbers (DECISIONS
-2026-12-03), so the summary shows both: e.g. 0.42 → 0.47 = "Seal: holding (+5%)" `[Proposal — Kayed to decide:
-the words, owned by residents-seal.md]`.
+2026-12-03), so the summary shows both: e.g. 0.42 → 0.47 = "Seal: Fragile, 42 → 47 (+5)" — word + 0–100 with bands
+Crumbling / Fragile / Holding / Strong at 25 / 50 / 75 (decided by Kayed 2026-12-03, owned by
+`residents-seal.md`).
 
 **F5. Week totals** (P7, decided) `[Proposal — Kayed to decide: exact lines]`: `week_gain[id] = Σ_{d in week} gain_d[id]`;
 `Δseal_week = seal(day 7 night) − seal(day 1 morning)`; `bonds_moved = {c : points_end[c] ≠ points_start[c]}`
@@ -405,23 +439,23 @@ the words, owned by residents-seal.md]`.
 - Worked example: 2 pit visits → timber 9 + 4 = 13; if a home costs 4 timber + 2 coral (illustrative only),
   timber allows 3 homes and coral (6 + 2 = 8) allows 4 → `k = 3` ✔.
 
-**F8. Builder capacity per week** (new; rules owned by `town-district.md`, numbers here illustrative)
-`[Proposal — Kayed to decide]`:
+**F8. Builder capacity per week** (rules and numbers owned by `town-district.md` F1–F3, Kayed 2026-12-03
+"Build times", "Helpers", "Humaid on site"; restated here for the week):
 
-`work_slots_week = Σ_{day} slots_worked(day)`, with `slots_worked = 2` (morning + afternoon) outside summer
-and `1` (morning only) in summer (S6); evenings 0 (§2c).
+`shifts_week = Σ_{day} s(day)`, with `s = 2` (morning + afternoon) outside summer and `1` (morning only) in
+summer (S6); evenings 0 (§2c, decided).
 
-`built_week ≈ (builders · work_slots_week + humaid_help) / work_needed(building)`
+`work_week = Σ_{shifts} (p_B + p_H · (helpers + humaid_t))`   `built_week` = buildings whose `W(b)` is reached
 
-- `work_needed` = size in days × 2 working slots (small ~1 day = 2, house ~2 days = 4, big 3+ days = 6+;
-  DECISIONS 2026-12-03 sizes; the "×2 slots per day" reading is a proposal for town-district.md to confirm)
-- `humaid_help` = slots Humaid spends helping (each adds 1 work unit `[Proposal]`); helpers speed up only
-  big buildings (S3)
-- Worked example (week 1, summer, one mason): the mason has 7 summer mornings but nothing planned on day 1
-  (the plan is placed that evening), so 6 working slots are used; Humaid helps 3 times (days 2, 5, 7) →
-  9 work units = majlis (house-sized, 4: days 2–4) + the new house (4: days 5–7) + the falaj's first unit (day 7,
-  with Hamdan). Outside summer the same week gives 12 mason slots + 3 = 15 units — summer roughly halves
-  building speed.
+- `W(b)` = work points: small 4, medium (a house, the majlis) 8, large 12
+- `p_B` = 2 (Ustad Juma per shift); `p_H` = 1 (a helper, or Humaid for one slot); helpers only on medium/large,
+  at most 2 on a medium and 4 on a large; Humaid only on medium/large
+- Worked example (week 1, summer, the sample week §4): nothing is started on day 1 (the plan is placed that
+  evening), so Juma works 6 summer mornings (days 2–7) = 12 points; a jobless neighbour helps 4 mornings
+  (days 2, 3, 5, 6) = 4; Humaid helps on days 2 and 5 = 2 → majlis 4 + 3 + 2 = 9 ≥ 8 (day 4) and house
+  4 + 3 + 2 = 9 ≥ 8 (day 7). Day 7's Humaid slot goes to the falaj with Hamdan (its rules: `falaj-routing.md`).
+  Juma alone would finish only the majlis (day 5) and half the house. Outside summer Juma alone does 4 points
+  a day: a house every 2 days — summer halves building speed.
 
 ---
 
@@ -444,18 +478,25 @@ and `1` (morning only) in summer (S6); evenings 0 (§2c).
 - **Loading a safe-spot save mid-day:** the loop enters the state for the loaded slot (e.g. In the Well, or
   Afternoon in town). The day summary follows P6.
 - **Loading the weekly checkpoint (day 1/8 morning):** Morning in town, reminder shown.
-- **Plan placed but materials short:** the plan waits (S3); the day summary lists it as "waiting for materials:
-  N timber". It starts on the next working slot after the materials are there.
+- **Plan placed but its crate not full:** the plan waits (S3); the day summary lists it as "Waiting: crate needs
+  N timber" (`town-district.md` R6a). It starts at the next working shift after Humaid fills the crate.
 - **More plans than builders:** plans wait their turn; order and assignment are town-district.md's rules. The
   summary lists waiting plans.
 - **Building finishes while Humaid is in the Well:** no notice below; the haul summary is followed by a short
-  "finished while you were away" notice, and the day summary lists it.
+  **"finished while you were away"** notice (decided, Kayed 2026-12-03, N8), and the day summary lists it
+  again. Nothing finished → no notice.
 - **Majlis finishes during the day:** it is open that evening (`majlis-bonds.md`).
 - **Evening with the majlis still in ruins:** the majlis is refused ("still in ruins"); the evening offers one
   town task or rest (S4; `majlis-bonds.md` N1).
-- **Evening help on a site:** builders don't work evenings (§2c, proposal); helping alone is refused
-  `[Proposal — Kayed to decide]` with "The builders have gone home." — or Humaid may work alone (Open Question N4).
-- **Summer afternoon with nothing to do but rest:** see P11.
+- **Evening help on a site:** builders don't work evenings and **there is no site help in the evening**
+  (decided, Kayed 2026-12-03, N4): refused with "The builders have gone home."; no slot spent.
+- **Summer afternoon with nothing to do but rest:** "rest until evening" passes the afternoon slot and lands in
+  the evening of the same day (P11, decided); no long rest, no day change, builders' shifts unaffected (they
+  don't work summer afternoons anyway).
+- **Indoor afternoon task chosen when none is available yet** (before crafting, M20, or before Obaid arrives):
+  the reminder never lists a task that doesn't exist; see N10.
+- **A dev/test battle scene is lost:** Retry is offered there only (N6, decided); it never appears after a field
+  battle launched from the real game.
 - **Bag full during a delve:** salvage leftovers stay behind; one-time rewards (including rout loot) go to the
   storeroom (S12). F3 counts bag + storeroom, so stored rewards are still shown as gains.
 - **Second delve in the same week:** piles are empty (S12); only daily rooms (S13), chests not yet opened and
@@ -531,7 +572,7 @@ All values are `[Proposal — Kayed to decide]` unless a source is cited. Propos
 | Real minutes per played day (target) | 7–10 | 5–12 | pacing; whether a week drags | F6, MASTER_PLAN §8.1 |
 | Real minutes per week (target) | 50–70 | 35–85 | session length | F6 |
 | Buildings a week's materials afford (`k`) | 2–3 | 1–4 | "a week feels full"; building vs. delving balance | F7 |
-| Options reminder: shown for | 4 s, then a faint corner hint | 2–8 s; hint on/off | how much the town-as-menu guides vs. clutters | §2a |
+| Options reminder: shown for | one line on waking for ~4 s, then a faint corner hint + small markers (**form decided by Kayed 2026-12-03**) | 2–8 s | how much the town-as-menu guides vs. clutters | §2a; seconds are a proposal |
 | Day summary auto-dismiss | off (button) | off / 3–10 s | friction at night | proposal |
 | Day summary lines shown | gains, construction, seal change, bonds moved, moon countdown | − bonds / − construction | information load | M14 checklist; §2 |
 | Week summary on the 7th night | **on (decided)** | on (fixed by Kayed 2026-12-03) | sense of a week completed | DECISIONS 2026-12-03 |
@@ -540,7 +581,9 @@ All values are `[Proposal — Kayed to decide]` unless a source is cited. Propos
 | Debug start: majlis rebuilt | off for the week-1 playtest | on / off | lets later tests skip the rebuild | `majlis-bonds.md` R2.6 |
 | Autoplay scripts | normal week, defeat branch, moon branch, afternoon-Well branch | — | smoke coverage | §4 |
 | Well opening slots | morning only | **fixed by Kayed 2026-12-03** | delve length; day shape | DECISIONS 2026-12-03 |
-| Builder working slots per day | 2 (morning + afternoon); 1 in summer; 0 in the evening | evenings 0–1 | building speed; summer slowdown | F8; DECISIONS 2026-12-03; owned by `town-district.md` |
+| Builder working shifts per day | 2 (morning + afternoon); 1 in summer; 0 in the evening | fixed by Kayed 2026-12-03 | building speed; summer slowdown | F8; owned by `town-district.md` |
+| "Rest until evening" in the afternoon | on | fixed by Kayed 2026-12-03 | whether summer afternoons drag | P11 |
+| Retry after a lost battle | dev/test battle scenes only | fixed by Kayed 2026-12-03 | stakes of a field loss | C2, N6 |
 | Salvage yield per week | 9 timber, 4 rope, 4 nails, 6 coral | — (owned by M09) | supply side of F7 | `inventory-salvage.md` |
 | Pit chest per day | 2 timber, 1 nails, 1 coral | — (owned by M08) | supply side of F7 | `dungeon-building.md` |
 | Building costs, sizes, build times | owned by M10 | — | demand side of F7; F8 | `town-district.md` |
@@ -579,7 +622,8 @@ headless autoplay, or a scripted playtest step. Criteria that depend on a propos
   summary follows it; on day 8 the slot-0 checkpoint exists and salvage piles are available again (S9, S12, P7).
   Integration test.
 - **AC9 — Defeat rewinds the week, no Retry.** A field defeat on day 3 shows no Retry button; game over → rewind →
-  day 1 morning with day-1 state (majlis in ruins, no plans) (S10, C2). Autoplay defeat branch.
+  day 1 morning with day-1 state (majlis in ruins, no plans, the week's bond points gone) (S10, C2). A defeat in
+  the dev test-battle scene still offers Retry (N6). Autoplay defeat branch + unit test.
 - **AC10 — Moon deadline through the day loop.** Starting day 43 with the task undone, sleeping to day 46 shows the
   moon game over; rewind returns to day 43 (S10, S11; P8). The moon day in `chapter_1.tres` is 45. Autoplay moon
   branch.
@@ -598,12 +642,22 @@ headless autoplay, or a scripted playtest step. Criteria that depend on a propos
 - **AC16 — Builders work without Humaid, and summer is slower.** With a house plan started on a summer morning and
   Humaid in the Well, the house gains the morning's work and none in the afternoon or evening; the same plan
   outside summer gains morning and afternoon (S6, §2c, F8). Integration test.
-- **AC17 — Options reminder.** On entering each town slot the reminder lists exactly the options
-  `Calendar.can_do` allows (no Well in the afternoon; no outdoor work on summer afternoons; majlis only when
-  rebuilt and in the evening) (§2a). Integration test.
+- **AC17 — Options reminder.** On waking the one-line reminder appears, then the corner hint; on every town slot
+  the hint lists exactly the options `Calendar.can_do` allows (no Well in the afternoon; no outdoor work on summer
+  afternoons; majlis only when rebuilt and in the evening); usable places carry a marker and unusable ones don't
+  (§2a). Integration test.
+- **AC18 — Summer afternoon.** On a summer afternoon in town, "rest until evening" moves afternoon → evening of the
+  same day (no day change, no long rest); an indoor task (where one exists) spends 1 slot; site help is refused
+  (P11, S6). Integration test.
+- **AC19 — No site help in the evening.** Trying to help on a site in the evening is refused with "The builders
+  have gone home." and spends nothing (§2c, N4). Integration test.
+- **AC20 — "Finished while you were away".** A building that finishes while the party is in the Well is shown in a
+  notice right after the haul summary and again in the day summary; with nothing finished, no notice (N8).
+  Integration test.
 
 **Playtest questions (M14 "How Kayed tests this", not pass/fail):** did Kayed want to keep going; what felt like a
-chore; did the town work as the menu without getting lost; did summer town afternoons feel empty (P11); did
+chore; did the town work as the menu without getting lost; did summer town afternoons feel empty, or did the
+indoor tasks and "rest until evening" carry them (P11); did
 waiting days for buildings feel good or slow; how long the week took in real minutes (compare with F6).
 
 ---
@@ -615,12 +669,13 @@ with the answer added.
 
 1. **P1 Morning choice:** a menu on waking (A) or the town itself as the menu with a prompt (B)?
    **ANSWERED (Kayed, 2026-12-03): B — the town is the menu**, with a small reminder of the options (§2a).
-2. **P2 Rest:** pass one slot (A) or sleep the day away with a confirm (B)? *(Still open; more important now,
-   see P11.)*
+2. **P2 Rest:** pass one slot (A) or sleep the day away with a confirm (B)? **PARTLY ANSWERED (Kayed,
+   2026-12-03): in the afternoon, "rest until evening"** (P11). *Still open for the morning.*
 3. **P3 Evening work:** majlis or one town task (A, current code) vs majlis only (B, GDD wording)?
    **ANSWERED (Kayed, 2026-12-03): A — evening = majlis or one town task.**
 4. **P4 Indoor vs outdoor:** which town tasks count as indoor for summer afternoons (A: resident assignment indoor;
-   B: all outdoor until M20)? *(Still open; reframed now that planning and assigning are free acts, see P4.)*
+   B: all outdoor until M20)? **PARTLY ANSWERED (Kayed, 2026-12-03): indoor afternoon tasks exist, e.g. crafting
+   and sorting finds with Obaid.** *Which exist in M14 is still open — see N10.*
 5. **P5 Afternoon delves:** keep the afternoon start (A) or Well opens only in the morning (B)?
    **ANSWERED (Kayed, 2026-12-03): B — delves start in the morning only.** Required code change C1.
 6. **P6 Day snapshot:** persist a `day_start` snapshot (A, schema bump + migration) or keep it in memory (B)?
@@ -649,28 +704,49 @@ with the answer added.
 
 **New questions raised by the 2026-12-03 decisions:**
 
-- **N1. Which town acts cost a slot** (§2b). **Answered for organising (Kayed 2026-12-03 "Humaid on site"):**
+- **N1. Which town acts cost a slot** (§2b). **Answered for organising (Kayed 2026-12-03 "Humaid on site" — organising is free):**
   planning, filling crates and giving the word cost no slot; helping costs one. Still `[Proposal]` for the rest. Recommended: plans, assigning
   builders/helpers, housing and jobs, falaj path plans and replacing are free acts; only Humaid helping on a site,
   crafting and timed wish errands cost a slot. Alternative: assigning workers also costs a slot.
-- **N2. The options reminder** (§2a). `[Proposal — Kayed to decide]` A one-line reminder for ~4 s that then
+- **N2. The options reminder** (§2a). A one-line reminder for ~4 s that then
   stays as a faint corner hint, plus small markers on usable places — accept, or prefer a hint only on demand
   (a key/button)?
-- **N3. Summer afternoons after a town morning** (P11). `[Proposal — Kayed to decide]` A: free acts, indoor
+  **ANSWERED (Kayed, 2026-12-03): a short one-line reminder on waking, then a corner hint, plus small markers on
+  usable places.** (How it behaves on later slots: N9.)
+- **N3. Summer afternoons after a town morning** (P11). A: free acts, indoor
   tasks, "Rest until evening". B: offer to skip to the evening when only rest is possible.
-- **N4. Evening help on a building** (§2c, Edge Cases). `[Proposal — Kayed to decide]` A (recommended):
+  **ANSWERED (Kayed, 2026-12-03): A — free acts, indoor afternoon tasks (e.g. crafting, sorting finds with
+  Obaid) and a "rest until evening" skip.**
+- **N4. Evening help on a building** (§2c, Edge Cases). A (recommended):
   builders don't work evenings and Humaid can't help alone ("The builders have gone home."); the evening town
   task is a wish errand, crafting or an indoor task. B: Humaid may work alone on a site in the evening for 1 work
   unit.
-- **N5. Builder work units** (F8). `[Proposal — Kayed to decide; owned by town-district.md]` Is "house ~2 days"
+  **ANSWERED (Kayed, 2026-12-03): A — no site help in the evening; the builders have gone home.**
+- **N5. Builder work units** (F8). Is "house ~2 days"
   counted in working slots (2 per normal day, 1 per summer day — summer halves speed) or in calendar days
   (summer only adds a fixed delay)? The sample week assumes working slots.
-- **N6. Retry in dev test battles** (C2). `[Proposal — Kayed to decide]` Remove Retry only after field battles
+  **ANSWERED (Kayed, 2026-12-03, town rows "Build times" and "Helpers", owned by `town-district.md`):** work
+  points per shift — small 4, medium 8, large 12; builder 2, helper or Humaid 1; summer = morning shift only, so
+  summer doubles the days. F8 and the sample week now use these numbers.
+- **N6. Retry in dev test battles** (C2). Remove Retry only after field battles
   (keep it in the dev test-battle scene), or remove it everywhere?
+  **ANSWERED (Kayed, 2026-12-03): Retry stays only in dev/test battle scenes, never in the real game.**
 - **N7. Morning-only refusal text** (C1). `[Proposal — Kayed to decide]` "The Well is entered in the morning."
   — accept or reword.
-- **N8. "Finished while you were away" notice** (Edge Cases). `[Proposal — Kayed to decide]` Show a short notice
+- **N8. "Finished while you were away" notice** (Edge Cases). Show a short notice
   after the haul summary when buildings finished during a delve, or leave it to the day summary only?
+  **ANSWERED (Kayed, 2026-12-03): yes — the notice follows the haul summary** (and the day summary lists it too).
+
+**New questions raised by Kayed's later 2026-12-03 answers:**
+
+- **N9. The reminder after waking** (§2a). `[Proposal — Kayed to decide]` Kayed set the waking reminder. On
+  entering the afternoon and the evening, does the corner hint just update quietly (proposal), or does the
+  one-line reminder show again?
+- **N10. Indoor afternoon tasks in M14** (P4, P11). `[Proposal — Kayed to decide]` Crafting is M20 and Obaid
+  arrives during Chapter 1, so week 1 may have no indoor task yet. Proposal: M14 adds one simple indoor task,
+  **"sort the finds"** (1 slot, `town_indoor`; Humaid alone until Obaid arrives, then with him), whose effect is
+  small and flavourful (e.g. it lists the week's finds or reveals one item's name) — or week-1 summer afternoons
+  are free acts and "rest until evening" only until M20.
 
 ---
 
@@ -680,3 +756,4 @@ with the answer added.
 |------|--------|---------|
 | 2026-12-03 | Claude (draft for Kayed) | First draft for M14; awaiting Kayed's decisions on the open questions |
 | 2026-12-03 | Claude (draft for Kayed) | Revised with Kayed's 2026-12-03 decisions: town as the menu, morning-only delves, evening = majlis or one town task, day summary then sleep + week summary on day 7, construction over days with workers and summer slowdown, no Retry after a field loss, rout gives full loot, moon day 45 confirmed; required code changes C1–C6; sample week rewritten; new open questions N1–N8 |
+| 2026-12-03 | Claude (for Kayed) | Approved by Kayed with his later 2026-12-03 answers: summer afternoons (indoor tasks, "rest until evening"), Retry only in dev/test battles, waking reminder + corner hint + markers, no evening site help, "finished while you were away" notice after the haul summary; F8 and the sample week moved to `town-district.md`'s work points (majlis 8); N2–N6, N8 answered; new N9–N10 |

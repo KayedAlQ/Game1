@@ -17,8 +17,24 @@ first draft.
 - Several open questions are now answered (see Open Questions); new ones the decisions raise are
   added at the end, tagged `[Proposal — Kayed to decide]`.
 
+**Kayed's answers, later on 2026-12-03** (DECISIONS rows "Majlis", "Bonds & rewind", "Daily flow
+details"):
+
+- **Before the majlis is rebuilt**, evenings offer **one town task or rest** — no sittings, no stand-in
+  gathering (N1, R2.4).
+- **The majlis is house-sized:** **8 work points** (about 2 days for Ustad Juma alone; twice that in
+  summer), a **modest cost**, on a **fixed plot**; it can be **repaired but never replaced**.
+  **"Rebuild the majlis" is a story goal** on the district checklist (N2, R2).
+- **Every resident has wishes and a bond** — not only the main characters (N5, R3.6, R5.9).
+- **Bond words confirmed:** Stranger · Known · Friendly · Close · Trusted · Like family (N6).
+- **A weekly rewind takes back the bond points gained that week** — time goes back; no choice ever
+  lowers a bond (N7, R6.6).
+- **The bond view** lives in the **majlis guest list** and a **"People" page of the district view**, and
+  shows the **points to the next tier** (N3, R5.7).
+- **Status:** approved by Kayed; the questions still open are listed at the end.
+
 ---
-**Status**: Draft — needs Kayed's approval (revised 2026-12-03 with Kayed's decisions)
+**Status**: Approved by Kayed 2026-12-03 (remaining open questions listed)
 **Milestone**: M13 (`docs/milestones/M13_majlis_bonds.md`)
 **Date**: 2026-12-03
 **Author**: drafted by Claude for Kayed (creative director, final say)
@@ -102,7 +118,7 @@ majlis starts in ruins and rebuilding it is an early town goal.
 | **Study evenings** with Obaid (evening alternative to the majlis) | M22 (MASTER_PLAN §11, changelog v1.2) |
 | **Mentor** trust and craft tiers | M21 (`MentorDef`) |
 | **Dialogue Manager**, portraits, camera cutscenes, flag conditions in dialogue | M23 |
-| Minor townsfolk "simpler friendship meter" (GDD §4 proposal) | not scheduled; see Open Questions |
+| Minor townsfolk "simpler friendship meter" (GDD §4 proposal) | dropped: every resident has a full bond (Kayed 2026-12-03, N5) |
 | The day loop (town as the menu, day summary, sleep) that leads into the evening | M14 (`design/gdd/one-week.md`) |
 | Tier numbers per character and final balance | M21–M22 (GDD §3.1: "tier numbers set in M21–M22"), tuned M41 |
 
@@ -170,23 +186,24 @@ who Humaid is, and some answers simply mean more to that person than others.
    **Ustad Juma** works on it over days, helpers speed up big buildings, Humaid
    can help for a slot, and summer is slower because workers don't work afternoons (DECISIONS
    2026-12-03, town building). This document does not redefine any of that.
-2. The ruined majlis stands on its own plot in the district from day 1 (the town's majlis has always
-   been there; it is broken, not missing). `[Proposal — Kayed to decide]` Its size class and cost:
-   - **Option A (recommended):** house-sized (about 2 working days, 1 builder; DECISIONS 2026-12-03
-     gives "house ~2"), with a modest material cost a first delve can cover, so it can stand by the
-     middle of week 1 even in summer.
-   - **Option B:** big (3+ days, builder + helpers), making it the first real project of the game.
-   Exact numbers live in town-district.md's building data.
-3. "Rebuild the majlis" is a **story goal on the district checklist** (the checklist holds district
-   needs, residents' wishes, story goals and hidden bonus goals, DECISIONS 2026-12-03; rules in
-   `design/gdd/residents-seal.md`) `[Proposal — Kayed to decide]`.
-4. **Before it is rebuilt:** no majlis sittings. The evening offers one town task (or rest). Bonds can
-   still grow from residents' wishes on the checklist (R5.9). `[Proposal — Kayed to decide]` (see
-   Open Questions N1 for the alternative of a smaller stand-in gathering).
-5. The ruined majlis can be replaced or removed like any town building (DECISIONS 2026-12-03: town
-   buildings can be replaced, half the materials refunded) — `[Proposal — Kayed to decide]` except
-   that the majlis plot is **fixed**: the majlis can be rebuilt or upgraded but never replaced by
-   another building, because the evening hub must always exist.
+2. The ruined majlis stands on its own **fixed plot** in the district from day 1 (the town's majlis has
+   always been there; it is broken, not missing). **It is house-sized: 8 work points** — about 2 days
+   for Ustad Juma alone, about 4 in summer (morning shifts only) — with a **modest material cost**
+   (Kayed, 2026-12-03 "Majlis"; answers N2). As a medium building it takes up to 2 helpers and Humaid's
+   help (`town-district.md`), so it can stand by the middle of week 1 even in summer. `[Proposal —
+   Kayed to decide]` (N10) "modest" = about what one first delve brings home; exact materials live in
+   town-district.md's building data.
+3. **"Rebuild the majlis" is a story goal on the district checklist** (Kayed, 2026-12-03 "Majlis"; rules
+   in `design/gdd/residents-seal.md`). Like every story goal it adds to the seal while ticked and may
+   unlock a building once (`residents-seal.md` R8.4).
+4. **Before it is rebuilt:** no majlis sittings and no stand-in gathering. The evening offers **one town
+   task or rest** (Kayed, 2026-12-03 "Majlis"; answers N1). Bonds can still grow from residents' wishes
+   on the checklist (R5.9).
+5. **Repairable, never replaceable** (Kayed, 2026-12-03 "Majlis"): the majlis plot is fixed; the
+   majlis can be **repaired** (rebuilt from ruins, or mended later if damaged) but **never replaced** by
+   another building, because the evening hub must always exist. `[Proposal — Kayed to decide]` (N11):
+   it also can't be removed, and the town's "replace/remove" menu entries are disabled on its plot with
+   "The majlis stays." Whether it can be upgraded later is open (N11).
 6. M13 build order: M10 (town district) and its construction system come before M13, so M13 uses the
    real rebuild. For playtests and tests that start later, "New game (debug)" can start with the
    majlis rebuilt `[Proposal — Kayed to decide]`.
@@ -199,9 +216,10 @@ who Humaid is, and some answers simply mean more to that person than others.
 2. The sources fix who is in town and when:
    - **Umm Saif and Mahra** are in Al-Nadra from the prologue (CHAPTERS: Mahra hauls Humaid out;
      he wakes in Umm Saif's house) → present from the first evening the majlis stands.
-   - The Well quarter (Fereej al-Bir) has many townsfolk living there from day 1, more coming home as
-     rescued lost people, about 15–20 residents when fully built (DECISIONS 2026-12-03). Which of them
-     can be sat with follows R3.6.
+   - The Well quarter (Fereej al-Bir) has many townsfolk living there from day 1 (10 people on day 1),
+     more coming home as rescued lost people, about 15–20 residents when fully built (DECISIONS
+     2026-12-03). **Every resident has wishes and a bond** (Kayed, 2026-12-03 "Majlis"); which of them
+     have conversations to sit with follows R3.6 and R4.6.
    - **Obaid**, **Kayed & George** arrive during Chapter 1; **Alyazia** in Chapter 2 (CHAPTERS,
      `alyazia.md`). Their presence follows story flags set by chapter content.
    - **Maitha** is below the Well until she is freed in Chapter 4; she is never on the list before that.
@@ -213,9 +231,12 @@ who Humaid is, and some answers simply mean more to that person than others.
    Mahra and Umm Saif have an empty rule (always present) in M13.
 5. `[Proposal — Kayed to decide]` Companions who went down the Well that day **are** present in the
    evening (they came back up with Humaid). Option B: they rest at home that night.
-6. **Who counts for bonds** is a GDD §4 *proposal*, not a rule: "party members, both romances, the four
-   elders, the prisoners' descendant, mentors and key townsfolk. Minor townsfolk use a simpler
-   friendship meter." M13 needs only Mahra and Umm Saif; the full list is for Kayed (Open Questions).
+6. **Who counts for bonds** (Kayed, 2026-12-03 "Majlis"; answers N5 as option B): **every resident**
+   has a bond and wishes, plus the party, both romances, the four elders, the prisoners' descendant
+   and mentors (GDD §4). There is no separate "simpler friendship meter" for minor townsfolk — they use
+   the same bond points and tiers. M13 still ships **conversations** only for Mahra and Umm Saif;
+   `[Proposal — Kayed to decide]` (N12) other residents appear on the majlis guest list with their word
+   + number, and sitting with someone who has no conversation yet plays a quiet evening (R4.6).
 
 ### R4. Sitting with someone (conversation v0)
 1. Humaid picks **one** present person to sit with (GDD §4: "choose who to sit with"; M13 playtest:
@@ -271,14 +292,16 @@ who Humaid is, and some answers simply mean more to that person than others.
    systems can listen (MASTER_PLAN §4 rule: systems talk through `GameState` and the `EventBus`).
    `[Proposal — Kayed to decide]` signal name and payload: `EventBus.bond_changed(char_id, points, tier)`.
 7. **Bond view (decided, Kayed 2026-12-03):** for each bond character the player sees
-   - a **word** for the current tier (`[Proposal — Kayed to decide]` words in Tuning Knobs),
-   - the **number** (bond points, and the points needed for the next tier `[Proposal]`),
-   - **their wishes on the district checklist** (open and done), read from the checklist owned by
-     `design/gdd/residents-seal.md`.
-   Where it lives: `[Proposal — Kayed to decide]` **Option A (recommended):** next to each name in the
-   majlis list, and as a "People" page of the district view (the same district view that shows the
-   checklist). **Option B:** only in the district view. After a sitting the warm reply line still
-   plays first; the number update shows after it.
+   - a **word** for the current tier — **Stranger · Known · Friendly · Close · Trusted · Like family**
+     (Kayed, 2026-12-03 "Majlis"; answers N6),
+   - the **number**: bond points **and the points needed for the next tier** (Kayed, 2026-12-03 "Bonds &
+     rewind"; answers that part of N3),
+   - **their wishes on the district checklist** (the active one and those done), read from the checklist
+     owned by `design/gdd/residents-seal.md` (one wish at a time from a chain of 1–3).
+   **Where it lives** (Kayed, 2026-12-03 "Bonds & rewind"; answers N3 as option A): in the **majlis
+   guest list** (next to each name) and on a **"People" page of the district view** (the same district
+   view that shows the checklist). After a sitting the warm reply line still plays first; the number
+   update shows after it.
 8. Tiers that the story locks (Mahra tier 4 is "Ch3 (story-locked)", `mahra.md`) are M22's job.
    What M13 does if points pass a locked tier's threshold early: `[Proposal — Kayed to decide]`
    - **Option A (recommended):** nothing in M13 (no tier effects exist yet); M22 adds a per-tier
@@ -291,7 +314,9 @@ who Humaid is, and some answers simply mean more to that person than others.
    `G_wish` points through `BondService.add`. This document owns only the bond gain; what a wish is,
    how it is offered and how it completes are the checklist's rules. `[Proposal — Kayed to decide]`
    `G_wish` lives in `bonds.tres` (one value for all wishes in M13; per-wish values later).
-   A wish for a character without bond data (minor townsfolk, see R3.6) gives no bond points.
+   Every resident has a bond (R3.6), so every resident's wish gives bond points. The points are given
+   **once**, the first time the wish is ticked; if the wish's tick is later lost (its condition breaks,
+   `residents-seal.md` R8.2) the points stay, and re-ticking gives nothing more.
 
 ### R6. Persistence
 1. Bonds live in `GameState.data["bonds"]`, which already exists with default `{}` and "no rules yet"
@@ -311,9 +336,10 @@ who Humaid is, and some answers simply mean more to that person than others.
    (`design/gdd/town-district.md`), not in `bonds`.
 6. Saving happens only at safe spots (DECISIONS 2026-12-01); the majlis is **not** a save point unless
    Kayed decides otherwise. Bond changes reach disk with the next safe-spot save or the weekly
-   checkpoint, and roll back with a rewind like the rest of `GameState` (save.md §7). A rewind is time
-   going back, not a bond going down: the week is replayed and the same evenings can be spent again
-   `[Proposal — Kayed to decide]` (see Open Questions N7).
+   checkpoint, and roll back with a rewind like the rest of `GameState` (save.md §7). **A weekly rewind
+   takes back the bond points gained that week** (Kayed, 2026-12-03 "Bonds & rewind"; answers N7 as
+   option A): it is time going back, not a bond going down — no choice ever lowers a bond. The week is
+   replayed and the same evenings can be spent again.
 
 ### R7. Cultural care (binding for all M13 content)
 From `.claude/skills/cultural-care/SKILL.md` and `docs/story/WORLD.md`:
@@ -366,8 +392,8 @@ All numbers in this section are **`[Proposal — Kayed to decide]`** unless mark
 | `G_sit` | gain for finishing a sitting (any choice) | int, 0–5 | 2 |
 | `d_k` | bond effect of choice `k` in the conversation data | int, **0 … +3** (sourced lower bound 0: bonds only go up) | per choice |
 | `G_repeat` | gain for a quiet evening (talks used up; sourced: "small gain") | int, 1–2 (≥ 1 so it is a gain; ≤ `G_sit` so new talks are worth more) | 1 |
-| `G_wish` | gain when one of `c`'s wishes on the district checklist is completed (sourced: wishes give bond points) | int, 2–10 | 4 |
-| `WORDS` | bond word per tier, index 0 … n | strings | see Tuning Knobs |
+| `G_wish` | gain when one of `c`'s wishes on the district checklist is completed for the first time (sourced: wishes give bond points, once only) | int, 2–10 | 4 |
+| `WORDS` | bond word per tier, index 0 … n | strings | Stranger · Known · Friendly · Close · Trusted · Like family (**confirmed by Kayed 2026-12-03**) |
 
 ### F1. Gain from one evening
 
@@ -380,8 +406,9 @@ P_c' = min(P_c + gain, P_max)     (gain ≥ 0 always; no lower clamp needed)
 ### F2. Gain from a wish
 
 ```
-P_c' = min(P_c + G_wish, P_max)   (once per completed wish)                  → +4
+P_c' = min(P_c + G_wish, P_max)   (once per wish, on its first tick only)    → +4
 ```
+A wish whose tick is lost and later regained gives nothing the second time (`residents-seal.md` R8.2).
 Wishes do not cost the evening themselves; the work they need costs whatever the town or dungeon
 task costs (owned by `residents-seal.md` / `town-district.md`).
 
@@ -390,7 +417,7 @@ task costs (owned by `residents-seal.md` / `town-district.md`).
 ```
 tier(c) = number of thresholds t_i in T with t_i ≤ P_c        → 0 … n
 word(c) = WORDS[tier(c)]
-to_next(c) = t_{tier(c)+1} − P_c   (not shown at tier n)
+to_next(c) = t_{tier(c)+1} − P_c   (shown in the bond view — Kayed 2026-12-03; not shown at tier n)
 ```
 Equal to a threshold counts as reached. A missing character has `P_c = 0` → tier 0.
 
@@ -402,12 +429,18 @@ Equal to a threshold counts as reached. A missing character has `P_c = 0` → ti
 
 ### Worked example (defaults; week 1, majlis rebuilt on day 4 as in `one-week.md`'s sample week)
 Mahra starts at `P = 0`, "Stranger" (tier 0).
-- Days 1–3: the majlis is in ruins (plan placed day 1, Ustad Juma works days 2–4); no sittings. `P = 0`.
+- Days 1–3: the majlis is in ruins. Plan placed and its crate filled on day 1; it needs **8 work points**;
+  summer = morning shifts only. Day 2: Ustad Juma 2 + Humaid's help 1 + a neighbour helping 1 = 4; day 3:
+  Juma 2 + the neighbour 1 = 7; day 4 morning: Juma 2 → 9 ≥ 8 → **rebuilt on day 4**
+  (`town-district.md` F2). Juma alone would take 4 summer mornings (days 2–5). No sittings yet. `P = 0`.
 - Evening of day 4: conversation `mahra_01`, choice with `d = +2` → `gain = 2 + 2 = 4` → `P = 4`, tier 0.
 - Day 6: the evening town task completes Mahra's wish on the checklist → `+G_wish = 4` → `P = 8`. The bond
   view shows "Stranger · 8 (2 to the next)".
 - Day 7: `mahra_02`, choice `d = +1` → `gain = 3` → `P = 11` ≥ `t_1 = 10` → **tier 1** ("Known").
 - Week 2: `mahra_03`, `d = +3` → `+5` → `P = 16`; later, all three seen → quiet evening → `+1` → `P = 17`.
+- **Rewind instead:** had the party lost a field battle on day 7 before the sitting, the rewind to day 1
+  would set Mahra back to `P = 0` (the week's points go with the week, R6.6); replaying the week can earn
+  them again.
 
 **Rationale for the defaults.** With the majlis alone, tier 1 takes 2–5 sittings with one person and
 tier 2 (`t_2 = 25`) takes roughly 6–12. Because the majlis must be rebuilt first, week 1 has fewer
@@ -424,8 +457,8 @@ as good as a new talk. Real tier numbers are set in M21–M22 (GDD §3.1) and tu
 1. **Not evening.** Entering the majlis outside the evening is refused with the calendar's text "The
    majlis gathers in the evening." Nothing changes.
 2. **Majlis not yet rebuilt** (plan not placed, waiting for materials, or still being built). Entering
-   is refused with "The majlis is still in ruins." `[Proposal text]`; no slot spent. The evening still
-   offers one town task (or rest).
+   is refused with "The majlis is still in ruins." `[Proposal text]`; no slot spent. The evening offers
+   one town task or rest (decided, Kayed 2026-12-03).
 3. **Majlis finishes during the day.** The construction system marks it rebuilt (town-district.md);
    the same evening it is open. If it finishes overnight, it is open from the next evening.
 4. **Missed moon latched.** Refused with "The moon has passed." (calendar.md). Nothing changes.
@@ -452,7 +485,8 @@ as good as a new talk. Real tier numbers are set in M21–M22 (GDD §3.1) and tu
     created, an error is logged; returns false. `[Proposal]`
 16. **`add(char_id, 0)`.** No change, no signal.
 17. **Threshold reached exactly.** Counts as the tier (F3).
-18. **Wish completed for someone without bond data** (minor townsfolk). No bond points; the
+18. **Wish completed for someone without bond data.** Cannot happen in content: every resident has a
+    bond (R3.6). If data is missing (a bug), no points are given, an error is logged, and the
     checklist's other rewards still apply (residents-seal.md).
 19. **Wish completed at `P_max`.** No change; the wish still counts as done on the checklist.
 20. **Two wishes for the same person completed on the same day.** Each gives `G_wish` once.
@@ -470,9 +504,9 @@ as good as a new talk. Real tier numbers are set in M21–M22 (GDD §3.1) and tu
     by the list and the bond view, `tier()` still works from points. `[Proposal]`
 26. **Rewind to the start of the week** (missed moon or a field loss — a field loss no longer offers
     Retry, DECISIONS 2026-12-03). Bonds return to the weekly checkpoint's values with the rest of
-    `GameState` (save.md §7); conversations seen after the checkpoint can be seen again; if the majlis
-    was rebuilt after the checkpoint, it is back in its checkpoint state too. `[Proposal]` (Open
-    Questions N7.)
+    `GameState` (save.md §7) — **the week's bond points are taken back** (decided, Kayed 2026-12-03,
+    N7); conversations seen after the checkpoint can be seen again; if the majlis was rebuilt after the
+    checkpoint, it is back in its checkpoint state too.
 27. **Quit without saving after a sitting.** The gain is lost with everything else since the last
     save (saving only at safe spots, DECISIONS 2026-12-01).
 28. **Story-locked tier passed early** (e.g. Mahra above `t_4` before Chapter 3). No effect in M13;
@@ -480,6 +514,15 @@ as good as a new talk. Real tier numbers are set in M21–M22 (GDD §3.1) and tu
 29. **A character absent for a scripted crisis** (GDD §7b). Their presence rule fails on those days;
     their points are untouched; their wishes stay on the checklist.
 30. **Summer evening.** Open as usual (the summer rule closes only afternoon work).
+31. **A wish's tick is lost** (its condition breaks, `residents-seal.md` R8.2). The bond points it gave
+    stay; when it re-ticks, no second `G_wish`.
+32. **Trying to replace or remove the majlis.** Refused — the plot is fixed (R2.5); `[Proposal]` text
+    "The majlis stays."
+33. **The rebuilt majlis is damaged later** (e.g. by a surge, M19, if surges damage buildings). It can be
+    repaired through the town construction system; `[Proposal — Kayed to decide]` (N11) sittings pause
+    while it is damaged, and the evening offers one town task or rest as before it was rebuilt.
+34. **A resident with no conversations is picked** (every resident has a bond, R3.6). A quiet evening
+    plays (`+G_repeat`) — `[Proposal]` (N12).
 
 ---
 
@@ -530,9 +573,9 @@ All in `data/balance/bonds.tres` `[Proposal — Kayed to decide]` unless noted.
 | choice effect range (`d_k`, in conversation data) | 0 … +3 | 0 … +5 (never negative — Kayed 2026-12-03) | how much the right words matter vs just sitting |
 | `repeat_gain` (`G_repeat`) | 1 | 1 … `G_sit` | whether a quiet evening is worth the evening vs a town task |
 | `wish_gain` (`G_wish`) | 4 | 2–10 | how much the checklist feeds bonds vs the majlis; at 10 wishes dominate |
-| `tier_words` (`WORDS`, n + 1 entries) | Stranger · Known · Friendly · Close · Trusted · Like family | any plain-English words, checked with cultural-care | how the bond view reads; tone of the relationship display |
+| `tier_words` (`WORDS`, n + 1 entries) | Stranger · Known · Friendly · Close · Trusted · Like family (**confirmed by Kayed 2026-12-03**) | any plain-English words, checked with cultural-care | how the bond view reads; tone of the relationship display |
 | number of tiers (`n`, = length of `T`) | 5 | 3–6 per character (later per-character in `BondDef`, M22) | depth of each personal story |
-| Majlis size class, cost, build time | house-sized, ~2 working days | owned by `town-district.md` | how early in week 1 sittings begin; with the ~2-day default and summer mornings only, it stands by about day 4 (3 summer mornings of Ustad Juma + 1 of Humaid's help) |
+| Majlis size class, cost, build time | house-sized, **8 work points** (~2 days for Ustad Juma; ~4 in summer), modest cost — **fixed by Kayed 2026-12-03** | materials owned by `town-district.md` | how early in week 1 sittings begin; in summer it stands by about day 4 with Humaid's help once and one neighbour helping two mornings (2+1+1, 2+1, 2 = 9 ≥ 8), day 5 with Juma alone |
 
 Rule of thumb for tuning: a week of evenings spent on one person, plus one of their wishes, should
 reach tier 1 but not tier 2; tier 2 should need several weeks or gifts and shared work too (M22). Real
@@ -573,23 +616,28 @@ Automated (GUT, `tests/logic/test_bond_rules.gd` and a majlis flow test; gate `b
 13. **Presence:** with a test character whose presence flag is unset, the list excludes them; after
     setting the flag the list includes them. Mahra and Umm Saif are listed the first evening the
     majlis stands.
-14. **Wish gain:** emitting the checklist's "wish completed" event for Mahra adds exactly `G_wish`;
-    for a character without bond data it adds nothing and logs no error.
-15. **Bond view data:** for Mahra at 11 points the view model returns word `WORDS[1]`, number 11, 14
-    to the next tier, and her wishes from the checklist (open and done).
+14. **Wish gain:** emitting the checklist's "wish completed" event for Mahra (first tick) adds exactly
+    `G_wish`; emitting it again for the same wish (a lost tick regained) adds nothing; every resident
+    in `data/residents/` has bond data (content test).
+15. **Bond view data:** for Mahra at 11 points the view model returns word "Known", number 11, 14
+    to the next tier, and her wishes from the checklist (active and done); the same data is shown in
+    the majlis guest list and on the district view's "People" page.
 16. **Save:** a save → load round-trip keeps points, seen lists and the quiet-evening index; a save
     with `bonds = {}` from the previous schema migrates and validates; a save with negative or
     non-integer points is rejected with a reason.
-17. **Rewind:** after a sitting, rewinding to the weekly checkpoint restores the checkpoint's bond
-    values (per N7 Option A).
+17. **Rewind:** after a sitting and a wish gain, rewinding to the weekly checkpoint restores the
+    checkpoint's bond values — the week's points are gone (decided, N7).
+17b. **Majlis plot fixed:** replace / remove on the majlis plot are refused; a new game has the majlis
+    in ruins on its plot with "Rebuild the majlis" listed as a story goal on the checklist; the majlis
+    building data has 8 work points (medium).
 18. **Signal:** a change of points emits the bond-changed signal once with the new points and tier;
     `add(id, 0)` emits nothing.
 
 Observed (run-and-observe rule; retained in `production/qa/evidence/`):
 
-19. Screenshots of: the ruined majlis in town; the rebuilt majlis room with the present list (Mahra,
-    Umm Saif) showing word + number; a conversation showing its choices; a quiet evening; the bond view
-    with a wish from the checklist.
+19. Screenshots of: the ruined majlis in town; the rebuilt majlis room with the guest list (Mahra,
+    Umm Saif) showing word + number + points to the next tier; a conversation showing its choices; a
+    quiet evening; the district view's "People" page with a wish from the checklist.
 20. Kayed's playtest (M13): the majlis is rebuilt through the town; the evening offers majlis or a
     town task; picking someone plays a conversation; the bond view's word and number change; he
     answers "does it feel cosy, do the choices feel like Humaid".
@@ -630,7 +678,9 @@ original wording, with the answer added.
    B: add a per-chapter cap now. *(Still open.)*
 10. **Who counts for bonds** (R3.6; GDD §4 proposal): confirm the list (party, both romances, four
     elders, the descendant, mentors, key townsfolk) and whether minor townsfolk get a simpler meter.
-    *(Still open; more pressing now that 15–20 residents have wishes, see N5.)*
+    **PARTLY ANSWERED (Kayed, 2026-12-03, N5): every resident has wishes and a bond**, so there is no
+    separate simpler meter for minor townsfolk. Still open: who besides residents (mentors, the
+    descendant) and the per-character tier counts (M22).
 11. **Companions after a Well trip** (R3.5): A: present in the evening. B: resting at home.
     *(Still open.)*
 12. **Save shape and schema bump** (R6.2–R6.4): accept `{char_id: {points, seen}}`, a schema bump at
@@ -646,31 +696,60 @@ original wording, with the answer added.
 
 **New questions raised by the 2026-12-03 decisions:**
 
-- **N1. Evenings before the majlis is rebuilt** (R2.4). `[Proposal — Kayed to decide]`
+- **N1. Evenings before the majlis is rebuilt** (R2.4).
   A (recommended): no sittings; the evening is one town task or rest; bonds grow only from wishes
   until it stands. B: a small stand-in gathering (e.g. in Umm Saif's courtyard) that offers quiet
   evenings only, so day-1 evenings still belong to people.
-- **N2. The majlis as a building** (R2.2, R2.3, R2.5). `[Proposal — Kayed to decide]` A (recommended):
+  **ANSWERED (Kayed, 2026-12-03): A — one town task or rest; no sittings.**
+- **N2. The majlis as a building** (R2.2, R2.3, R2.5). A (recommended):
   house-sized (~2 working days, 1 builder), modest cost a first delve covers, on a fixed plot that can
   be rebuilt or upgraded but never replaced, listed as a story goal on the district checklist. B: big
   (3+ days, builder + helpers) as the first real project.
-- **N3. Where the bond view lives** (R5.7). `[Proposal — Kayed to decide]` A (recommended): word +
+  **ANSWERED (Kayed, 2026-12-03): A — house-sized, 8 work points (~2 days for Ustad Juma), modest cost,
+  fixed plot, can be repaired but never replaced; "Rebuild the majlis" is a story goal on the
+  checklist.** (Upgrades were not part of the answer — see N11.)
+- **N3. Where the bond view lives** (R5.7). A (recommended): word +
   number next to each name in the majlis list, and a "People" page of the district view with wishes.
   B: district view only. Also: show "points to the next tier" or only the total?
+  **ANSWERED (Kayed, 2026-12-03): A — the majlis guest list and a "People" page of the district view,
+  with the points to the next tier.**
 - **N4. Wish bond gain** (R5.9, F2). `[Proposal — Kayed to decide]` `G_wish = 4` for every wish in M13
   (about one good sitting), per-wish values later — or a different number? Coordinate with the
-  checklist rewards in `residents-seal.md`.
-- **N5. Who has wishes that give bond points** (R5.9, R3.6). `[Proposal — Kayed to decide]` A: only
+  checklist rewards in `residents-seal.md`. *(Still open. Kayed confirmed wishes give bond points once
+  only, never taken back.)*
+- **N5. Who has wishes that give bond points** (R5.9, R3.6). A: only
   bond characters (party, elders, key townsfolk); other residents' wishes give the checklist's other
   rewards. B: every resident gets a simple bond so all wishes count.
-- **N6. Bond words** (Tuning Knobs). `[Proposal — Kayed to decide]` "Stranger · Known · Friendly ·
+  **ANSWERED (Kayed, 2026-12-03): every resident has wishes and a bond** (B, using the same bond
+  points and tiers).
+- **N6. Bond words** (Tuning Knobs). "Stranger · Known · Friendly ·
   Close · Trusted · Like family" — accept, or choose others (one set for everyone, or per-character
   sets later)?
-- **N7. Does a week rewind take bonds back?** (R6.6, Edge 26). `[Proposal — Kayed to decide]`
+  **ANSWERED (Kayed, 2026-12-03): accepted — Stranger · Known · Friendly · Close · Trusted · Like
+  family.**
+- **N7. Does a week rewind take bonds back?** (R6.6, Edge 26).
   A (recommended): yes, like all `GameState` — it is time rewinding, not a bond going down, and keeps
   saves simple. B: bonds survive a rewind (people "remember"), which needs a split save and a new rule.
+  **ANSWERED (Kayed, 2026-12-03): A — a weekly rewind takes back the bond points gained that week**
+  (time goes back; no choice ever lowers a bond).
 - **N8. Quiet-evening details** (R4.6). `[Proposal — Kayed to decide]` the list marker text ("a quiet
   evening"), and whether lines come from a small looping per-character pool (recommended) or one fixed
   line.
 - **N9. Ruins refusal text** (R1.7). `[Proposal — Kayed to decide]` "The majlis is still in ruins." —
   accept or reword.
+
+**New questions raised by Kayed's later 2026-12-03 answers:**
+
+- **N10. The majlis's materials** (R2.2). `[Proposal — Kayed to decide]` "Modest cost" = about what
+  one first delve brings home (e.g. in the range of a small house's cost), set in `town-district.md`'s
+  building data — or a specific list?
+- **N11. Damage and upgrades** (R2.5, Edge 33). `[Proposal — Kayed to decide]` The majlis can't be
+  removed either (menu entries disabled, "The majlis stays."); if it is damaged later (surges, M19),
+  sittings pause until it is repaired. Can it ever be upgraded (a bigger majlis), or only repaired?
+- **N12. Residents without conversations** (R3.6, Edge 34). `[Proposal — Kayed to decide]` Every
+  resident has a bond, but M13 writes conversations only for Mahra and Umm Saif. Do other residents
+  appear on the guest list in M13 (sitting with them plays a quiet evening), or only once they have
+  conversations?
+- **N13. Cross-doc follow-up.** `town-district.md` Q32 still describes the majlis rebuild as a large,
+  unique building outside the plots; Kayed's N2 answer makes it house-sized (medium, 8 work points) on a
+  fixed plot. That doc's owner should mark Q32 answered to match.

@@ -24,8 +24,33 @@ Kayed's decisions of 2026-12-03 (`docs/design/DECISIONS.md`) are folded in. In p
 - **Open Questions updated.** Answered questions are marked with their answer; new questions about
   wishes, hidden goals and builders are added at the end.
 
+**Kayed's answers, later on 2026-12-03** (DECISIONS rows "Checklist details", "Seal", "Checklist rewards
+& scope", and "Helpers" from the town GDD):
+
+- **One wish at a time.** Each resident shows one wish from a chain of 1–3; the next appears when one is
+  done (R8.5).
+- **Hidden goals** are revealed by old drawings, inscriptions or family keepsakes found in the dungeon —
+  never religious objects, never anything taken from graves — about 3–5 per district (R8.3).
+- **Elders and children** don't need a job. They may take an optional **light role** (elders: storyteller
+  or advisor; children: apprentice) for a small bonus (R4, F3).
+- **Ticks can be lost.** If a ticked condition breaks (e.g. a home is removed), the tick and its seal
+  share are lost until it is fixed. This **replaces** the old "ticks stay ticked" proposal (R8.2).
+- **One-time rewards stay.** Bond points and new buildings from an item are given **once only** and never
+  taken back; only the seal share goes up and down with ticks (R8.2, R8.4).
+- **Seal weights confirmed:** 70% homes/jobs fit + 30% checklist (F6). Seal shown as **word + 0–100**:
+  Crumbling / Fragile / Holding / Strong at 25 / 50 / 75 (R9).
+- **Day 1:** the 10 residents of day 1 live in the 3 lived-in houses; some already have jobs (Ustad Juma the
+  builder, Hamdan the falaj keeper), the others are jobless until workshops are built (R3).
+- **Rewards:** story goals and some hidden goals unlock new buildings; wishes give bond points (R8.4).
+- **Announcements:** a tick is announced at once and again in the day summary (R8.2).
+- **Alignment** stays a hidden record for the endings only; it never touches the seal (R7).
+- **Scope:** one checklist per district, plus a short town-wide list later (R8.6).
+- **Helpers (from `town-district.md`):** a resident's own job **pauses** while they help on a site, and
+  the helper list shows what each person is currently doing (R4b; old OQ 26).
+- **Status:** approved by Kayed; the questions still open are listed at the end.
+
 ---
-**Status**: Draft — needs Kayed's approval (revised 2026-12-03)
+**Status**: Approved by Kayed 2026-12-03 (remaining open questions listed)
 **Milestone**: M12 (`docs/milestones/M12_residents_seal.md`)
 **Doc type**: New design (the system is not built yet)
 **Date**: 2026-12-03
@@ -135,18 +160,23 @@ meaningful."*
   `work_type` (a work building category, or `builder`, R4b), `needs_water: bool`,
   `likes: Array[StringName]` (tags), `household_id` (optional: people who live together),
   `favoured: bool` (one of Al-Muhsin's chosen families, R6), `arrives: "day1" | "rescued"`,
-  `person_id` (for rescued residents: the `People` id, e.g. Khalfan).
-- **Roster.** The Well quarter holds **about 15–20 residents when full** (DECISIONS 2026-12-03). Known
-  so far: **one builder, the mason Ustad Juma, living in town from day 1**; **Hamdan, the falaj keeper**
-  (`falaj-routing.md`); **Khalfan the potter**, the first rescued resident. Everyone else's names,
-  crafts and stories come from Kayed / the narrative team, following cultural care (Gulf names, real
-  crafts, full people). `[Proposal — Kayed to decide]` split: ~12 from day 1, ~6 rescued (OQ 5, OQ 31).
+  `person_id` (for rescued residents: the `People` id, e.g. Khalfan),
+  `life_stage: "adult" | "elder" | "child"` (elders and children need no job, R4).
+- **Roster.** The Well quarter holds **about 15–20 residents when full** (DECISIONS 2026-12-03); the
+  town decision fixes **10 people on day 1** in 3 lived-in houses and **about 18 when full**. Known
+  so far: **one builder, the mason Ustad Juma, living in town from day 1**; **Hamdan, the falaj keeper**,
+  also in the Well quarter from day 1 (`falaj-routing.md`, `town-district.md`); **Khalfan the potter**,
+  the first rescued resident. Everyone else's names, crafts and stories come from Kayed / the narrative
+  team, following cultural care (Gulf names, real crafts, full people). Children are residents in their
+  own right (they can take an apprentice role, R4), living in their household's home. (OQ 5.)
 
 ### R3. Where residents come from
 - **Day 1 residents.** Many townsfolk live in the quarter from day 1 (DECISIONS 2026-12-03 — answers
-  old OQ 6 as option A). They start with whatever homes and jobs the starting town gives them
-  `[Proposal — Kayed to decide]`: day-1 residents start housed in the standing homes M10 provides; any
-  for whom no home stands yet start unhoused (OQ 31).
+  old OQ 6 as option A). **The 10 day-1 residents live in the 3 lived-in houses** M10 provides. **Some
+  already have jobs** — Ustad Juma (builder) and Hamdan (falaj keeper) for certain; **the others are
+  jobless until workshops are built** (DECISIONS 2026-12-03 "Seal"; answers old OQ 31). So the quarter
+  opens with a small jobless penalty (F5) and early "give X a job" goals. Elders and children among them
+  count as fine without a job (R4). Exactly who else has a job on day 1 is narrative data (OQ 5).
 - **Rescued residents.** A lost person whose state is `home` (`People.state(id) == "home"`, M08 R7)
   becomes a resident ("home … a resident in M12", `scripts/logic/people.gd`). Khalfan is the first.
   A newly rescued resident arrives **unhoused and jobless** until the player assigns them (R4).
@@ -165,16 +195,27 @@ meaningful."*
   town task**) makes this sharper: `[Proposal — Kayed to decide]` assigning homes and jobs is **free**
   and does not use the evening's town task.
 - Re-assigning is always allowed and refunds nothing (there is nothing to refund) — "never punished".
+- **Elders and children** (`life_stage` elder / child) **don't need a job** (DECISIONS 2026-12-03
+  "Checklist details"): they are never counted as jobless (F5). They need a home like everyone else.
+- **Light roles (optional).** An elder may take the light role **storyteller** or **advisor**; a child
+  may take **apprentice**. A light role is optional and gives a **small bonus** to that person's fit
+  (F3, `l_bonus`). `[Proposal — Kayed to decide]` (OQ 34): a light role uses **no work slot** and needs
+  no building of its own (an apprentice names an adult resident whose craft they learn); elders and
+  children can't take a full job; one light role per person; changing it is free like any assignment.
 
 ### R4b. Builders and helpers (reference only)
 - **Some residents are builders**; small buildings need a builder, big ones a builder plus any helpers
   (DECISIONS 2026-12-03). The full construction rules — who is needed, build times, summer afternoons,
   Humaid's help, material payment — are owned by **`town-district.md`** and are not repeated here.
 - What this system needs from it:
-  - A builder's **job is "builder"** (`work_type = builder`). `[Proposal — Kayed to decide]` A builder
-    counts as **employed** whether or not a site is active, and needs no workplace building (OQ 26).
-  - A resident who **helps** on a site keeps their own job for wellbeing and penalties; helping is a
-    temporary task, not a job change `[Proposal — Kayed to decide]` (OQ 26).
+  - A builder's **job is "builder"** (`work_type = builder`) and a builder **counts as employed**
+    whether or not a site is active — Ustad Juma "has a job" on day 1 (DECISIONS 2026-12-03 "Seal").
+    Whether a builder needs a workplace building (e.g. a mason's yard) is still open (OQ 26).
+  - A resident who **helps** on a site has their **own job paused** while they help (DECISIONS
+    2026-12-03 "Helpers", owned by `town-district.md`). The **helper list shows what each person is
+    currently doing** (their job, or already helping elsewhere) so the player knows what they pause.
+    `[Proposal — Kayed to decide]` (OQ 35): a paused job still **counts as their job** for fit (F3) and
+    the penalty (F5) — helping the town never makes someone "jobless".
   - The more builders the quarter has, the more it can build at once — so housing and employing builders
     is itself useful, and "more builders" is a natural district need on the checklist (R8).
 
@@ -218,8 +259,8 @@ meaningful."*
 ### R7. Blueprint alignment (`BlueprintAlignment`)
 - The game records **blueprint alignment**: water sent to the Well and his favoured families housed
   (GDD §2.1b) → a **0–1 score, saved** (M12 checklist).
-- It is a **story record, not a bonus**: no seal, checklist or reward formula reads it
-  `[Proposal — Kayed to decide]` (OQ 29). Later use: the Pact ending needs a redesigned water network
+- It is a **hidden story record for the endings only, not a bonus**: no seal, checklist or reward
+  formula reads it (DECISIONS 2026-12-03 "Checklist rewards & scope"; answers that part of OQ 29). Later use: the Pact ending needs a redesigned water network
   and people well housed (GDD §2.1b) — read by M35.
 - Alignment is tracked whether or not the overlay is shown, and is **hidden from the player**
   (M12 checklist: "hidden from the player; debug-visible").
@@ -238,46 +279,72 @@ function), optional `resident_id`, optional `reward_building_id`, and (hidden go
 | **Story goal** | the story | "rebuild the majlis" (it starts in ruins; an early town goal — DECISIONS 2026-12-03, `majlis-bonds.md`) |
 | **Hidden bonus goal** | the district | revealed by an unlockable found in the dungeon (R8.3) |
 
-**R8.2 Ticking.** `[Proposal — Kayed to decide]` (OQ 22, OQ 30):
-- An item ticks **automatically** when its condition becomes true; it is announced at once with a short
-  message and listed again in the night's day summary (daily rhythm, DECISIONS 2026-12-03).
-- A ticked item **stays ticked** even if its condition later breaks (bonds only go up; "never
-  punished"). The ongoing state of homes, jobs and water is still measured live by wellbeing (F3) and
-  the penalty (F5), so breaking a wish's condition still costs something — just not the tick.
-- Each item ticks at most once; its rewards are given once.
+**R8.2 Ticking** (DECISIONS 2026-12-03 "Checklist details", "Seal", "Checklist rewards & scope";
+answers old OQ 22 and OQ 30):
+- An item ticks **automatically** when its condition becomes true. A tick is **announced at once** with a
+  short message **and again in the night's day summary**.
+- **Ticks can be lost.** If a ticked item's condition later breaks (e.g. a home it needs is removed, a
+  channel it needs is rerouted), the item **un-ticks** and its **seal share is lost** (it leaves `K_d`,
+  F4) **until the condition is true again**, when it re-ticks by itself. *(This replaces the earlier
+  "ticks stay ticked" proposal.)*
+- **One-time rewards are given once only and never taken back.** The first time an item ticks, its
+  bond points and any new building are given; losing the tick later does not remove them, and
+  re-ticking does not give them again. Only the seal share goes up and down with the tick.
+- `[Proposal — Kayed to decide]` (OQ 36): a **lost tick is announced** too (a short message naming what
+  broke, and a line in the day summary), and the checklist shows the item as "lost — fix: …" rather than
+  hiding it, so the player always knows how to win it back.
 
-**R8.3 Hidden bonus goals.** `[Proposal — Kayed to decide]` (OQ 21):
-- A hidden goal's `reveal_flag` is set by finding an **unlockable** in the dungeon (e.g. an old district
-  drawing, an inscription Obaid can read, a lost person's keepsake). Respect cultural care: no
-  religious texts or objects as unlockables.
-- Before it is revealed the goal shows as a **"?????"** line on the checklist (same no-spoilers rule as
-  the room-sketch build menu), so the player knows something is waiting below.
+**R8.3 Hidden bonus goals** (DECISIONS 2026-12-03 "Checklist details"; answers most of old OQ 21):
+- A hidden goal's `reveal_flag` is set by finding an **unlockable** in the dungeon: an **old drawing**,
+  an **inscription**, or a **family keepsake**. Cultural care: **never a religious object** and **never
+  anything taken from a grave**.
+- About **3–5 hidden goals per district**.
+- `[Proposal — Kayed to decide]` (OQ 37): before it is revealed the goal shows as a **"?????"** line on
+  the checklist (same no-spoilers rule as the room-sketch build menu), so the player knows something is
+  waiting below.
 - A hidden goal's condition cannot tick before it is revealed, even if already true; it ticks on reveal
   if true then.
 - Hidden goals are **bonus**: they are not needed to reach full checklist progress (F4), they make it
   easier.
 
-**R8.4 Rewards** (DECISIONS 2026-12-03: seal strength, bond points, new buildings — not materials):
-- **Seal strength** — via checklist progress `K_d` (F4). Every kind contributes.
-- **Bond points** — a ticked **wish** gives bond points with the resident it belongs to. The amount and
-  the bond scale belong to `majlis-bonds.md` (bonds only go up). `[Proposal — Kayed to decide]` (OQ 24).
-- **New buildings** — an item with `reward_building_id` adds that building to the town build menu
-  (`town-district.md`). Never materials, money or items.
+**R8.4 Rewards** (DECISIONS 2026-12-03: seal strength, bond points, new buildings — not materials;
+"Checklist rewards & scope"):
+- **Seal strength** — via checklist progress `K_d` (F4), **only while the item is ticked**. Every kind
+  contributes.
+- **Bond points** — **wishes give bond points** with the resident they belong to, once (R8.2). The
+  amount and the bond scale belong to `majlis-bonds.md`. `[Proposal — Kayed to decide]` (OQ 24): needs,
+  story goals and hidden goals give no bond points.
+- **New buildings** — **story goals and some hidden goals** unlock a new building (`reward_building_id`
+  → the town build menu, `town-district.md`), once; it stays unlocked even if the tick is later lost.
+  `[Proposal — Kayed to decide]` (OQ 25): district needs and wishes don't unlock buildings. Never
+  materials, money or items.
 
-**R8.5 Wishes over time.** `[Proposal — Kayed to decide]` (OQ 19, OQ 20): each resident shows **one
-active wish** at a time from a short chain (1–3 wishes); when one ticks, the next appears. A rescued
-resident's first wish appears when they come home.
+**R8.5 Wishes over time** (DECISIONS 2026-12-03 "Checklist details"; answers old OQ 19): each
+resident shows **one wish at a time** from a chain of **1–3 wishes**; when one is done (first ticked),
+the next appears. A rescued resident's first wish appears when they come home. Every resident has
+wishes and a bond (`majlis-bonds.md`). `[Proposal — Kayed to decide]` (OQ 33): if an earlier wish's tick
+is lost after the next wish has appeared, the earlier wish comes back on the list as "lost — fix: …"
+beside the active one (its seal share is out until fixed); the chain does not step back.
+
+**R8.6 Scope** (DECISIONS 2026-12-03 "Checklist rewards & scope"; answers old OQ 32): **one checklist
+per district**; a **short town-wide list** comes later (not in M12). The data shape keeps a
+`district_id` on each item so a town-wide list (`district_id = ""`) can be added without a migration of
+item ids `[Proposal]`.
 
 ### R9. District view (player-facing)
 - Shows **words + numbers + the checklist** (DECISIONS 2026-12-03):
-  - **Seal strength** as a word and a number — `[Proposal — Kayed to decide]` (OQ 28) bands:
+  - **Seal strength** as a **word + a number 0–100** (DECISIONS 2026-12-03 "Seal"; answers old OQ 28):
     0–24 *Crumbling*, 25–49 *Fragile*, 50–74 *Holding*, 75–100 *Strong* (strength × 100, rounded down).
   - **Water**: watered buildings / buildings needing water.
   - **People**: residents in the quarter, housed, with a job; names of anyone waiting for a home or a
     job.
-  - **The checklist**, grouped by kind, ticked items kept visible; hidden goals as "?????" until
-    revealed; each wish names its resident.
-- The bond view (`majlis-bonds.md`) also lists that person's wishes from this checklist.
+  - **People**: also shows what each person is doing (job, light role, or helping on a site — job
+    paused) `[Proposal]`.
+  - **The checklist**, grouped by kind, ticked items kept visible; lost ticks shown as "lost — fix: …"
+    (R8.2); hidden goals as "?????" until revealed (OQ 37); each wish names its resident.
+- The bond view lives in the **majlis guest list** and a **"People" page of this district view**
+  (`majlis-bonds.md`, DECISIONS 2026-12-03 "Bonds & rewind"); it lists each person's active wish from
+  this checklist.
 - **Alignment is not shown** to the player (R7); a debug panel shows it alongside the full formula
   terms (old OQ 15 answered: the player sees the district view; only alignment and raw terms are
   debug-only).
@@ -286,10 +353,13 @@ resident's first wish appears when they come home.
 - Any new `GameState` key ⇒ bump `SaveMigrations.CURRENT`, add a migration, validation and a test
   (CLAUDE.md "Saves"). The `town` key exists since v0 with no rules yet (`save.md` §1).
 - Proposed shape under `town` `[Proposal — Kayed to decide]` (OQ 10):
-  `town.residents: {resident_id: {home: plot_id | "", work: plot_id | "builder" | ""}}`,
-  `town.checklist_done: {item_id: day_ticked}`, `town.wish_step: {resident_id: int}` (if R8.5 chains),
-  and `town.alignment: {district_id: float}`. Revealed hidden goals are derived from their reveal flags
-  (already saved by the dungeon), not stored twice. Ids are untrusted on load and checked against the
+  `town.residents: {resident_id: {home: plot_id | "", work: plot_id | "builder" | "", role:
+  "" | "storyteller" | "advisor" | "apprentice"}}`,
+  `town.checklist_done: {item_id: day_first_ticked}` (= "rewards already given"; never removed),
+  `town.wish_step: {resident_id: int}` (R8.5 chains), and `town.alignment: {district_id: float}`.
+  Whether an item is **ticked now** is not stored: it is derived live (revealed, appeared, and condition
+  true), so a lost tick comes back by itself when fixed. Revealed hidden goals are derived from their
+  reveal flags (already saved by the dungeon), not stored twice. Ids are untrusted on load and checked against the
   roster, the checklist data and the district's plots (as `world.built` is, ADR-0005).
 - The schema version is the next one after whatever M10/M11 add.
 
@@ -297,8 +367,10 @@ resident's first wish appears when they come home.
 
 All formulas below are **`[Proposal — Kayed to decide]`** unless marked sourced. Sourced shape: "water
 coverage gate × wellbeing" (M12 checklist); unhoused/jobless weaken the district *a little*, checklist
-items give seal strength, and the blueprints give *no bonus* (DECISIONS 2026-12-03). Terms, weights and
-numbers are proposals. All numbers live in `data/balance/seal.tres`.
+items give seal strength, and the blueprints give *no bonus* (DECISIONS 2026-12-03). **Confirmed by
+Kayed 2026-12-03:** the overall shape `S = water × (70% fit + 30% checklist) − small penalty`
+(`c_w = 0.30`), the 0–100 display and the band edges 25/50/75; elders/children need no job; light roles
+give a small bonus; ticks can be lost. Other terms, weights and numbers remain proposals. All numbers live in `data/balance/seal.tres`.
 
 ### F1. Water coverage of a district
 ```
@@ -321,8 +393,10 @@ W_d = watered_d / water_needing_d          (W_d = 0 if water_needing_d = 0 → s
 
 ### F3. Fit (wellbeing) of one housed resident
 ```
-wb_r = Σ_k (a_k · m_k) / Σ_k a_k      over k ∈ {home, work, water, likes};
-                                      a jobless resident leaves out the work term (it is in F5 instead)
+base_r = Σ_k (a_k · m_k) / Σ_k a_k    over k ∈ {home, work, water, likes};
+                                      a jobless resident leaves out the work term (it is in F5 instead);
+                                      an elder or child always leaves out the work term (no job needed)
+wb_r   = min(1, base_r + l_bonus · role_r)
 ```
 | Variable | Meaning | Range |
 |---|---|---|
@@ -331,9 +405,16 @@ wb_r = Σ_k (a_k · m_k) / Σ_k a_k      over k ∈ {home, work, water, likes};
 | `m_water` | 1 if `needs_water` is false or their home is watered; 0 otherwise | {0, 1} |
 | `m_likes` | liked tags present at/next to their home ÷ number of likes (1 if no likes) | 0.0–1.0 |
 | `a_*` | weights `a_home 0.35, a_work 0.30, a_water 0.20, a_likes 0.15` | ≥ 0, sum > 0 |
+| `role_r` | 1 if an elder or child holds a light role (storyteller, advisor, apprentice — R4); else 0 | {0, 1} |
+| `l_bonus` | small fit bonus for a light role `[Proposal]` (sourced: "small bonus") | default 0.05, 0.0–0.10 |
 | `wb_r` | fit | 0.0–1.0 |
 
 Unhoused residents have no `wb_r` (they are in F5). "Next to" = adjacent plots in M10's `DistrictDef`.
+A helper's paused job still counts as their job here (OQ 35, proposal).
+
+*Light-role example:* an elder in the right home, watered, 1 of 2 likes, no job term:
+`base = (0.35 + 0.20 + 0.075) / 0.70 = 0.893`; as the quarter's storyteller `wb = 0.893 + 0.05 = 0.943`.
+An elder already at `base = 1.0` stays at 1.0 (the cap).
 
 ```
 WB_d = (Σ wb_r over housed residents of d) / H_d        H_d = housed residents; WB_d = 0 if H_d = 0
@@ -342,8 +423,10 @@ WB_d = (Σ wb_r over housed residents of d) / H_d        H_d = housed residents;
 ### F4. Checklist progress
 ```
 pts(item)  = p_wish | p_need | p_story | p_hidden          by kind
-K_d = min(1, (Σ pts of ticked items in d, all kinds incl. hidden) / (Σ pts of all non-hidden items in d))
+K_d = min(1, (Σ pts of items ticked NOW in d, all kinds incl. hidden) / (Σ pts of all non-hidden items in d))
 ```
+"Ticked now" means the condition is true at this moment (R8.2): a lost tick drops out of the numerator
+until it is fixed; the one-time rewards it gave stay.
 | Variable | Meaning | Default | Range |
 |---|---|---|---|
 | `p_wish` | points per wish | 1 | 0.5–2 |
@@ -363,7 +446,7 @@ P_d = min(p_cap, p_unhoused · U_d + p_jobless · J_d)
 | Variable | Meaning | Default | Range |
 |---|---|---|---|
 | `U_d` | residents of d with no home | — | 0..20 |
-| `J_d` | **housed** residents of d with no job (unhoused are counted once, in `U_d`) | — | 0..20 |
+| `J_d` | **housed adult** residents of d with no job (unhoused are counted once, in `U_d`; elders and children are never counted; a helper's paused job counts as a job) | — | 0..20 |
 | `p_unhoused` | penalty per unhoused resident | 0.02 | 0.0–0.05 |
 | `p_jobless` | penalty per jobless resident | 0.01 | 0.0–0.03 |
 | `p_cap` | most the penalty can take | 0.10 | 0.0–0.2 |
@@ -377,7 +460,7 @@ S_d = clamp( G(W_d) × ((1 − c_w) · WB_d + c_w · K_d) − P_d , 0, 1 )
 ```
 | Variable | Meaning | Default | Range |
 |---|---|---|---|
-| `c_w` | share of strength from the checklist | 0.30 | 0.1–0.5 |
+| `c_w` | share of strength from the checklist — **confirmed by Kayed 2026-12-03** (70/30) | 0.30 | 0.1–0.5 |
 | `S_d` | seal strength | — | 0.0–1.0 (shown ×100) |
 
 No term reads the blueprints or alignment (no hidden bonus). The checklist sits inside the water gate:
@@ -418,6 +501,11 @@ A_d    = b_well·F_well + b_fav·F_fav           b_well + b_fav = 1 (defaults 0.
   (Khalfan's "a home next to the pottery" and one more): `WB = (6 + 2.25 + 1 + 1 + 1)/12 = 0.9375`,
   `K = 16/26 = 0.615`, `P = 0` → `S = 0.9615 × (0.656 + 0.185) = 0.809` → **80, "Strong"**. Each wish
   also gives bond points with its resident (amount per `majlis-bonds.md`).
+- **A tick is lost.** Later the player removes a small shade structure that a neighbour's ticked wish
+  ("shade by my door") needs — no one lives or works in it and it needs no water. The wish un-ticks:
+  `K = 15/26 = 0.577` → `S = 0.9615 × (0.656 + 0.173) = 0.797` → **79, "Strong"**. The bond points that
+  wish gave stay. Rebuilding the shade re-ticks it (`K` back to 16/26, `S` back to 0.809) and gives
+  **no** second bond award.
 - **Blueprints vs. own design:** two layouts with the same water, fit and ticks give the same `S`,
   whatever their alignment — the ghost layout has no bonus term.
 - **Alignment** (hidden): 6 of 20 flow units to the Well (`F_well 0.3`), 1 of 2 favoured households
@@ -430,7 +518,8 @@ A_d    = b_well·F_well + b_fav·F_fav           b_well + b_fav = 1 (defaults 0.
   district need such as "no one waiting for a home" stays unticked until they are housed.
 - **E2. A building is replaced or removed (M10; half its materials refunded, DECISIONS 2026-12-03)
   while residents live or work there.** They become unhoused / jobless at once; nobody is deleted; the
-  view names who was displaced. Already-ticked items stay ticked (R8.2). Dungeon structures are
+  view names who was displaced. Any ticked item whose condition this breaks **loses its tick and seal
+  share** until fixed (R8.2); the bond points and buildings it already gave stay. Dungeon structures are
   permanent and never displace anyone.
 - **E3. A home loses water** (channel rerouted). `m_water` becomes 0 for its residents on the next
   solve; strength drops; residents stay. A dry workplace "doesn't work" (M11): its workers count as
@@ -443,7 +532,8 @@ A_d    = b_well·F_well + b_fav·F_fav           b_well + b_fav = 1 (defaults 0.
 - **E7. All water goes to the Well.** `F_well = 1`; homes are dry; `S_d` is low under the gate.
 - **E8. A person is `sheltered` or `lost`.** Not a resident yet; no wish appears; does not count in `U_d`.
 - **E9. Save has an unknown resident id, plot id or checklist item id.** The entry is dropped on load;
-  the resident becomes unhoused / jobless; an unknown ticked item is forgotten (no reward replayed).
+  the resident becomes unhoused / jobless; an unknown "rewards given" item id is forgotten (no reward
+  replayed); an unknown light role is cleared.
 - **E10. Legacy flag `found_khalfan`.** Counts as `home` (`People.state`), so Khalfan is a resident.
 - **E11. Old save (before this schema).** Migration adds empty `town.residents`, `town.checklist_done`,
   `town.alignment`; day-1 residents are placed as on a new game; rescued people start unhoused;
@@ -468,6 +558,23 @@ A_d    = b_well·F_well + b_fav·F_fav           b_well + b_fav = 1 (defaults 0.
   wait unhoused; the penalty cap `p_cap` bounds the loss.
 - **E21. A reward building is already unlocked** (by another item or another route). Nothing more
   happens; the item still gives its seal points and bond points.
+- **E22. A tick is lost, then fixed.** The item re-ticks when its condition is true again; its seal
+  share returns; the re-tick is announced, but **no reward is given a second time** (`checklist_done`
+  already holds it).
+- **E23. An item that unlocked a building loses its tick.** The building stays in the build menu, and a
+  standing copy stays standing; only the seal share goes.
+- **E24. A tick flickers within one action** (e.g. the player moves a resident out and straight back in
+  the same assignment screen). Ticks are re-evaluated when the screen is closed / the action is
+  confirmed, so no lost-and-regained messages are spammed `[Proposal]`.
+- **E25. An earlier wish's tick is lost after the next wish has appeared.** Both show; the earlier one
+  as "lost — fix: …" (R8.5, OQ 33). The chain never steps back.
+- **E26. An elder or child with no light role.** Not jobless; no penalty; fit leaves out the work term
+  (F3). Giving them a role raises their fit by `l_bonus` (capped at 1); taking it away lowers it by the
+  same and never adds a penalty.
+- **E27. A helper is on a site.** Their own job is paused (`town-district.md`) but still counts for F3
+  and F5 (OQ 35); the helper list and the People page say "helping at …, job paused".
+- **E28. Day 1.** The 10 day-1 residents are housed in the 3 lived-in houses; adults without a job add
+  `p_jobless` each to `P_d` (capped); elders and children add nothing.
 
 ## Dependencies
 
@@ -517,9 +624,10 @@ All in `data/balance/seal.tres`; all values are proposals (see Formulas).
 | `p_unhoused` | 0.02 | 0.0–0.05 | how much one unhoused person weakens the district |
 | `p_jobless` | 0.01 | 0.0–0.03 | how much one jobless person weakens it |
 | `p_cap` | 0.10 | 0.0–0.2 | the most lacking homes/jobs can cost ("a little") |
-| `c_w` | 0.30 | 0.1–0.5 | how much the checklist matters vs. fit |
+| `c_w` | 0.30 (confirmed by Kayed) | 0.1–0.5 | how much the checklist matters vs. fit |
+| `l_bonus` | 0.05 | 0.0–0.10 | the small fit bonus of an elder's or child's light role (F3) |
 | `p_wish` / `p_need` / `p_story` / `p_hidden` | 1 / 2 / 3 / 2 | see F4 | what each kind of item is worth |
-| `band_edges` | 25 / 50 / 75 | ascending, 0–100 | where the seal words change (R9) |
+| `band_edges` | 25 / 50 / 75 (confirmed by Kayed) | ascending, 0–100 | where the seal words change (R9) |
 | `b_well` / `b_fav` | 0.5 / 0.5 | each 0.2–0.8, sum 1 | what alignment measures (story only) |
 
 Checklist content (items, conditions, reward buildings, reveal flags) lives in `data/checklist/*.tres`,
@@ -530,7 +638,9 @@ not in balance. Bond points per wish are a `majlis-bonds.md` knob. Surge thresho
 Logic (GUT, `tests/logic/test_seal_rules.gd`, `test_checklist.gd`, plus an alignment test):
 1. `ResidentDef` loads for every file in `data/residents/`; ids are unique; every `home_type` /
    `work_type` names a building category in M10's data or `builder`; the roster has 15–20 residents.
-2. A new game has the day-1 residents present; a person whose `People.state` is `home` is a resident;
+2. A new game has the 10 day-1 residents present and housed in the 3 lived-in houses, with Ustad Juma
+   employed as builder and Hamdan as falaj keeper and the other day-1 adults jobless unless the roster
+   data gives them a job; a person whose `People.state` is `home` is a resident;
    `lost` and `sheltered` people are not; `found_khalfan = true` makes Khalfan a resident.
 3. A resident holds at most one home and one job; assigning to a full building fails and changes
    nothing; a building with N slots accepts exactly N; an unfinished building accepts none.
@@ -541,19 +651,33 @@ Logic (GUT, `tests/logic/test_seal_rules.gd`, `test_checklist.gd`, plus an align
 6. The penalty never exceeds `p_cap`: with 20 unhoused residents, `P_d = p_cap`.
 7. Two districts identical in water, fit and ticks but with alignment 0.0 and 1.0 have equal `S_d`
    (no blueprint bonus).
-8. Checklist: an item ticks when its condition becomes true; stays ticked when it later becomes false;
-   gives its rewards exactly once; a hidden goal cannot tick before its reveal flag is set and ticks on
-   reveal if already true; hidden goals are not in the `K_d` denominator; `K_d` never exceeds 1.
-9. A ticked wish awards bond points to its own resident (through the `majlis-bonds.md` API) and to no
-   one else; an item with `reward_building_id` makes that building appear in the build menu; no item
-   ever adds materials, money or items.
+8. Checklist: an item ticks when its condition becomes true; **un-ticks when its condition later
+   becomes false** (its points leave `K_d` and `S_d` falls by exactly that share) and **re-ticks** when
+   the condition is true again; a hidden goal cannot tick before its reveal flag is set and ticks on
+   reveal if already true; hidden goals are not in the `K_d` denominator; `K_d` never exceeds 1. The
+   worked example's lost tick gives 0.797 (±0.001) and fixing it gives 0.809 again.
+9. Rewards once only: the first tick of a wish awards bond points to its own resident (through the
+   `majlis-bonds.md` API) and to no one else; losing the tick does **not** remove those points;
+   re-ticking does **not** award them again. An item with `reward_building_id` makes that building
+   appear in the build menu on its first tick, and it stays there after the tick is lost. No item ever
+   adds materials, money or items.
+9b. Each resident shows exactly one active wish; ticking it makes the next wish in their chain (if any)
+   appear; a chain has 1–3 wishes; a resident who is not yet home shows none.
+9c. Elders and children never count in `J_d`; giving one a light role raises their `wb_r` by
+   `l_bonus` (capped at 1); an adult cannot take a light role and an elder or child cannot take a full
+   job (proposal OQ 34 — test follows Kayed's answer).
+9d. A resident helping on a site still counts as employed in F3 and F5 (proposal OQ 35 — test follows
+   Kayed's answer).
+9e. Seal display: strength 0.24 → "24, Crumbling"; 0.25 → "25, Fragile"; 0.50 → "50, Holding";
+   0.75 → "75, Strong"; 1.0 → "100, Strong".
 10. `BlueprintAlignment` returns 0.0 with no Well flow and no favoured households housed, 1.0 with all
     flow to the Well and all favoured households placed per the ghost, the worked-example 0.40, and is
     always within 0–1.
 11. All numbers are read from `data/balance/seal.tres`; changing a knob there changes the result.
 
 Save:
-12. Assignments, ticked items, wish steps and alignment survive save → load unchanged; a save from the
+12. Assignments (with light roles), "rewards given" items, wish steps and alignment survive save → load
+    unchanged; current ticks are re-derived on load and match those before saving; a save from the
     previous schema migrates (E11), validates, and a test covers it; unknown ids are dropped (E9).
 
 Integration / visual (retained screenshots in `production/qa/evidence/`):
@@ -563,6 +687,11 @@ Integration / visual (retained screenshots in `production/qa/evidence/`):
     alignment does not appear in it (only in the debug panel).
 15. Finding a test unlockable in the dungeon turns a "?????" line into a named hidden goal in the
     district view.
+15b. A new tick shows a short message at once and is listed again in that night's day summary;
+    removing a building a ticked item needs shows the item as lost in the checklist (and, per proposal
+    OQ 36, a message and a summary line).
+15c. The site helper list and the People page show what each resident is currently doing (job, light
+    role, or helping — job paused).
 16. Kayed's playtest: building the quarter once by the blueprints and once his own way can reach the
     same seal strength; housing a rescued Khalfan ticks his wish and raises the number; he reports
     whether housing people feels meaningful.
@@ -578,10 +707,12 @@ Integration / visual (retained screenshots in `production/qa/evidence/`):
 3. Should the B key in town clash-proof against dungeon build mode (B/Y)? (Different scenes, so no
    runtime clash; confirm the gamepad button — see 17.) *(Still open.)*
 4. `ResidentDef` fields (R2). — **Partly answered 2026-12-03:** every resident needs a home + one job
-   (`home_type`, `work_type` stay; `builder` is a job). Still open: `household_id`, `favoured`, what
-   "likes" are, and the new `arrives` / wish fields.
+   (`home_type`, `work_type` stay; `builder` is a job); later the same day: elders and children need no
+   job (new `life_stage` field, light roles). Still open: `household_id`, `favoured`, what "likes" are,
+   and the new `arrives` / wish fields.
 5. Who is on the district 1 roster? — **Partly answered 2026-12-03:** ~15–20 residents when full; the
-   mason Ustad Juma (builder) from day 1; Khalfan is the first rescued; Hamdan is the falaj keeper. Still
+   mason Ustad Juma (builder) from day 1; Khalfan is the first rescued; Hamdan is the falaj keeper and
+   lives in the Well quarter from day 1; 10 people on day 1, about 18 when full. Still
    open: everyone else's names, crafts and households (narrative, under cultural care).
 6. Where residents come from. — **Answered 2026-12-03:** option A. Many live there from day 1; more come
    home as rescued lost people.
@@ -609,40 +740,58 @@ Integration / visual (retained screenshots in `production/qa/evidence/`):
 
 **New questions raised by the 2026-12-03 decisions**
 
-19. `[Proposal — Kayed to decide]` **How many wishes per resident?** Proposal: one active at a time,
-    from a chain of 1–3 per person (~30–40 wishes in a full quarter).
-20. `[Proposal — Kayed to decide]` **Do wishes change over time?** Proposal: the next wish in the chain
-    appears when one ticks; optionally a new wish appears at a bond tier or a new chapter. Seasonal
-    wishes (summer shade) are a later option.
-21. `[Proposal — Kayed to decide]` **How do dungeon unlockables reveal hidden goals?** Proposal: an
-    unlockable (old district drawing, an inscription Obaid reads, a lost person's keepsake — never a
-    religious object) sets a reveal flag; before that the goal shows as "?????". Alternative: hidden
-    goals are invisible until revealed. Also: roughly how many per district (proposal 3–5)?
-22. `[Proposal — Kayed to decide]` **Do ticks stay ticked** if the condition later breaks (proposal:
-    yes, like bonds only going up), or can an item un-tick?
-23. `[Proposal — Kayed to decide]` **How much does the checklist matter?** Proposal: 30% of strength
-    (`c_w`), points wish 1 / need 2 / story 3 / hidden 2; penalty 0.02 per unhoused, 0.01 per jobless,
-    capped at 0.10.
-24. `[Proposal — Kayed to decide]` **Bond points per ticked wish** — how many, compared with a majlis
-    talk and a quiet evening? (Owned by `majlis-bonds.md`.) Do needs or story goals give bond points to
-    anyone?
-25. `[Proposal — Kayed to decide]` **Which items unlock new buildings?** Proposal: every story goal and
-    every hidden goal unlocks one; some district needs do; wishes usually don't.
-26. `[Proposal — Kayed to decide]` **Builders' job.** Does a builder count as employed when no site is
-    active (proposal: yes)? Do they need a workplace (e.g. a mason's yard)? Does a resident helping on a
-    site keep their own job (proposal: yes)?
-27. `[Proposal — Kayed to decide]` **People who can't work** (elders, children): exempt from "one job",
-    or do elders have jobs such as hosting at the majlis or teaching a craft? Proposal: elders take a
-    light job; children are part of a household, not separate residents.
-28. `[Proposal — Kayed to decide]` **Seal words and numbers:** bands *Crumbling / Fragile / Holding /
-    Strong* at 25/50/75, shown as 0–100? Other wording?
-29. `[Proposal — Kayed to decide]` **Alignment and funding after "no hidden bonus".** Keep tracking
-    alignment as a hidden story record for the ending (proposal: yes, never used by seal strength)? Does
-    the visible **bonus funding** for following the blueprints (GDD §2.1b, M24) stay, shrink, or go?
-30. `[Proposal — Kayed to decide]` **When is a tick announced?** At once with a short message and again
-    in the night's day summary (proposal), or only in the summary?
-31. `[Proposal — Kayed to decide]` **Day-1 start state.** Roughly how many residents on day 1 vs.
-    rescued (proposal ~12 vs ~6)? Do day-1 residents start housed and employed, or does the quarter open
-    with some people already waiting for homes (more early goals, but a starting penalty)?
-32. `[Proposal — Kayed to decide]` **Checklist across districts.** Is there also a town-wide checklist
-    later, or only one per district? (Out of M12 scope; affects the data shape.)
+19. **How many wishes per resident?** — **Answered 2026-12-03:** **one wish at a time** from a chain of
+    **1–3** per person; the next appears when one is done (R8.5).
+20. **Do wishes change over time?** — **Partly answered 2026-12-03:** the next wish in the chain appears
+    when one is done. *Still open:* does a new wish also appear at a bond tier or a new chapter, and
+    are seasonal wishes (summer shade) wanted later?
+21. **How do dungeon unlockables reveal hidden goals?** — **Answered 2026-12-03:** old drawings,
+    inscriptions or family keepsakes found in the dungeon (never religious objects, never from graves);
+    about **3–5 per district**. *The "?????" line vs. fully invisible part is still open — see 37.*
+22. **Do ticks stay ticked?** — **Answered 2026-12-03:** **no — ticks can be lost** when the condition
+    breaks, and the seal share goes with them until fixed; one-time rewards (bond points, new buildings)
+    are given once only and never taken back (R8.2).
+23. **How much does the checklist matter?** — **Partly answered 2026-12-03:** **70% fit / 30%
+    checklist** confirmed (`c_w = 0.30`). *Still open:* points per kind (wish 1 / need 2 / story 3 /
+    hidden 2) and the penalty sizes (0.02 unhoused, 0.01 jobless, cap 0.10) remain proposals.
+24. **Bond points per ticked wish.** — **Partly answered 2026-12-03:** wishes give bond points (once).
+    *Still open:* how many, compared with a sitting and a quiet evening (owned by `majlis-bonds.md`), and
+    whether needs, story goals or hidden goals give bond points to anyone (proposal: no).
+25. **Which items unlock new buildings?** — **Answered 2026-12-03:** **story goals and some hidden
+    goals** unlock new buildings; wishes give bond points. *Still open (small):* can a district need ever
+    unlock a building (proposal: no)?
+26. **Builders' job.** — **Answered 2026-12-03:** a builder counts as employed (Juma "has a job" on day 1);
+    a helper's **own job pauses** while they help, and the helper list shows what each person is doing
+    (decided in `town-district.md`). *Still open:* does a builder need a workplace building (e.g. a
+    mason's yard)? And see 35.
+27. **People who can't work** (elders, children). — **Answered 2026-12-03:** they don't need a job; they
+    may take an optional **light role** (elders: storyteller, advisor; children: apprentice) for a small
+    bonus (R4, F3). Details: see 34.
+28. **Seal words and numbers.** — **Answered 2026-12-03:** word + 0–100, *Crumbling / Fragile / Holding /
+    Strong* at 25 / 50 / 75.
+29. **Alignment and funding after "no hidden bonus".** — **Partly answered 2026-12-03:** alignment stays a
+    **hidden record for the endings only** and never affects the seal. *Still open:* does the visible
+    **bonus funding** for following the blueprints (GDD §2.1b, M24) stay, shrink, or go?
+30. **When is a tick announced?** — **Answered 2026-12-03:** at once **and** again in the day summary.
+31. **Day-1 start state.** — **Answered 2026-12-03:** 10 residents on day 1 in 3 lived-in houses (about 18
+    when full); some have jobs (Juma the builder, Hamdan the falaj keeper), others are jobless until
+    workshops are built. *Still open:* exactly which other day-1 residents have jobs (narrative data,
+    with 5).
+32. **Checklist across districts.** — **Answered 2026-12-03:** one checklist **per district**, plus a short
+    **town-wide list later** (R8.6).
+
+**New questions raised by Kayed's later 2026-12-03 answers**
+
+33. `[Proposal — Kayed to decide]` **A lost tick on an earlier wish.** If an earlier wish in a chain loses
+    its tick after the next wish has appeared, proposal: it comes back as "lost — fix: …" beside the
+    active wish; the chain never steps back (R8.5, E25).
+34. `[Proposal — Kayed to decide]` **Light roles in detail.** Proposal: a light role uses no work slot
+    and no building; an apprentice names an adult whose craft they learn; elders and children can't take
+    a full job; one role each; bonus `l_bonus = 0.05` to fit. Alternatives: the storyteller needs the
+    rebuilt majlis; an elder may take a full job if they wish.
+35. `[Proposal — Kayed to decide]` **Does a paused job still count?** Proposal: a helper's paused job
+    still counts as their job for fit and the penalty, so helping never makes anyone "jobless".
+36. `[Proposal — Kayed to decide]` **Announcing a lost tick.** Proposal: a short message at once and a
+    line in the day summary, with the item shown as "lost — fix: …" on the checklist.
+37. `[Proposal — Kayed to decide]` **Unrevealed hidden goals:** shown as "?????" lines (proposal) or fully
+    invisible until revealed?

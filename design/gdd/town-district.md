@@ -64,7 +64,8 @@ What changed after Kayed's decisions today, in plain words:
 - **Who lives where and who works where** is now owned by the residents doc (`residents-seal.md`); this doc
   owns plots, plans and the construction/worker system, which the falaj (Hamdan and helpers) will reuse.
 - **Approved by Kayed (2026-12-03)** with these changes. Answered questions are marked; the ones still open
-  (Q2, Q4, Q5, Q7, Q8, Q12, Q15–Q17, Q21, Q32, Q35–Q40, and surges in Q28) are listed under Open Questions.
+  (Q2, Q4, Q5, Q7, Q8, Q12, Q15–Q17, Q21, Q37, Q39, Q40, and surges in Q28; Q35, Q36 and Q38 were
+  answered yes later on 2026-12-03 — "Falaj crew" and "Falaj details") are listed under Open Questions.
 
 > **How to read this draft.** Plain statements are rules taken from the sources above, with the source
 > named. Anything the sources do not settle is marked **[Proposal — Kayed to decide]**, gives one or two
@@ -304,9 +305,8 @@ The **site crate** beside a planned plot is its own interactable (R6a):
   chooses the helpers (R7) and confirms. This **does not spend a time slot** (Kayed, 2026-12-03: "organising
   is free" — planning, filling crates and giving the word cost no slot; answers Q19). The plan then joins the **builder's queue** (R7). Work actually begins
   by itself when the crate is full and the builder is free (R9); the crate's contents are used up then.
-  **[Proposal — Kayed to decide] (Q36)** the word can be given before the crate is full (the plan then
-  waits with "crate needs <X>"); alternative: "start work" is offered only once the crate is full.
-  Recommend: allowed early.
+  The word **can be given before the crate is full** (the plan then waits with "crate needs <X>") (Kayed,
+  2026-12-03 "Falaj details"; answers Q36).
 - **Replacing:** a built plot can carry a plan for a different fitting building. The old building stands
   and works until the new work actually starts (R9 step 4).
 - **Removing:** a built plot can be cleared back to empty (DECISIONS 2026-12-03 "can be replaced/removed";
@@ -335,8 +335,8 @@ old F5, Q9, Q30).
 - **Reserved.** What is in a crate is **kept for that building only**: it is no longer in the bag or the
   storeroom, and it cannot be used for dungeon structures, crafting or anything else. Bag and storeroom
   counts everywhere (dungeon build menu, crafting, `BuildRules.missing`) do not include crate contents.
-  **[Proposal — Kayed to decide] (Q35)** the inventory screen shows one plain line "In site crates: …"
-  (totals per item) so the player can see where materials went.
+  The bag (inventory) screen shows one plain line **"In site crates: …"** (totals per item) so the player
+  can see where materials went (Kayed, 2026-12-03 "Falaj details"; answers Q35).
 - **Nothing is ever taken automatically.** No rule in this system takes materials from the bag or the
   storeroom on its own; materials move only when Humaid uses "put in" or "fill from storeroom".
 - **Work starts** by itself at a check point (R10) when all three hold: Humaid has given the word (R6), the
@@ -355,8 +355,8 @@ old F5, Q9, Q30).
   has already been used up.
 - **Weekly rewind:** crate contents are part of `town` state and are restored with everything else — each
   crate is back to exactly its checkpoint contents, and bag and storeroom are back to theirs (R12).
-- **Falaj jobs:** **[Proposal — Kayed to decide] (Q38)** does a channel plan also get a site crate (at its
-  start cell)? Recommend yes, same rules; `falaj-routing.md` will be updated separately.
+- **Falaj jobs:** a falaj (channel) plan also gets **a site crate at its start**, with the same rules (Kayed,
+  2026-12-03 "Falaj crew"; answers Q38). The falaj specifics live in `falaj-routing.md`.
 
 ### R7. Workers: the builder, helpers and Humaid
 
@@ -397,7 +397,7 @@ old F5, Q9, Q30).
   what builds (R10).
 - **The falaj reuses this.** "A falaj keeper (Hamdan) and helpers dig it, like buildings" (DECISIONS
   2026-12-03): the same worker, queue and progress rules apply with role `falaj_keeper` instead of
-  `builder`; whether channel plans also use site crates is Q38. The falaj specifics live in
+  `builder`; channel plans also use site crates, at their start (answers Q38). The falaj specifics live in
   `falaj-routing.md`.
 
 ### R8. Plot states
@@ -697,7 +697,7 @@ rebuild (Q32) adds to this. Real tuning is M14/M41.
 **This system uses — and what each must provide**
 | System | Must provide | Status |
 |---|---|---|
-| Materials, inventory & salvage (`design/gdd/inventory-salvage.md`) | `Inventory.give` (overflow to the storeroom), `Items` ids and names, `Storage`, the four Layer 1 materials, weekly salvage refill (F6); **site crate moves** (F5): take chosen counts out of the bag, take counts out of the storeroom, return crate contents to the storeroom; crate contents excluded from every "held" count; [Proposal, Q35] an "In site crates: …" line on the inventory screen | built; the crate moves and the reserved line are new |
+| Materials, inventory & salvage (`design/gdd/inventory-salvage.md`) | `Inventory.give` (overflow to the storeroom), `Items` ids and names, `Storage`, the four Layer 1 materials, weekly salvage refill (F6); **site crate moves** (F5): take chosen counts out of the bag, take counts out of the storeroom, return crate contents to the storeroom; crate contents excluded from every "held" count; an "In site crates: …" line on the bag screen (answers Q35) | built; the crate moves and the reserved line are new |
 | Dungeon building (`design/gdd/dungeon-building.md`) | `BuildRules.missing / cost_text` (reused for "crate needs <X>"), the menu modality pattern, recheck on confirm, the grey-box pop-in; "dungeon structures are permanent" stays its rule | built |
 | Calendar & time (`design/gdd/calendar.md`) | `Calendar.can_do / spend("town_outdoor")` for Humaid's help, refusal texts, summer test, `slot_changed` / `day_advanced` / `state_loaded`; the one time path that construction listens to; delves in the morning only (to update there) | built; its old "town building costs a slot (M10)" note is superseded — only *helping* costs a slot |
 | Save & load (`design/gdd/save.md`) | `GameState.data["town"]`, validation for the new shape, the migration step, weekly checkpoint/rewind | built; needs the new step (Q15) |
@@ -707,7 +707,7 @@ rebuild (Q32) adds to this. Real tuning is M14/M41.
 
 **Systems that will use this**
 - **Falaj routing (M11, `falaj-routing.md`):** plot positions, `needs_water`, watered/dry state; **the
-  worker system** (Hamdan as `falaj_keeper`, helpers, site crates if Q38 = yes, shifts, half refund on
+  worker system** (Hamdan as `falaj_keeper`, helpers, site crates at a channel's start (Q38 answered yes), shifts, half refund on
   remove).
 - **Residents, seal & blueprints (M12, `residents-seal.md`):** `housing_slots` / `work_slots`, plots and
   buildings for homes and jobs, the blueprint overlay ghosting buildings onto plots (Al-Muhsin's layout is
@@ -725,10 +725,10 @@ rebuild (Q32) adds to this. Real tuning is M14/M41.
 `docs/milestones/M10_town_greybox.md` ("building uses 1 slot" → construction over shifts; "6–8 plots" note;
 the new scene), `calendar.md` (Dependents: construction shifts; helping = `town_outdoor`; delves in the
 morning only), `inventory-salvage.md` (site crate moves; crate contents reserved and excluded from held
-counts; the "In site crates" line, Q35), `dungeon-building.md` (Dependents; crate contents never count for
+counts; the "In site crates" line, answers Q35), `dungeon-building.md` (Dependents; crate contents never count for
 dungeon builds), `save.md` (`town` shape with crate contents), `residents-seal.md` (helpers, Ustad Juma and
 Hamdan as residents with jobs, housing numbers in R5), `falaj-routing.md` (shared worker system; site crate
-at a channel's start cell, Q38; its R7 "town work = 1 slot" becomes construction time), `majlis-bonds.md` (majlis rebuild), and point
+at a channel's start, answers Q38; its R7 "town work = 1 slot" becomes construction time), `majlis-bonds.md` (majlis rebuild), and point
 `design/gdd/systems-index.md` row 10 at this file.
 
 ## Tuning Knobs
@@ -754,7 +754,7 @@ All values live in data (`data/town/**/*.tres` and a balance resource in `data/b
 | Site crate capacity | = the plan's cost, per item | fixed by Kayed | nothing over-reserved | Kayed "Site crates"; F5 |
 | Return when cancelling before work | 100% of crate, to the storeroom | fixed by Kayed | freedom to plan and change your mind | Kayed "Site crates" |
 | Crate kept on change plan | overlap up to new cost (Q37) | overlap / nothing | busywork when changing plans | Q37 |
-| Word allowed before crate is full | yes (Q36) | yes / no | whether the queue can be set up early | Q36 |
+| Word allowed before crate is full | yes | fixed by Kayed | whether the queue can be set up early | Kayed "Falaj details" (answers Q36) |
 | `needs_water` per building | Q7 table | bool | what a dry district can hold (M11) | GDD §2.1 |
 | Stand-in helper pool (until M12) | 4 placeholder neighbours | fixed by Kayed for M10 | M10 testing of helpers | Kayed "Build times" row |
 
@@ -903,23 +903,24 @@ Kayed to decide]**
     crate is used, and work starts when the crate is full (R6a).
 31. **Q31 Cancelling mid-build** — **Answered (Kayed, 2026-12-03):** allowed; progress lost, half the materials back to
     the storeroom (R11).
-32. **Q32 The majlis rebuild:** is rebuilding the ruined majlis a construction job in this system (a large,
-    unique building outside the plots, with its own cost and work points), and is it the first town goal of
-    Chapter 1? [yes; costs in `majlis-bonds.md`]
+32. **Q32 The majlis rebuild** — **Answered (Kayed, 2026-12-03, "Majlis" row):** yes, a construction job in
+    this system: **house-sized (medium, 8 work points)** on its own **fixed plot**, repairable but never
+    replaceable; "Rebuild the majlis" is a story goal on the district checklist. Cost in `majlis-bonds.md`.
 33. **Q33 Day-1 houses** — **Answered (Kayed, 2026-12-03, "Town size (M10)"):** 3 houses, 10 people on
     day 1. (Repair jobs on damaged houses were not part of the decision; M10 has none.)
 34. **Q34 Plot count** — **Answered (Kayed, 2026-12-03, "Town size (M10)"):** 8 plots, about 18 people
     when full.
 
-**New questions raised by the site crates (2026-12-03)** — all **[Proposal — Kayed to decide]**
-35. **Q35 Showing reserved materials:** does the inventory screen show one line "In site crates: …" (totals
-    per item)? [yes]
-36. **Q36 Word before the crate is full:** can "start work" be given before the crate is full (the plan then
-    waits with "crate needs <X>")? [yes]
+**New questions raised by the site crates (2026-12-03)** — Q37, Q39 and Q40 are still **[Proposal — Kayed
+to decide]**
+35. **Q35 Showing reserved materials** — **Answered (Kayed, 2026-12-03, "Falaj details"):** yes — the bag
+    screen shows one line "In site crates: …" (totals per item) (R6a).
+36. **Q36 Word before the crate is full** — **Answered (Kayed, 2026-12-03, "Falaj details"):** yes — "start
+    work" can be given before the crate is full; the plan then waits with "crate needs <X>" (R6).
 37. **Q37 Changing a plan with a part-filled crate:** items the new building also needs stay in the crate
     (up to its cost) and the rest go to the storeroom (A), or the whole crate goes to the storeroom (B)? [A]
-38. **Q38 Falaj jobs:** does a channel plan also get a site crate, at its start cell, with the same rules?
-    [yes; `falaj-routing.md` to be updated separately]
+38. **Q38 Falaj jobs** — **Answered (Kayed, 2026-12-03, "Falaj crew"):** yes — a falaj plan gets a site
+    crate at its start, same rules as buildings (R6a); `falaj-routing.md` carries the falaj specifics.
 39. **Q39 Removing a building while a replacement plan's crate waits on the plot:** the plan and crate stay
     on the now-empty plot (A), or removing also cancels the plan, crate to the storeroom (B)? [A]
 40. **Q40 Humaid and the helper cap:** does Humaid's help count on top of the cap (a full crew can still
