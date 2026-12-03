@@ -6,17 +6,17 @@ listed every place where the older docs and the code disagree. They changed noth
 
 ## A. Need Kayed's call
 
-| # | Question | Current behaviour |
-|---|---|---|
-| A1 | Should the "Sketch this room" prompt hide the room's name until it's sketched (like the "?????" build menu)? | The prompt shows the name, which is a small spoiler. |
-| A2 | Is "one room of each kind per area" per *section* or per *layer*? | Per section (only Layer 1 section A exists). |
-| A3 | Can built structures be removed or moved? | No. |
-| A4 | Should ladders be allowed on rubble once it's braced? | No. |
-| A5 | A rout (enemies flee) gives XP but no loot. Keep? | XP, no loot. |
-| A6 | Contact counts as an ambush only from behind (more than 135° from Humaid's facing); the GDD says "get hit first → ambush". Keep? | Rear-only. |
-| A7 | Field defeats offer an unlimited Retry that rolls the attempt back. Keep? | Unlimited. |
-| A8 | Chapter 1's moon is day 45, but the M26 prologue text says "moon in 10 days". Which is right? | Day 45. |
-| A9 | The weekly rewind goes to the start of the current 7-day week (for chapter 1 that's day 43, only 2 days before the moon). The GDD says "about a week before the moon". Keep? | Week start. |
+| # | Question | Current behaviour | Kayed's answer |
+|---|---|---|---|
+| A1 | Should the "Sketch this room" prompt hide the room's name until it's sketched (like the "?????" build menu)? | The prompt shows the name, which is a small spoiler. | **Yes, hide it** (2026-12-03). Code change pending — see E. |
+| A2 | Is "one room of each kind per area" per *section* or per *layer*? | Per section (only Layer 1 section A exists). | **Per section** (2026-12-03). Code already matches. |
+| A3 | Can built structures be removed or moved? | No. | **No — dungeon structures are permanent** (2026-12-03). Code already matches. (Town buildings and falaj can be replaced, refunding half.) |
+| A4 | Should ladders be allowed on rubble once it's braced? | No. | Not answered yet. |
+| A5 | A rout (enemies flee) gives XP but no loot. Keep? | XP, no loot. | **No — a rout gives full loot** (2026-12-03). Code change pending — see E. |
+| A6 | Contact counts as an ambush only from behind (more than 135° from Humaid's facing); the GDD says "get hit first → ambush". Keep? | Rear-only. | **Keep rear-only** (2026-12-03). Code already matches. |
+| A7 | Field defeats offer an unlimited Retry that rolls the attempt back. Keep? | Unlimited. | **No Retry** — a field loss always rewinds to the start of the week (2026-12-03). Code change pending — see E. |
+| A8 | Chapter 1's moon is day 45, but the M26 prologue text says "moon in 10 days". Which is right? | Day 45. | **Day 45**; the M26 "10 days" text is wrong (2026-12-03). Fixed in 15ab6f4. |
+| A9 | The weekly rewind goes to the start of the current 7-day week (for chapter 1 that's day 43, only 2 days before the moon). The GDD says "about a week before the moon". Keep? | Week start. | **Keep the week start** (2026-12-03). Code already matches. |
 
 ## B. Small code issues (Claude to fix)
 
@@ -52,3 +52,23 @@ listed every place where the older docs and the code disagree. They changed noth
 - **Architecture review (CONCERNS).** Five more ADRs would close the gaps: data resources & registries,
   battle attempt commit/rollback, pure battle engine with seeded RNG, field-enemy perception/strikes,
   render budget with all rooms built. See `docs/architecture/architecture-review-2026-12-02.md`.
+
+## E. Code changes Kayed decided (pending)
+
+Decided 2026-12-03 (DECISIONS.md). The design docs already say so, marked "Decided 2026-12-03 — code change
+pending"; the code still does the old thing until Claude implements each one (test first).
+
+1. **Delves start in the morning only.** `CalendarRules` lets `dungeon` start in the afternoon too; make it
+   morning only and update the refusal text ("Go in the morning or afternoon."). — `design/gdd/calendar.md`
+2. **A rout gives full loot.** A rout gives XP only; give the enemies' loot too, through `Inventory.give`
+   (overflow to the storeroom) and say so in the message. — `design/gdd/combat.md` R11/F8,
+   `design/gdd/inventory-salvage.md` R6
+3. **No Retry after a field loss.** Remove the field defeat panel's Retry; a loss always goes to game over and
+   "Wake at the start of the week". (Practice battle: unspecified.) — `design/gdd/combat.md` R8
+4. **Hide the room name in the "Sketch this room" prompt** until it is sketched, like the "?????" build
+   menu (A1). — `design/gdd/dungeon-building.md` R6
+5. **Rename "blueprints" to "room sketches" in UI text** (build-menu reasons such as "a blueprint not yet
+   found", the floating "Blueprint" label, the sketch prompt). "Blueprints" stays only for Al-Muhsin's town
+   layout. Code identifiers and save flags (`blueprint_<kind>`) can keep their names. —
+   `design/gdd/dungeon-building.md`
+6. ~~**Fix the M26 prologue "moon in 10 days"** to match day 45 (A8).~~ Done in 15ab6f4. — `docs/milestones/M26_prologue.md`

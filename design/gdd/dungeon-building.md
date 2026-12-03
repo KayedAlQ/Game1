@@ -1,5 +1,22 @@
 # Dungeon Exploration & Building — Design Document
 
+## Changes 2026-12-03
+
+Kayed decided these today (DECISIONS 2026-12-03, "Naming", "Dungeon", "Replacing a town building"). Where
+the code still does the old thing, the change is marked **Decided 2026-12-03 — code change pending** below.
+
+- **"Blueprints" in the dungeon are now called room sketches.** This document and all future player-facing
+  text say "room sketch". The word **blueprints** now means only Al-Muhsin's town layout. Code names
+  (`blueprints.gd`, the `blueprint_<kind>` flags, test names) are unchanged; the on-screen text that still
+  says "blueprint" is a code change pending.
+- **The "Sketch this room" prompt hides the room's name until it is sketched**, the same as the "?????"
+  build menu (the prompt currently shows the name). Code change pending.
+- **One room of each kind per section** (not per layer). This is what the code already does; the open
+  question is closed.
+- **Dungeon structures are permanent.** Ladders, bridges, the brace and rooms can never be removed or moved.
+  This is what the code already does; the open question is closed. (Town buildings and falaj are different:
+  they can be replaced, refunding half — town GDD, not built yet.)
+
 ---
 **Status**: Implemented (M08)
 **Doc type**: Reverse-documented (written from the built code and Kayed's decisions)
@@ -48,7 +65,7 @@ good, and connects the dungeon trip to the material economy (GDD §7).
 **Scope.**
 - Included: the section layout on a 2 m grid and the code kit that builds its geometry; free build mode
   (B / Y) with a snapping ghost; ladders, rope bridges and the canal brace; five built room kinds behind wall
-  doors; room blueprints learned by sketching; the fall guard; climbing out of the Well; lost people (Khalfan
+  doors; room sketches learned by sketching hand-made rooms; the fall guard; climbing out of the Well; lost people (Khalfan
   the potter) and the shelter; party swap in safe rooms; placeholder room signs.
 - Excluded (other documents): battles and field enemies (`design/gdd/combat.md`); the calendar, long rests and
   day passing (`design/gdd/calendar.md`); the bag, salvage piles and the storeroom stash rules
@@ -63,9 +80,9 @@ same piece for a fresh build, a loaded save or a ghost; `PocketRoom` subclasses 
 - Building is free: any valid spot, not fixed sites (Kayed, M08 playtest 1).
 - What you build is permanent and survives long rests; enemies come back, structures do not go away
   (DECISIONS 2026-12-02, M08 design).
-- Hand-made rooms stay in the level and teach a blueprint when sketched; this is the team's own take on
+- Hand-made rooms stay in the level and teach a room sketch when sketched; this is the team's own take on
   "discover, then build" (DECISIONS 2026-12-02, playtest 2).
-- Not yet built (M10+): town building (fixed plots, falaj routing, residents, Al-Muhsin's blueprint overlay,
+- Not yet built (M10+): town building (fixed plots, falaj routing, residents, Al-Muhsin's blueprint overlay ("blueprints" = his town layout only),
   GDD §2) is a separate system. Not yet built (M28–M33): the full Layer 1 and Layers 2–4. Not yet built:
   pulley lifts (GDD §6); dungeon structures from crafting recipes (M20). Not yet built (M38): art kits that
   replace the grey boxes on the same grid.
@@ -118,13 +135,14 @@ dark and carries on.
 - Menu entries in order: Ladder, Rope bridge, then a "Rooms (through a door in a wall)" heading and Safe room,
   Monster pit, Shelter, Coffee house, Storeroom. Each entry reads "Name — cost", or "Name — reason" when it is
   disabled.
-- A room entry is disabled with "a blueprint not yet found" or "already built in this area".
-- **No spoilers:** a room whose blueprint is unknown shows as "?????" with no name and no cost (Kayed).
+- A room entry is disabled with "a blueprint not yet found" or "already built in this area" (as-built text;
+  **Decided 2026-12-03 — code change pending:** the text says "room sketch", not "blueprint").
+- **No spoilers:** a room whose room sketch is unknown shows as "?????" with no name and no cost (Kayed).
 - Choosing an entry starts placing: a translucent ghost of the real structure snaps to the best valid spot in
   front of Humaid and follows him as he moves. The hint line reads "<action key> build <object> (<cost>) · [B]
   cancel", or explains what to face when there is no spot.
 - The action button builds. [B], Esc or pause cancels placing or closes the menu.
-- **Confirm rechecks everything at the moment of building** (review #7): blueprint, one room per kind, occupancy,
+- **Confirm rechecks everything at the moment of building** (review #7): room sketch, one room per kind, occupancy,
   Humaid's current pose and hand-offs. The structure is prepared before payment. Payment takes the whole cost or
   nothing. If the layout still refuses after paying, the materials are given back.
 - On success the placement id is added to `world.built` for the section, the done text is shown, and the piece
@@ -139,11 +157,11 @@ dark and carries on.
 - **Rope bridge:** over any straight gap of 1–3 PIT cells (2–6 m) between two level FLOOR ends (heights within
   0.3 m). The deck is at the near end's floor height. Bridges may not overlap.
 - **Brace:** the fixed canal rubble site; once braced, a timber frame stands there and the way is open.
-- Ladders and bridges need no blueprint and have no per-area limit.
+- Ladders and bridges need no room sketch and have no per-area limit.
 
 ### R5. Built rooms (through wall doors)
 - A room door goes in any rock wall face beside a FLOOR cell (not rubble, not `no_build`). One door per wall face;
-  **one room of each kind per area** (per section).
+  **one room of each kind per section** (Kayed, 2026-12-03: per section, not per layer; code already does this).
 - The door leads to a separate room built far outside the map (a "pocket room"), so no enemy can follow.
   Entering and leaving fade the screen and move Humaid under the travel lock. Leaving puts him in front of the
   door facing away, with 1 s of invulnerability.
@@ -152,22 +170,27 @@ dark and carries on.
   "<Room>. The way out is the door behind you."
 - **Safe room** (known from the start): the camp (short rest, save, way home: the safe-spot menu) and the party
   board. It becomes the section's safe spot. Before a safe room is built, the section has no save point.
-- **Monster pit** (blueprint: crawler nest): ring the bell for a fight on demand. No field enemy is marked
+- **Monster pit** (room sketch: crawler nest): ring the bell for a fight on demand. No field enemy is marked
   defeated. A victory returns Humaid into the pit. The chest refills once per in-game day.
-- **Shelter** (blueprint: Khalfan's workshop): lost people wait here safely and come home with Humaid the next
+- **Shelter** (room sketch: Khalfan's workshop): lost people wait here safely and come home with Humaid the next
   time he goes back to town.
-- **Coffee house** (blueprint: the old coffee house): once per day, a cup restores 30% of each party member's
+- **Coffee house** (room sketch: the old coffee house): once per day, a cup restores 30% of each party member's
   max Grit.
-- **Storeroom** (blueprint: the loft): store all materials / take everything (the stash is saved, v8).
+- **Storeroom** (room sketch: the loft): store all materials / take everything (the stash is saved, v8).
 - Rooms other than the safe room do not offer saving.
 
-### R6. Room blueprints
-- Each hand-made room holds a visible blueprint marker until sketched: a drafting stand with a teal sheet, a soft
-  blue glow and a floating, bobbing "Blueprint" label (playtest 4). The shelter's stands beside the workshop
+### R6. Room sketches
+- Rule: dungeon "blueprints" are renamed **room sketches**; "blueprints" means only Al-Muhsin's town layout
+  (DECISIONS 2026-12-03). Code identifiers keep the old name.
+- Each hand-made room holds a visible sketch marker until sketched: a drafting stand with a teal sheet, a soft
+  blue glow and a floating, bobbing "Blueprint" label (playtest 4; as-built label — **Decided 2026-12-03 — code
+  change pending:** renamed to room-sketch wording). The shelter's stands beside the workshop
   doorway.
-- Interacting ("Sketch this room (blueprint: <name>)") learns it, removes the marker and says how to build it
+- Interacting ("Sketch this room (blueprint: <name>)", as built) learns it, removes the marker and says how to build it
   ([B] → Rooms).
-- Learned blueprints are flags `blueprint_<kind>`; the safe room (`door`) is always known.
+- **Decided 2026-12-03 — code change pending:** the prompt hides the room's name until it is sketched (no
+  spoilers, like the "?????" build menu), and uses "room sketch" wording.
+- Learned room sketches are flags `blueprint_<kind>` (code name unchanged); the safe room (`door`) is always known.
 - Hand-made rooms are not removed by sketching; they stay in the level.
 
 ### R7. Lost people
@@ -198,9 +221,9 @@ dark and carries on.
 ### R11. Persistence
 - `world.built[<section scene path>]` holds the canonical placement ids and the brace id. Saved ids are untrusted:
   each is validated against the layout and what is already placed before any geometry is built (ADR-0005).
-- Learned blueprints, people states, the daily room flags and the one-time chests use `flags`. The storeroom uses
+- Learned room sketches, people states, the daily room flags and the one-time chests use `flags`. The storeroom uses
   `storage` (v8). The party uses `party`.
-- Structures survive long rests and save/load; beaten field enemies come back after a long rest.
+- Structures are **permanent**: never removed or moved (Kayed, 2026-12-03; code has no removal). They survive long rests and save/load; beaten field enemies come back after a long rest.
 
 ---
 
@@ -261,7 +284,7 @@ horizontal facing; `max_grit`: a character's maximum Grit.
   stored a bridge by its pit cells are converted.
 - A ladder built where a rail stood removes the rail; the kit skips opened rails on reload (review #5).
 - Esc, [B] or pause closes the build menu and unpauses (review #2). The menu never opens over another modal.
-- Confirm after the situation changed (blueprint lost, room already built, Humaid moved, a hand-off started) does
+- Confirm after the situation changed (room sketch lost, room already built, Humaid moved, a hand-off started) does
   not charge (review #7). A cancelled placement clears the ghost and the action override.
 - A room fade or a ladder climb holds the travel lock: no pause, enemy contacts are released, no fall guard; a
   battle or scene hand-off supersedes it and control is restored only by the current owner (review #3).
@@ -280,12 +303,13 @@ horizontal facing; `max_grit`: a character's maximum Grit.
 - A ladder cannot stand on a rubble cell even after the rubble is braced (rubble cells never count as floor for
   placements).
 - The world prompt "Sketch this room (blueprint: <name>)" names the room before it is sketched, while the build menu
-  hides it as "?????".
+  hides it as "?????". Kayed decided 2026-12-03 that the prompt hides the name — code change pending.
 - The daily room flags are keyed per section scene, so a second section would have its own pit chest and coffee.
 
-**Unclear (needs Kayed)**
-- Whether building can ever be undone or moved (nothing in code or decisions allows it).
-- How "one of each room per area" applies once a layer has several sections (code enforces it per section scene).
+**Decided by Kayed 2026-12-03 (were unclear)**
+- Building can never be undone or moved: dungeon structures are permanent (code already matches).
+- "One of each room" is per section, so each section of a layer can have its own set (code already enforces it per
+  section scene).
 
 ---
 
@@ -304,7 +328,7 @@ horizontal facing; `max_grit`: a character's maximum Grit.
 - Interaction: `Interactable` (with `ignore_bodies`), the one action button.
 
 **Dependents (systems that use this)**
-- Residents, seal & blueprints (M12, not yet built): people brought home become residents.
+- Residents, seal & blueprints (Al-Muhsin's town layout; M12, not yet built): people brought home become residents.
 - One full week (M14, not yet built): the dungeon leg of the loop.
 - Crafting & gear (M20, not yet built): dungeon structures from recipes.
 - Later layers (M28–M33, not yet built) reuse the layout, kit, build mode and rooms.
@@ -364,8 +388,8 @@ Each criterion is covered by an existing test (GUT), run by `bash tools/check.sh
 | AC10 | A safe-room door leads to a separate room; the party board changes the party | `test_safe_room_door_on_a_wall_leads_to_a_separate_room`, `test_party_board_in_the_safe_room_changes_the_party` |
 | AC11 | Rubble blocks until braced; only the rubble is a fixed site | `test_rubble_blocks_until_braced`, `test_only_the_rubble_is_a_fixed_site` |
 | AC12 | Falling puts Humaid back (also before he ever landed); climbing out ends the trip and goes to town | `test_falling_into_the_chasm_puts_humaid_back`, `test_falling_before_ever_landing_returns_to_the_arrival_point`, `test_climbing_out_ends_the_trip_and_goes_to_town` |
-| AC13 | Rooms need their blueprint; undiscovered ones show "?????" with no name; sketching names them; blueprints are visible markers until sketched | `test_rooms_need_their_blueprint_from_sketching`, `test_blueprints_are_visible_markers_until_sketched` |
-| AC14 | Each room kind builds once per area on its own wall | `test_each_room_kind_builds_once_on_its_own_wall` |
+| AC13 | Rooms need their room sketch; undiscovered ones show "?????" with no name; sketching names them; room sketches are visible markers until sketched. Pending (2026-12-03): the world prompt also hides the name until sketched, and UI text says "room sketch" | `test_rooms_need_their_blueprint_from_sketching`, `test_blueprints_are_visible_markers_until_sketched` |
+| AC14 | Each room kind builds once per section on its own wall | `test_each_room_kind_builds_once_on_its_own_wall` |
 | AC15 | Pit bell starts a fight and its chest refills daily; coffee restores Grit once a day; storeroom stashes, returns and saves | `test_monster_pit_bell_starts_a_fight_and_chest_refills_daily`, `test_coffee_house_restores_grit_once_a_day`, `test_storeroom_stashes_and_returns_materials_and_saves` |
 | AC16 | Khalfan needs a shelter, then comes home with you | `test_potter_needs_a_shelter_then_comes_home_with_you` |
 | AC17 | Every prompt in the section and in every built room can be focused | `test_every_prompt_reachable.gd`: `test_every_prompt_can_be_focused` |
@@ -383,9 +407,9 @@ Each criterion is covered by an existing test (GUT), run by `bash tools/check.sh
 
 ## Open Questions
 
-1. Can built structures ever be removed or moved?
-2. With several sections per layer, is "one of each room per area" per section or per layer?
-3. Should the world blueprint prompt hide the room's name until sketched, like the build menu?
+1. ~~Can built structures ever be removed or moved?~~ **Answered 2026-12-03 (Kayed): no — dungeon structures are permanent.** No code change.
+2. ~~With several sections per layer, is "one of each room per area" per section or per layer?~~ **Answered 2026-12-03 (Kayed): per section.** No code change.
+3. ~~Should the world sketch prompt hide the room's name until sketched, like the build menu?~~ **Answered 2026-12-03 (Kayed): yes.** Code change pending.
 4. Should ladders be allowed on braced rubble cells?
 
 ## Version History
@@ -393,3 +417,4 @@ Each criterion is covered by an existing test (GUT), run by `bash tools/check.sh
 | Date | Author | Changes |
 |---|---|---|
 | 2026-12-02 | Claude (reverse-doc) | Written from the M08 code, the four playtest rounds, the M08 review and DECISIONS |
+| 2026-12-03 | Claude | Kayed's decisions: blueprints → room sketches, sketch prompt hides the name (code changes pending); one room of each kind per section; dungeon structures permanent |

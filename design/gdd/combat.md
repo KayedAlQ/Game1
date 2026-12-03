@@ -1,5 +1,17 @@
 # Combat (turn-based battles, field encounters, party vitals) — Design Document
 
+## Changes 2026-12-03
+
+Kayed decided these today (DECISIONS 2026-12-03, "Combat changes"). The code still does the old
+thing until Claude implements them; each is marked **Decided 2026-12-03 — code change pending** below.
+
+- **A rout gives full loot.** Routing an outclassed enemy now gives its loot as well as its XP (the
+  code gives XP only). Loot follows the normal rule: what doesn't fit in the bag goes to the storeroom.
+- **No Retry after a field loss.** Losing a field battle always rewinds to the start of the week; the
+  defeat panel's unlimited Retry goes away for field battles (the code still offers it).
+- **Ambush stays rear-only.** Contact counts as an ambush only from behind (more than 135° from
+  Humaid's facing). This is what the code already does; the open question is closed.
+
 ---
 **Status**: Implemented (M05–M09) — Reverse-Documented
 **Source**: `scripts/logic/battle/`, `scripts/battle/battle_controller.gd`, `scripts/logic/encounter_rules.gd`,
@@ -165,8 +177,10 @@ growth without grinding through trivial battles.
   removed from the bag, loot given, XP added to `Progress`.
 - Rule: "A lost or retried battle spends nothing (HP, Grit and items roll back together)"
   (DECISIONS 2026-12-02).
-- Defeat panel offers **Continue** and **Retry**. Retry restarts the same fight from the same saved
-  vitals and bag (new seed; with a fixed seed, seed+1). Continue after a field defeat sets the game-over
+- Defeat panel offers **Continue** and **Retry** (as built). Retry restarts the same fight from the same saved
+  vitals and bag (new seed; with a fixed seed, seed+1). **Decided 2026-12-03 — code change pending:**
+  no Retry after a field loss; a field defeat always rewinds to the start of the week (Kayed). Whether
+  the boot-menu practice battle keeps its Retry is unspecified. Continue after a field defeat sets the game-over
   reason `defeat`, and SceneRouter goes to the game-over scene, whose "Wake at the start of the week"
   rewinds to the weekly autosave (Calendar). Rule: "Lost battles also rewind to the week's start"
   (DECISIONS 2026-12-02).
@@ -192,6 +206,8 @@ growth without grinding through trivial battles.
 - `EncounterRules.opening(struck_first, facing, to_enemy, outclassed)`:
   struck first → `advantage` (or `rout` if outclassed); contact from the rear arc → `ambush`;
   any other contact → `normal`. Touching an enemy mid-swing counts as striking first.
+- Rule: "ambush stays rear-only" (DECISIONS 2026-12-03). Only contact from behind is an ambush, not
+  every "get hit first" as the older GDD text said. Code already matches.
 - The battle shows "Advantage! You struck first." / "Ambush! They caught you off guard!".
 - Room-triggered fights (the monster pit's bell, `start_room_battle`) always open `normal` and mark no field enemy.
 
@@ -199,7 +215,8 @@ growth without grinding through trivial battles.
 - Rule: "party ≥5 levels above an enemy → it flees, and a first strike routs it (instant win + XP,
   no battle). Within 4 levels → normal. Enemy ≥5 above → red '!!' (too strong)." (DECISIONS 2026-12-01).
 - A **rout**: no battle; XP = encounter's total XP added to `Progress`; enemy marked defeated; message
-  "Routed! +N XP". No loot is given on a rout (code gives none; intent unspecified).
+  "Routed! +N XP". As built, no loot is given on a rout. **Decided 2026-12-03 — code change pending:**
+  a rout gives **full loot** (the enemies' whole loot, as on a victory; overflow to the storeroom) (Kayed).
 - A **deadly** enemy only changes its alert (red "!!"); its behaviour and stats are unchanged.
 - Party level is one shared number in `Progress` (schema v4); per-member levels and the XP curve are
   **Not yet built (M18)**. Until then XP only accumulates and the level is changed by a dev key
@@ -320,6 +337,8 @@ battle XP (victory) = Σ enemy.xp over the encounter's enemies
 rout XP             = encounter.total_xp()  (same sum)
 Progress.xp += max(0, XP)
 loot = Σ per item id over enemies' EnemyDef.loot
+rout loot           = none (as built)
+                    → same Σ as victory loot (Decided 2026-12-03 — code change pending)
 ```
 crawlers_two: 24 XP, 2 coral stone. No level-up formula exists yet (**Not yet built (M18)**);
 `Progress.MAX_LEVEL = 99`.
@@ -372,7 +391,8 @@ being struck by Humaid, or from a room trigger (monster pit).
 **Not handled / unspecified in code**:
 - Fleeing from a battle: no command exists; unspecified.
 - Reviving a KO'd member mid-battle: no ability targets KO'd allies; unspecified.
-- Rout gives XP but no loot: code does this; whether intended is unspecified.
+- Rout gives XP but no loot: code does this. Kayed decided 2026-12-03 that a rout gives full loot — code change pending.
+- Field defeat offers unlimited Retry: code does this. Kayed decided 2026-12-03 there is no Retry after a field loss — code change pending.
 - Deadly ("!!") enemies differ only in alert colour; any stat/behaviour difference is unspecified.
 - Stun on an already-stunned target resets the counter to `stun_turns` (no stacking); intent unspecified.
 - Practice battle (boot menu) uses its own 3 date cakes and full vitals, writes nothing back.
@@ -504,7 +524,9 @@ being struck by Humaid, or from a room trigger (monster pit).
 
 ## Open Questions and Follow-Up Work
 
-1. **Rout loot**: should a rout also give the enemy's loot? (Code gives XP only.)
+1. ~~**Rout loot**: should a rout also give the enemy's loot?~~ **Answered 2026-12-03 (Kayed): yes, full loot.** Code change pending.
+1b. ~~**Field Retry**: keep the unlimited Retry after a field defeat?~~ **Answered 2026-12-03 (Kayed): no Retry; a loss always rewinds to the start of the week.** Code change pending.
+1c. ~~**Ambush arc**: rear-only or any "get hit first"?~~ **Answered 2026-12-03 (Kayed): stays rear-only.** No code change.
 2. **Deadly enemies**: is the red "!!" meant to be the only difference?
 3. **Fleeing battles / revive**: no Run command and no revive; intended for later or by design?
 4. **GDD §1.1 text** still says "Grit starts full each battle for now"; DECISIONS 2026-12-01 (carry + rests) supersedes it — GDD text to be updated at the next revision.
@@ -514,3 +536,4 @@ being struck by Humaid, or from a room trigger (monster pit).
 | Date | Change |
 |---|---|
 | 2026-12-02 | Reverse-documented from code at M09 (M05–M09 built). |
+| 2026-12-03 | Kayed's decisions: rout = full loot, no field Retry (code changes pending); ambush stays rear-only. |

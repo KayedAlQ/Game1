@@ -1,5 +1,19 @@
 # Calendar & Time — Design Document
 
+## Changes 2026-12-03
+
+Kayed decided these today (DECISIONS 2026-12-03, "Daily rhythm", "Chapter 1 moon", "Dungeon"). Where the
+code still does the old thing, the change is marked **Decided 2026-12-03 — code change pending** below.
+
+- **Delves start in the morning only.** A trip down the Well can no longer start in the afternoon (the code
+  still allows it). Code change pending.
+- **Chapter 1's moon stays day 45 (15 Oct).** The M26 prologue line "moon in 10 days" is wrong and will be
+  fixed to match; the code is already right. Open question closed.
+- **Rewind stays at the start of the current week** (7-day blocks; for chapter 1 the last one is day 43).
+  This is what the code already does; open question closed.
+- Context (not this system's code yet): Kayed also set the day's rhythm — the town is the menu, evening =
+  majlis or one town task, night = day summary then sleep, a week summary on day 7.
+
 ---
 **Status**: Implemented (M07)
 **Source**: `scripts/logic/calendar_rules.gd`, `scripts/autoload/calendar.gd`, `scripts/data/chapter_def.gd`,
@@ -90,10 +104,12 @@ The evening always belongs to people: even after a full day below, the majlis is
    (DECISIONS 2026-12-02).
 4. **Summer = May to September** (DECISIONS 2026-12-02). In summer, afternoons are too hot for outdoor
    work: rest or indoor work only (GDD §5, Kayed). In other months every slot is open.
-5. **Chapter 1's full moon is 15 October (day 45)** (DECISIONS 2026-12-02). The deadline is the END of
+5. **Chapter 1's full moon is 15 October (day 45)** (DECISIONS 2026-12-02; **Kayed confirmed 2026-12-03**:
+   the M26 prologue's "moon in 10 days" is wrong and gets fixed). The deadline is the END of
    the moon night: waking on day 46 with the task undone is a game over (M07 design).
-6. **Missed moon = game over [Kayed]**, then rewind to the weekly checkpoint (GDD §5). Code rewinds to
-   the start of the current week (see Open Questions for the "about a week before" wording).
+6. **Missed moon = game over [Kayed]**, then rewind to the weekly checkpoint (GDD §5). The rewind goes to
+   the start of the current week — **Kayed confirmed 2026-12-03** ("rewind stays at the start of the current
+   week"), replacing the GDD's "about a week before the moon" wording.
 7. **Lost battles also rewind to the week's start** (DECISIONS 2026-12-02).
 8. **Coming back up from the Well = long rest + the evening of the same day; sleeping = next morning.**
    This reconciles "dungeon trip = Morning + Afternoon" with "going back to town is a long rest".
@@ -104,14 +120,16 @@ The evening always belongs to people: even after a full day below, the majlis is
 10. **Enemy respawn** (Kayed, 2026-12-02): beaten field enemies come back after a long rest
     (`PartyVitals.long_rest` → `WorldState.respawn_all`), including the same-evening return.
 11. **Salvage piles refill each in-game week** (DECISIONS 2026-12-02, M09).
-12. **Saving only at safe spots** (Kayed, 2026-12-01). The weekly checkpoint (slot 0) is an automatic
+12. **Delves start in the morning only** (Kayed, DECISIONS 2026-12-03 "Daily rhythm"). **Decided
+    2026-12-03 — code change pending:** the code still lets a delve start in the afternoon (table below).
+13. **Saving only at safe spots** (Kayed, 2026-12-01). The weekly checkpoint (slot 0) is an automatic
     rewind point, separate from the player's safe-spot saves.
 
 ### Slots and activities (`CalendarRules`)
 
 | Activity id | May start in | Slots used | Refusal text |
 |---|---|---|---|
-| `dungeon` | morning, afternoon | 0 at entry; the trip ends at evening on return | "A trip down the Well takes the day. Go in the morning or afternoon." |
+| `dungeon` | morning, afternoon (as built; **Decided 2026-12-03 — code change pending: morning only**) | 0 at entry; the trip ends at evening on return | "A trip down the Well takes the day. Go in the morning or afternoon." (refusal text to change with the rule) |
 | `town_outdoor` | morning, afternoon, evening (not summer afternoon) | 1 | night: "It's night. Time to rest."; summer afternoon: "Too hot to work outside on a summer afternoon. Rest, or work indoors." |
 | `town_indoor` | morning, afternoon, evening | 1 | night: "It's night. Time to rest." |
 | `social` (majlis) | evening | 1 | "The majlis gathers in the evening." |
@@ -140,7 +158,9 @@ Entry points: `advance_slot()`, `advance_day()` / `sleep()` (to next morning fro
 `skip_days(n, reason)` (one day at a time; stops at a miss), `debug_jump_to(day)` (calendar test).
 
 ### The Well in the real game
-- Courtyard "Go down the Well" checks `Calendar.can_do(&"dungeon")`; refused in the evening and night.
+- Courtyard "Go down the Well" checks `Calendar.can_do(&"dungeon")`; refused in the evening and night (as
+  built). **Decided 2026-12-03 — code change pending:** also refused in the afternoon (delves start in the
+  morning only).
 - "Go back to town" at a safe spot and climbing out both call `PartyVitals.long_rest()` then
   `Calendar.return_from_dungeon()`.
 - "Sleep until tomorrow" at the home safe spot in town: `PartyVitals.long_rest()` then `Calendar.sleep()`.
@@ -323,7 +343,8 @@ Worked values (chapter 1, `moon_day = 45`):
 
 **Balance concerns**:
 - With 7-day blocks from day 1, the last checkpoint before chapter 1's moon is day 43, two days before
-  the moon. A rewind gives only two days to finish the task (see Open Questions).
+  the moon. A rewind gives only two days to finish the task. Kayed kept this on 2026-12-03 (rewind stays at
+  the start of the current week).
 - The red countdown threshold (3 days) is a literal in the HUD, not data.
 
 ---
@@ -382,15 +403,18 @@ Worked values (chapter 1, `moon_day = 45`):
 ## Open Questions and Follow-Up Work
 
 ### Questions Needing Kayed's Decision
-1. **Rewind distance**: GDD §5 says "rewind to about a week before the moon"; the code rewinds to the
-   start of the current 7-day block, which for chapter 1 is day 43, two days before the moon.
-   - Option A: keep week-start checkpoints (current).
-   - Option B: align chapter moons or week starts so the checkpoint is about seven days before the moon.
-2. **Prologue → day 1**: M26 says the prologue "ends on Day 1 of the calendar with the moon in 10 days";
-   chapter 1's moon is day 45 (44 days away on day 1).
+1. ~~**Rewind distance**: GDD §5 says "rewind to about a week before the moon"; the code rewinds to the
+   start of the current 7-day block, which for chapter 1 is day 43, two days before the moon.~~
+   **Answered 2026-12-03 (Kayed): Option A — rewind stays at the start of the current week.** No code change.
+2. ~~**Prologue → day 1**: M26 says the prologue "ends on Day 1 of the calendar with the moon in 10 days";
+   chapter 1's moon is day 45 (44 days away on day 1).~~ **Answered 2026-12-03 (Kayed): the moon stays day 45;
+   the M26 "10 days" text is wrong and gets fixed** (doc fix pending in M26).
+4. ~~**Afternoon delves**: may a delve start in the afternoon?~~ **Decided 2026-12-03 (Kayed): no, morning
+   only.** Code change pending.
 3. **Mid-week first checkpoint**: should `ensure_rewind_point` only ever write on a week start?
 
 ### Flagged Follow-Up Work
+- [ ] Make `dungeon` morning-only in `CalendarRules` (+ refusal text and a test) — Kayed 2026-12-03, pending.
 - [ ] Move the HUD red threshold into data when the UI pass (M25) happens.
 - [ ] Extend this doc when surges (M19), night effects (M15) and the next chapters land.
 
@@ -401,3 +425,4 @@ Worked values (chapter 1, `moon_day = 45`):
 | Date | Author | Changes |
 |------|--------|---------|
 | 2026-12-02 | Claude (reverse-doc) | Initial reverse-documentation from the M07 code, tests and docs |
+| 2026-12-03 | Claude | Kayed's decisions: delves morning only (code change pending); moon stays day 45; rewind stays at week start |

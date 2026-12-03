@@ -1,5 +1,18 @@
 # Materials, Inventory & Salvage — Design Document
 
+## Changes 2026-12-03
+
+Kayed decided these today (DECISIONS 2026-12-03). They touch the bag and the storeroom; where the code
+still does the old thing, the change is marked **Decided 2026-12-03 — code change pending** below.
+
+- **A rout gives full loot.** Loot from a routed enemy goes into the bag like battle loot (overflow to
+  the storeroom, never lost). The code gives no loot on a rout yet. Code change pending.
+- **No Retry after a field loss.** A field defeat always rewinds to the start of the week, so the bag is
+  never "retried"; a lost battle still spends nothing. Code change pending (the Retry button still exists).
+- **Town builds pay "bag first, then storeroom".** When work on a town building starts, its materials come
+  from the bag first and then the storeroom; if both together are short, the plan waits. This is how the
+  storeroom will be "shared with town" — town building is not built yet (M10+).
+
 ---
 **Status**: Implemented (M09) — Reverse-Documented
 **Source**: `scripts/data/item_def.gd`, `data/items/*.tres`, `scripts/logic/items.gd`,
@@ -121,7 +134,8 @@ rewarding"; his answer is not recorded in the sources.
   - "Take everything" → `Storage.take_all()`: moves storage into the bag as far as stacks allow;
     the rest stays stored; says "Took N."
 - The bag screen footer shows the storeroom total ("In the storeroom: N"), hidden when 0.
-- "Shared with town later" (code comment) — unspecified in code beyond that.
+- "Shared with town later" (code comment). **Decided 2026-12-03 (Kayed), not built yet (M10+):** town
+  building pays materials when work starts, **bag first, then storeroom**; if short, the plan waits.
 
 ### R4. Salvage piles
 - Layer 1 section A has **10 piles** (`SALVAGE` table): 3 old timber piles of 3, 2 rope piles of 2,
@@ -156,6 +170,10 @@ rewarding"; his answer is not recorded in the sources.
   consumables used removed from the bag, loot given via `Inventory.give`, XP added.
 - **Defeat or retry writes nothing**: HP, Grit and items roll back together; a retry starts from
   the same saved state ("a lost or retried battle spends nothing" — decision, M09 review).
+  **Decided 2026-12-03 — code change pending:** no Retry after a field loss (a loss rewinds to the start
+  of the week); the practice battle is unaffected.
+- **Rout** (no battle, outclassed enemy): as built, XP only. **Decided 2026-12-03 — code change pending:**
+  a rout gives the enemies' full loot via `Inventory.give` (bag first, overflow to the storeroom).
 - The victory panel shows what actually arrived in the bag, plus "Bag full: … sent to the
   storeroom" when loot overflowed; "No loot" if neither. Practice battles show the raw drop.
 - Date cake (battle ability): heals a single ally for 30 HP.
@@ -365,3 +383,4 @@ the storeroom is needed; the refill period sets how often a layer is worth revis
 | Date | Author | Changes |
 |---|---|---|
 | 2026-12-02 | Claude (reverse-doc) | Initial reverse-documentation from M09 code, decisions and review |
+| 2026-12-03 | Claude | Kayed's decisions: rout = full loot, no field Retry (code changes pending); town builds pay bag then storeroom (M10+) |
