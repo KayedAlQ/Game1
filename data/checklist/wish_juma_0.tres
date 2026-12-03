@@ -1,0 +1,14 @@
+[gd_resource type="Resource" script_class="ChecklistItemDef" format=3]
+
+[ext_resource type="Script" path="res://scripts/data/checklist_item_def.gd" id="1_04r4w"]
+
+[resource]
+script = ExtResource("1_04r4w")
+id = &"wish_juma_0"
+text = "A workshop on the street, so the quarter has work again."
+condition = &"built_count"
+params = {
+"category": "workshop",
+"n": 1
+}
+resident_id = &"juma"

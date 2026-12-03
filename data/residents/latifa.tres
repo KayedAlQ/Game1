@@ -1,0 +1,15 @@
+[gd_resource type="Resource" script_class="ResidentDef" format=3]
+
+[ext_resource type="Script" path="res://scripts/data/resident_def.gd" id="1_lsx12"]
+
+[resource]
+script = ExtResource("1_lsx12")
+id = &"latifa"
+display_name = "Latifa"
+household = &"latifa"
+work_type = &"shop"
+craft_line = "sells spices"
+about = "Can tell you where any spice came from by its smell."
+likes = Array[StringName]([&"shop"])
+arrives = &"rescued"
+person_id = &"latifa"

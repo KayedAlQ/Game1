@@ -47,7 +47,7 @@ offset_top = -40.0
 offset_right = 1400.0
 offset_bottom = -14.0
 grow_vertical = 0
-text = "WASD/stick move · Shift/RB run · E/A interact · mouse/right stick camera · wheel/D-pad zoom · R/R3 recenter · I bag · Esc pause"
+text = "WASD/stick move · Shift/RB run · E/A interact · mouse/right stick camera · wheel/D-pad zoom · R/R3 recenter · I bag · B blueprints · Esc pause"
 
 [node name="MessageLabel" type="Label" parent="UI"]
 unique_name_in_owner = true

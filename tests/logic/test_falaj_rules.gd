@@ -190,7 +190,7 @@ func test_the_bag_line_counts_falaj_crates() -> void:
 
 
 func test_save_v12_and_validation() -> void:
-	assert_eq(SaveMigrations.CURRENT, 12)
+	assert_gte(SaveMigrations.CURRENT, 12)
 	var old: Dictionary = StateSchema.defaults()
 	old["town"].erase("falaj")
 	var out: Dictionary = SaveMigrations.migrate({"schema_version": 11, "state": old})

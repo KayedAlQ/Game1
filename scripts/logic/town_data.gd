@@ -7,8 +7,8 @@ const BUILDINGS_DIR: String = "res://data/town/buildings/"
 const WORKERS_DIR: String = "res://data/town/workers/"
 const DISTRICTS: Array[String] = ["res://data/town/districts/fereej_al_bir.tres"]
 const BUILDING_ORDER: Array[String] = ["house_coral", "house_barjeel", "elder_house", "elder_house_large",
-	"dukkan", "workshop", "garden_small", "garden_dates"]
-const WORKER_ORDER: Array[String] = ["juma", "hamdan", "salem", "rashid", "hilal", "saeed"]
+	"dukkan", "workshop", "garden_small", "garden_dates", "arish_seat"]
+const WORKER_ORDER: Array[String] = ["juma", "hamdan"]
 const SIZES: Array[StringName] = [&"small", &"medium", &"large"]
 ## F1 (Kayed, "Build times"): work points by size.
 const WORK_POINTS: Dictionary = {&"small": 4, &"medium": 8, &"large": 12}

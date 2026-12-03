@@ -1,0 +1,15 @@
+[gd_resource type="Resource" script_class="ResidentDef" format=3]
+
+[ext_resource type="Script" path="res://scripts/data/resident_def.gd" id="1_br3j6"]
+
+[resource]
+script = ExtResource("1_br3j6")
+id = &"sultan"
+display_name = "Sultan"
+household = &"sultan"
+work_type = &"garden"
+craft_line = "farms dates"
+about = "Knows which palm gives the sweetest khalas."
+likes = Array[StringName]([&"garden"])
+arrives = &"rescued"
+person_id = &"sultan"

@@ -1,0 +1,15 @@
+[gd_resource type="Resource" script_class="ResidentDef" format=3]
+
+[ext_resource type="Script" path="res://scripts/data/resident_def.gd" id="1_lvhyy"]
+
+[resource]
+script = ExtResource("1_lvhyy")
+id = &"shamsa"
+display_name = "Shamsa"
+household = &"hamdan"
+life_stage = &"elder"
+home_type = &"elder_home"
+craft_line = "Hamdan's wife"
+about = "Remembers every family's story, and tells them if you sit long enough."
+likes = Array[StringName]([&"garden"])
+start_home = &"fb_plot_8"

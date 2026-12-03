@@ -1,0 +1,15 @@
+[gd_resource type="Resource" script_class="ResidentDef" format=3]
+
+[ext_resource type="Script" path="res://scripts/data/resident_def.gd" id="1_pgy5q"]
+
+[resource]
+script = ExtResource("1_pgy5q")
+id = &"salem"
+display_name = "Salem"
+household = &"salem"
+work_type = &"workshop"
+craft_line = "mends fishing nets"
+about = "A fisherman whose boat is gone; his hands still remember the knots."
+likes = Array[StringName]([&"workshop"])
+favoured = true
+start_home = &"fb_plot_1"

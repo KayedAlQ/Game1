@@ -1,0 +1,14 @@
+[gd_resource type="Resource" script_class="ResidentDef" format=3]
+
+[ext_resource type="Script" path="res://scripts/data/resident_def.gd" id="1_r4bpm"]
+
+[resource]
+script = ExtResource("1_r4bpm")
+id = &"noura"
+display_name = "Noura"
+household = &"juma"
+work_type = &"shop"
+craft_line = "weaves palm-frond baskets"
+about = "Rashid's wife. Sells her baskets from the doorstep for now."
+likes = Array[StringName]([&"shop"])
+start_home = &"fb_plot_2"

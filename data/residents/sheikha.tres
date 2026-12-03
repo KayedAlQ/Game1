@@ -1,0 +1,15 @@
+[gd_resource type="Resource" script_class="ResidentDef" format=3]
+
+[ext_resource type="Script" path="res://scripts/data/resident_def.gd" id="1_fq873"]
+
+[resource]
+script = ExtResource("1_fq873")
+id = &"sheikha"
+display_name = "Sheikha"
+household = &"sheikha"
+work_type = &"shop"
+craft_line = "embroiders talli braid"
+about = "Her braid trims half the quarter's sleeves, from memory."
+likes = Array[StringName]([&"shop"])
+arrives = &"rescued"
+person_id = &"sheikha"

@@ -13,3 +13,4 @@ extends Resource
 @export var housing_slots: int = 0 ## people it can house
 @export var work_slots: int = 0 ## jobs it offers
 @export var work_points: int = 0 ## 0 = from its size (F1: small 4, medium 8, large 12)
+@export var locked: bool = false ## M12: unlocked by a checklist reward (until then not offered)

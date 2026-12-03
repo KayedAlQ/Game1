@@ -1,0 +1,15 @@
+[gd_resource type="Resource" script_class="BuildingDef" format=3]
+
+[ext_resource type="Script" path="res://scripts/data/building_def.gd" id="1_qs86o"]
+
+[resource]
+script = ExtResource("1_qs86o")
+id = &"arish_seat"
+display_name = "Shaded seat (arish)"
+category = &"garden"
+cost = {
+"old_timber": 2,
+"rope": 2
+}
+needs_water = false
+locked = true

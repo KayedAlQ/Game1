@@ -1,0 +1,10 @@
+[gd_resource type="Resource" script_class="ChecklistItemDef" format=3]
+
+[ext_resource type="Script" path="res://scripts/data/checklist_item_def.gd" id="1_vf4yc"]
+
+[resource]
+script = ExtResource("1_vf4yc")
+id = &"need_nobody_waiting"
+kind = &"need"
+text = "No one waiting for a home."
+condition = &"nobody_unhoused"

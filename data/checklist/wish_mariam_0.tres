@@ -1,0 +1,13 @@
+[gd_resource type="Resource" script_class="ChecklistItemDef" format=3]
+
+[ext_resource type="Script" path="res://scripts/data/checklist_item_def.gd" id="1_isa6j"]
+
+[resource]
+script = ExtResource("1_isa6j")
+id = &"wish_mariam_0"
+text = "A garden next door to play in."
+condition = &"home_near"
+params = {
+"category": "garden"
+}
+resident_id = &"mariam"

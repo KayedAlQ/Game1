@@ -1,0 +1,15 @@
+[gd_resource type="Resource" script_class="ResidentDef" format=3]
+
+[ext_resource type="Script" path="res://scripts/data/resident_def.gd" id="1_sv3u7"]
+
+[resource]
+script = ExtResource("1_sv3u7")
+id = &"hilal"
+display_name = "Hilal"
+household = &"salem"
+work_type = &"garden"
+craft_line = "carries water from the Well"
+about = "Salem and Fatima's son. Would rather grow things than carry jars."
+likes = Array[StringName]([&"garden"])
+favoured = true
+start_home = &"fb_plot_1"

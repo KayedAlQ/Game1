@@ -408,6 +408,23 @@ func _add_coffee_house(world: Node3D) -> void:
 		"It opens onto packed sand, right up to the lintel. The street outside sank further than this room did.")
 	_look(world, "Benches", Vector3(c.x - 2.5, 0.9, r.end.y - 1.4), "Sit a moment",
 		"A game of dominoes lies on the bench, abandoned mid-game. You leave the tiles where they are.")
+	# M12: an old drawing of the Well quarter (a hidden checklist goal). Never a religious object and
+	# never from a grave (cultural care): a coffee-house drawing of the street as it used to be.
+	DungeonKit.box(world, "OldDrawing", Vector3(c.x + 2.5, 1.6, r.position.y + 0.12), Vector3(1.3, 0.9, 0.06), 11, true, false)
+	var drawing := _look(world, "OldDrawingLook", Vector3(c.x + 2.5, 1.2, r.position.y + 1.5), "Look at the old drawing", "")
+	drawing.interacted.connect(func(_by: Node) -> void: look_at_old_drawing())
+
+
+## The old drawing (M12): reveals a hidden goal on the Well quarter's checklist.
+const OLD_DRAWING_FLAG: StringName = &"found_old_drawing_palms"
+
+
+func look_at_old_drawing() -> void:
+	if bool(GameState.get_flag(OLD_DRAWING_FLAG, false)):
+		show_message("The drawing of the Well quarter: date palms on both sides of the street.")
+		return
+	GameState.set_flag(OLD_DRAWING_FLAG, true)
+	show_message("A charcoal drawing of the Well quarter, long ago: date palms on both sides of the street. A new goal is on the quarter's checklist.")
 
 
 ## Khalfan the potter, lost down here. Talking walks through his lines; then he heads home.

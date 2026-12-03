@@ -21,12 +21,14 @@ extends RefCounted
 ##       items, and the inventory is capped at each item's stack.
 ##   v11 (M10): town = {plots, plans, queue, works, clock, help}; the day-1 houses are written and
 ##       the construction clock starts at the save's own time (no work credited for earlier days).
+##   v13 (M12): town.residents (day-1 residents in their houses, the two leads with their trades),
+##       town.checklist_done, town.wish_step; bonds hold resident bond points.
 ##   v12 (M11): town.falaj = {district → {pieces, closed, next}} (finished channel; falaj jobs share
 ##       the town's plans / queue / works under "falaj:<district>:<n>").
 ## Anything else is UNKNOWN (damaged or foreign) and is refused, never treated as legacy
 ## (M04 review #6: "{}" used to load as v0 and wipe progress).
 
-const CURRENT: int = 12
+const CURRENT: int = 13
 const UNKNOWN: int = -1
 
 
@@ -86,6 +88,8 @@ static func migrate(data: Dictionary) -> Dictionary:
 				env = _v10_to_v11(env)
 			11:
 				env = _v11_to_v12(env)
+			12:
+				env = _v12_to_v13(env)
 			_:
 				return {} # no path from this version
 		version += 1
@@ -245,5 +249,21 @@ static func _v11_to_v12(env: Dictionary) -> Dictionary:
 	var state: Dictionary = env["state"]
 	if typeof(state.get("town")) == TYPE_DICTIONARY and not (state["town"] as Dictionary).has("falaj"):
 		state["town"]["falaj"] = FalajRules.new_state()
+	env["state"] = state
+	return env
+
+
+static func _v12_to_v13(env: Dictionary) -> Dictionary:
+	var state: Dictionary = env["state"]
+	if typeof(state.get("town")) == TYPE_DICTIONARY:
+		var town: Dictionary = state["town"]
+		if not town.has("residents"):
+			town["residents"] = ResidentRules.new_residents()
+		if not town.has("checklist_done"):
+			town["checklist_done"] = {}
+		if not town.has("wish_step"):
+			town["wish_step"] = {}
+	if typeof(state.get("bonds")) != TYPE_DICTIONARY:
+		state["bonds"] = {}
 	env["state"] = state
 	return env

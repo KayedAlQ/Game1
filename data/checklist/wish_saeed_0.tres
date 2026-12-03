@@ -1,0 +1,10 @@
+[gd_resource type="Resource" script_class="ChecklistItemDef" format=3]
+
+[ext_resource type="Script" path="res://scripts/data/checklist_item_def.gd" id="1_u6gpi"]
+
+[resource]
+script = ExtResource("1_u6gpi")
+id = &"wish_saeed_0"
+text = "A trade of his own."
+condition = &"has_job"
+resident_id = &"saeed"

@@ -123,6 +123,14 @@
   water to the Well. Gates toggle free; remove a stretch = half back; [B]/(Y) piece list; [Z]/(X) undo.
   Save v12 (town.falaj). 479 tests. Self-playtest fixes (mouse aiming, prompts, HUD, path colour, gate choice): 482 tests. Playtest 1 (Kayed): erase planned channel (right mouse/X/LB, [B] Remove this piece). 491 tests.
 
+- **M12 · Residents, seal & blueprints (2026-12-03):** 18 residents drafted (10 on day 1 in the 3 houses, 8
+  rescued: Khalfan first), each needing a home and one job (elders/children: light roles). The quarter board
+  (seal word + 0–100, water, people, checklist, People page) and talking to residents assign homes and jobs.
+  District checklist (wish chains, needs, story, a hidden goal revealed by an old drawing in Layer 1): live
+  ticks that can be lost, one-time rewards (bond points, the arish seat). Seal = ramp water gate × (70% fit +
+  30% checklist) − capped penalty. Al-Muhsin's blueprint overlay ([B]/(Y)), alignment derived and hidden.
+  The M10 stand-in helpers are real residents now. Save v13. 519 tests.
+
 ## Next
 - Kayed: follow docs/TOOLING.md §2 on the PC and confirm the Blender/Godot MCP tests pass.
 - Decide on image generation (provider + key), see TOOLING.md §3.
@@ -136,8 +144,9 @@
 - M08 playtests ✅ + Codex review ✅.
 - M09 Codex review processed ✅.
 - M10 playtest ✅ + Codex review ✅.
-- Kayed: playtest **M11 · Falaj routing** ("is routing fun?"); Codex prompt `docs/reviews/M11_codex_prompt.md`.
-  Then **M12 · Residents, seal & blueprints** on "next".
+- M11 playtest ✅ (erase added).
+- Kayed: playtest **M12 · Residents, seal & blueprints**; Codex prompt `docs/reviews/M12_codex_prompt.md`.
+  Then **M13 · Majlis & basic bonds** on "next".
 
 ## Known issues
 - Save safety under a *real* Windows file lock (antivirus/OneDrive) is modelled by fault injection, not tested on Windows.

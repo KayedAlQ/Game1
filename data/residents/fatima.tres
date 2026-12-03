@@ -1,0 +1,15 @@
+[gd_resource type="Resource" script_class="ResidentDef" format=3]
+
+[ext_resource type="Script" path="res://scripts/data/resident_def.gd" id="1_sgwkq"]
+
+[resource]
+script = ExtResource("1_sgwkq")
+id = &"fatima"
+display_name = "Fatima"
+household = &"salem"
+work_type = &"shop"
+craft_line = "bakes bread"
+about = "Salem's wife. Her oven is the first warm thing in the quarter each morning."
+likes = Array[StringName]([&"shop", &"water"])
+favoured = true
+start_home = &"fb_plot_1"

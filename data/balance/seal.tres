@@ -1,0 +1,6 @@
+[gd_resource type="Resource" script_class="SealBalance" format=3]
+
+[ext_resource type="Script" path="res://scripts/data/seal_balance.gd" id="1_ywlum"]
+
+[resource]
+script = ExtResource("1_ywlum")

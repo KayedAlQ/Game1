@@ -1,0 +1,14 @@
+[gd_resource type="Resource" script_class="ChecklistItemDef" format=3]
+
+[ext_resource type="Script" path="res://scripts/data/checklist_item_def.gd" id="1_lvmpn"]
+
+[resource]
+script = ExtResource("1_lvmpn")
+id = &"wish_fatima_1"
+text = "A shop to sell her bread."
+condition = &"job_category"
+params = {
+"category": "shop"
+}
+resident_id = &"fatima"
+step = 1

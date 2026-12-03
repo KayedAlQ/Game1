@@ -1,0 +1,23 @@
+[gd_resource type="Resource" script_class="BlueprintDef" format=3]
+
+[ext_resource type="Script" path="res://scripts/data/blueprint_def.gd" id="1_xg20t"]
+
+[resource]
+script = ExtResource("1_xg20t")
+district_id = &"fereej_al_bir"
+buildings = {
+"fb_plot_1": "house_coral",
+"fb_plot_2": "house_barjeel",
+"fb_plot_3": "house_coral",
+"fb_plot_4": "house_barjeel",
+"fb_plot_5": "workshop",
+"fb_plot_6": "dukkan",
+"fb_plot_7": "garden_dates",
+"fb_plot_8": "elder_house"
+}
+channel = Array[Vector2i]([Vector2i(7, 37), Vector2i(7, 36), Vector2i(7, 35), Vector2i(7, 34), Vector2i(7, 33), Vector2i(7, 32), Vector2i(7, 31), Vector2i(7, 30), Vector2i(7, 29), Vector2i(7, 28), Vector2i(7, 27), Vector2i(7, 26), Vector2i(7, 25), Vector2i(7, 24), Vector2i(7, 23), Vector2i(7, 22), Vector2i(7, 21), Vector2i(7, 20), Vector2i(7, 19), Vector2i(7, 18), Vector2i(7, 17), Vector2i(7, 16), Vector2i(7, 15), Vector2i(7, 14), Vector2i(7, 13), Vector2i(7, 12), Vector2i(7, 11), Vector2i(7, 10), Vector2i(7, 9), Vector2i(7, 8), Vector2i(7, 7), Vector2i(7, 6)])
+homes = {
+"fatima": "fb_plot_4",
+"hilal": "fb_plot_4",
+"salem": "fb_plot_4"
+}

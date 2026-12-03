@@ -1,0 +1,15 @@
+[gd_resource type="Resource" script_class="ResidentDef" format=3]
+
+[ext_resource type="Script" path="res://scripts/data/resident_def.gd" id="1_b3lf7"]
+
+[resource]
+script = ExtResource("1_b3lf7")
+id = &"khamis"
+display_name = "Khamis"
+household = &"khamis"
+work_type = &"workshop"
+craft_line = "a blacksmith"
+about = "Lost his forge, never his temper."
+likes = Array[StringName]([&"workshop"])
+arrives = &"rescued"
+person_id = &"khamis"

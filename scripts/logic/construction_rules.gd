@@ -101,6 +101,7 @@ static func try_start(st: Dictionary, day: int = -1) -> Array:
 		t["queue"].erase(picked)
 		if old != "":
 			t["plots"].erase(picked)
+			ResidentRules.vacate_work(st, picked) # the old workplace's workers are out of work (M12)
 			ev["refund"] = TownRules.half(TownData.building(old).cost)
 			ev["given"] = TownRules.give(st, ev["refund"])
 			ev["replaced"] = old

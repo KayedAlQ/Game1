@@ -1,0 +1,14 @@
+[gd_resource type="Resource" script_class="ChecklistItemDef" format=3]
+
+[ext_resource type="Script" path="res://scripts/data/checklist_item_def.gd" id="1_85vqh"]
+
+[resource]
+script = ExtResource("1_85vqh")
+id = &"wish_rashid_1"
+text = "A date garden with an arish shade."
+condition = &"built_building"
+params = {
+"building": "garden_dates"
+}
+resident_id = &"rashid"
+step = 1

@@ -1,0 +1,10 @@
+[gd_resource type="Resource" script_class="ChecklistItemDef" format=3]
+
+[ext_resource type="Script" path="res://scripts/data/checklist_item_def.gd" id="1_dw7mw"]
+
+[resource]
+script = ExtResource("1_dw7mw")
+id = &"wish_hamdan_0"
+text = "Water reaching his own door."
+condition = &"home_watered"
+resident_id = &"hamdan"

@@ -1,0 +1,15 @@
+[gd_resource type="Resource" script_class="ResidentDef" format=3]
+
+[ext_resource type="Script" path="res://scripts/data/resident_def.gd" id="1_11hb4"]
+
+[resource]
+script = ExtResource("1_11hb4")
+id = &"alia"
+display_name = "Alia"
+household = &"latifa"
+life_stage = &"child"
+craft_line = "Latifa's daughter"
+about = "Counts everything: steps, stars, palm trees."
+likes = Array[StringName]([&"garden"])
+arrives = &"rescued"
+person_id = &"alia"

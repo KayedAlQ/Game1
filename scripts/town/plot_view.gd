@@ -160,7 +160,8 @@ func _prompt(st: Dictionary, id: String, built: String, plan: Dictionary, work: 
 		var head: String = ("%s → plan: %s" % [TownRules.building_name(built), name_text]) if built != "" else "Plan: " + name_text
 		return ("Waiting: " + name_text) if id in st["town"]["queue"] else head
 	if built != "":
-		var lived: String = " (%d live here)" % plot.start_people if TownRules.is_lived_in(st, id) else ""
+		var n: int = ResidentRules.occupants(st, id).size()
+		var lived: String = " (%d live here)" % n if n > 0 else ""
 		return TownRules.building_name(built) + lived
 	return "Plan a building"
 

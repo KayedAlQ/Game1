@@ -1,0 +1,15 @@
+[gd_resource type="Resource" script_class="ResidentDef" format=3]
+
+[ext_resource type="Script" path="res://scripts/data/resident_def.gd" id="1_0egl0"]
+
+[resource]
+script = ExtResource("1_0egl0")
+id = &"mubarak"
+display_name = "Mubarak"
+household = &"mubarak"
+work_type = &"workshop"
+craft_line = "builds boats"
+about = "Kept a dhow's ribs in his head through everything."
+likes = Array[StringName]([&"water"])
+arrives = &"rescued"
+person_id = &"mubarak"

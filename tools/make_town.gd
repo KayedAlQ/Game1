@@ -14,6 +14,8 @@ const BUILDINGS: Array = [
 	["workshop", "Workshop", &"workshop", &"medium", {"coral_stone": 3, "old_timber": 4, "iron_nails": 3}, true, 0, 3],
 	["garden_small", "Kitchen garden", &"garden", &"small", {"old_timber": 2, "rope": 2}, true, 0, 2],
 	["garden_dates", "Date garden with an arish shade", &"garden", &"large", {"old_timber": 4, "rope": 3, "iron_nails": 1}, true, 0, 4],
+	# M12 checklist reward (the old drawing's hidden goal): a shaded place to sit. Locked until then.
+	["arish_seat", "Shaded seat (arish)", &"garden", &"small", {"old_timber": 2, "rope": 2}, false, 0, 0, true],
 ]
 
 ## The Well quarter runs north from the square along one street (x = 0); west lots face east (+X),
@@ -43,10 +45,7 @@ const WORKERS: Array = [
 	# id, name, role, job line
 	["juma", "Ustad Juma", &"builder", "the quarter's mason"],
 	["hamdan", "Hamdan", &"falaj_keeper", "keeps the quarter's falaj"],
-	["salem", "Salem", &"helper", "mends fishing nets"],
-	["rashid", "Rashid", &"helper", "tends the date palms"],
-	["hilal", "Hilal", &"helper", "carries water from the Well"],
-	["saeed", "Saeed", &"helper", "shapes clay pots"],
+	# M12: the stand-in helper neighbours are now real residents (data/residents/).
 ]
 
 
@@ -64,6 +63,7 @@ func _initialize() -> void:
 		b.needs_water = r[5]
 		b.housing_slots = r[6]
 		b.work_slots = r[7]
+		b.locked = r.size() > 8 and r[8]
 		failed = failed or not _save(b, "res://data/town/buildings/%s.tres" % r[0])
 	var d := DistrictDef.new()
 	d.id = &"fereej_al_bir"

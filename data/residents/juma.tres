@@ -1,0 +1,15 @@
+[gd_resource type="Resource" script_class="ResidentDef" format=3]
+
+[ext_resource type="Script" path="res://scripts/data/resident_def.gd" id="1_777n0"]
+
+[resource]
+script = ExtResource("1_777n0")
+id = &"juma"
+display_name = "Ustad Juma"
+household = &"juma"
+work_type = &"builder"
+craft_line = "the quarter's mason"
+about = "A quiet widower who kept repairing his neighbours' homes after the Withering, for nothing."
+likes = Array[StringName]([&"workshop"])
+start_home = &"fb_plot_2"
+start_job = &"builder"

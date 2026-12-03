@@ -36,7 +36,7 @@ func test_start_buildings_fit_their_plots() -> void:
 
 
 func test_buildings_are_complete_and_cost_known_items() -> void:
-	assert_eq(TownData.building_ids().size(), 8)
+	assert_eq(TownData.building_ids().size(), 9, "8 from day 1 + the arish seat a checklist reward unlocks")
 	for id: String in TownData.building_ids():
 		var b: BuildingDef = TownData.building(id)
 		assert_not_null(b, id)
@@ -53,12 +53,12 @@ func test_work_points_by_size() -> void:
 	assert_eq(TownData.work_points(TownData.building("garden_dates")), 12)
 
 
-func test_workers_ustad_juma_and_four_neighbours() -> void:
+func test_workers_ustad_juma_and_hamdan_lead() -> void:
+	# M12: the stand-in helper neighbours are real residents now (tests/logic/test_residents.gd).
 	assert_eq(TownData.builder_ids(), ["juma"] as Array[String])
+	assert_eq(TownData.lead_ids(&"falaj_keeper"), ["hamdan"] as Array[String])
 	assert_eq(TownData.worker("juma").display_name, "Ustad Juma")
-	assert_eq(TownData.helper_ids().size(), 4)
-	for id: String in TownData.helper_ids():
-		assert_ne(TownData.worker(id).job_line, "", "the helper list shows what each person does")
+	assert_eq(TownData.helper_ids().size(), 0)
 
 
 func test_unknown_ids() -> void:

@@ -1,0 +1,15 @@
+[gd_resource type="Resource" script_class="ResidentDef" format=3]
+
+[ext_resource type="Script" path="res://scripts/data/resident_def.gd" id="1_gdkyi"]
+
+[resource]
+script = ExtResource("1_gdkyi")
+id = &"khalfan"
+display_name = "Khalfan"
+household = &"khalfan"
+work_type = &"workshop"
+craft_line = "a potter"
+about = "Found below the Well, sheltering in the ruins. Wants clay under his hands again."
+likes = Array[StringName]([&"workshop"])
+arrives = &"rescued"
+person_id = &"khalfan"

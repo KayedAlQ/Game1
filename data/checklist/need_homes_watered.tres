@@ -1,0 +1,10 @@
+[gd_resource type="Resource" script_class="ChecklistItemDef" format=3]
+
+[ext_resource type="Script" path="res://scripts/data/checklist_item_def.gd" id="1_4hgjs"]
+
+[resource]
+script = ExtResource("1_4hgjs")
+id = &"need_homes_watered"
+kind = &"need"
+text = "Every home in the quarter watered."
+condition = &"all_homes_watered"

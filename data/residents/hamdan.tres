@@ -1,0 +1,16 @@
+[gd_resource type="Resource" script_class="ResidentDef" format=3]
+
+[ext_resource type="Script" path="res://scripts/data/resident_def.gd" id="1_ixboe"]
+
+[resource]
+script = ExtResource("1_ixboe")
+id = &"hamdan"
+display_name = "Hamdan"
+household = &"hamdan"
+home_type = &"elder_home"
+work_type = &"falaj_keeper"
+craft_line = "keeps the quarter's falaj"
+about = "Keeps the water shares as his family always has."
+likes = Array[StringName]([&"garden"])
+start_home = &"fb_plot_8"
+start_job = &"falaj_keeper"

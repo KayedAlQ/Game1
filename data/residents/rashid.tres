@@ -1,0 +1,14 @@
+[gd_resource type="Resource" script_class="ResidentDef" format=3]
+
+[ext_resource type="Script" path="res://scripts/data/resident_def.gd" id="1_23axj"]
+
+[resource]
+script = ExtResource("1_23axj")
+id = &"rashid"
+display_name = "Rashid"
+household = &"juma"
+work_type = &"garden"
+craft_line = "tends the date palms"
+about = "Ustad Juma's son. Talks to his palms more than to people."
+likes = Array[StringName]([&"garden"])
+start_home = &"fb_plot_2"

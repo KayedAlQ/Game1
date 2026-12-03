@@ -1,0 +1,16 @@
+[gd_resource type="Resource" script_class="ChecklistItemDef" format=3]
+
+[ext_resource type="Script" path="res://scripts/data/checklist_item_def.gd" id="1_dnd8j"]
+
+[resource]
+script = ExtResource("1_dnd8j")
+id = &"hidden_palms"
+kind = &"hidden"
+text = "An old drawing of the street shows date palms on both sides: two gardens in the quarter."
+condition = &"built_count"
+params = {
+"category": "garden",
+"n": 2
+}
+reward_building = &"arish_seat"
+reveal_flag = &"found_old_drawing_palms"

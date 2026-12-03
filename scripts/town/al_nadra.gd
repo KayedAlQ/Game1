@@ -28,6 +28,9 @@ var auto_route: bool = true
 ## Screenshot setup (M11): a finished, watered channel from the falaj head past the elder's house,
 ## a gated branch, a planned branch with its crate, and Hamdan's planner open over it.
 @export var falaj_demo: bool = false
+## Screenshot setups (M12): the blueprint overlay over a part-built quarter; the quarter board open.
+@export var blueprint_demo: bool = false
+@export var board_demo: bool = false
 var pause_menu: PauseMenu
 var menu: TownMenu
 var _views: Dictionary = {} ## plot id → PlotView
@@ -36,6 +39,11 @@ var _hamdan: Node3D
 var falaj_view: FalajView
 var planner: FalajPlanner
 var _district: DistrictDef
+var quarter: QuarterPages ## M12: the quarter board's district view and the people pages
+var overlay: BlueprintOverlay ## M12: Al-Muhsin's blueprints ([B]/(Y))
+var _people: Node3D ## M12: residents walking the quarter (talk to them)
+var _people_key: String = ""
+var _last_ticked: Dictionary = {} ## checklist items ticked at the last check (to announce a lost tick)
 var _message_tween: Tween
 var _chosen: Array = [] ## helpers picked on the helper page
 var _menu_plot: String = ""
@@ -54,6 +62,15 @@ func _ready() -> void:
 	home.position = HOME_SPOT
 	add_child(home)
 	_message.modulate.a = 0.0
+	# M12: several things can happen at once (a tick, a bond, a building): wrap, one per line, growing up.
+	_message.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	_message.vertical_alignment = VERTICAL_ALIGNMENT_BOTTOM
+	_message.offset_left = -560.0
+	_message.offset_right = 560.0
+	_message.offset_top = -330.0
+	_message.add_theme_font_size_override("font_size", 24)
+	_message.add_theme_color_override("font_outline_color", Color(0.1, 0.07, 0.12))
+	_message.add_theme_constant_override("outline_size", 8)
 	pause_menu = PauseMenu.new()
 	add_child(pause_menu)
 	pause_menu.back_requested.connect(_go_back)
@@ -61,6 +78,7 @@ func _ready() -> void:
 	menu.name = "TownMenu"
 	add_child(menu)
 	menu.closed.connect(func() -> void: _menu_plot = "")
+	quarter = QuarterPages.new(menu, func() -> void: _after_action(""))
 	planner = FalajPlanner.new()
 	planner.name = "FalajPlanner"
 	planner.setup(_district, menu)
@@ -82,6 +100,17 @@ func _ready() -> void:
 		_demo_setup()
 	if falaj_demo:
 		_falaj_demo_setup()
+	if blueprint_demo or board_demo:
+		var st: Dictionary = GameState.data
+		st["town"]["plots"]["fb_plot_5"] = "workshop"
+		st["town"]["plots"]["fb_plot_6"] = "dukkan"
+		ResidentRules.set_job(st, "salem", "fb_plot_5")
+		ResidentRules.set_job(st, "noura", "fb_plot_6")
+		_place_humaid(Vector3(1.5, 0.05, -6), 0.0)
+		if blueprint_demo:
+			overlay.call_deferred(&"toggle")
+		else:
+			call_deferred(&"open_quarter_board")
 	var events: Array = sync()
 	if not events.is_empty():
 		show_message("While you were away: " + _events_text(events))
@@ -100,8 +129,28 @@ func _ensure_checkpoint() -> void:
 ## Credits the work shifts since the town clock, starts/finishes jobs, redraws. Returns the events.
 func sync() -> Array:
 	var events: Array = ConstructionRules.catch_up(GameState.data, Calendar.day(), Calendar.slot())
+	events.append_array(_people_events())
 	_refresh_all()
 	return events
+
+
+## M12: rescued people who came home move in; the checklist ticks (rewards once) or loses ticks.
+func _people_events() -> Array:
+	var st: Dictionary = GameState.data
+	var out: Array = []
+	for id: String in ResidentRules.sync_arrivals(st):
+		out.append({"kind": "arrived", "plot": "", "building": "", "who": id})
+	out.append_array(ChecklistRules.update(st))
+	var now: Dictionary = {}
+	var ctx: Dictionary = ChecklistRules.context(st, String(_district.id))
+	for it: ChecklistItemDef in ResidentData.items(String(_district.id)):
+		if ChecklistRules._ticked(st, it, ctx):
+			now[String(it.id)] = true
+	for id: Variant in _last_ticked:
+		if not now.has(id):
+			out.append({"kind": "lost", "plot": "", "building": "", "item": String(id), "text": ResidentData.item(String(id)).text})
+	_last_ticked = now
+	return out
 
 
 func _announce(events: Array) -> void:
@@ -111,6 +160,7 @@ func _announce(events: Array) -> void:
 
 func _after_action(plot_id: String, events: Array = []) -> void:
 	events.append_array(ConstructionRules.try_start(GameState.data, Calendar.day()))
+	events.append_array(_people_events())
 	if plot_id != "" and not _refresh_all().has(plot_id):
 		EventBus.town_changed.emit(StringName(plot_id)) # e.g. a crate change the view doesn't show
 	elif plot_id == "":
@@ -122,10 +172,9 @@ func _after_action(plot_id: String, events: Array = []) -> void:
 func _events_text(events: Array) -> String:
 	var parts: PackedStringArray = []
 	for e: Dictionary in events:
-		var name_text: String = String(e.get("name", TownRules.building_name(String(e["building"]))))
-		var lead: WorkerDef = TownData.worker(String(e.get("lead", "juma")))
-		var lead_name: String = lead.display_name if lead else "Ustad Juma"
-		var digging: bool = FalajRules.is_key(String(e["plot"]))
+		var name_text: String = String(e.get("name", TownRules.building_name(String(e.get("building", "")))))
+		var lead_name: String = ResidentData.name_of(String(e.get("lead", "juma")))
+		var digging: bool = FalajRules.is_key(String(e.get("plot", "")))
 		match String(e["kind"]):
 			"started":
 				var line: String = ("%s has started digging the %s." if digging else "%s has started the %s.") % [lead_name, name_text]
@@ -134,7 +183,18 @@ func _events_text(events: Array) -> String:
 				parts.append(line)
 			"finished":
 				parts.append(("%s finished the %s. Water runs." % [lead_name, name_text]) if digging else "The %s is finished." % name_text)
-	return " ".join(parts)
+			"arrived":
+				parts.append("%s has come home to the quarter. Find them a home (the quarter board)." % ResidentData.name_of(String(e["who"])))
+			"ticked":
+				var bonus: String = ""
+				if e.has("bond"):
+					bonus = " (bond with %s +%d)" % [ResidentData.name_of(String(e["resident"])), int(e["bond"])]
+				if e.has("unlocked"):
+					bonus += " New building: %s." % TownRules.building_name(String(e["unlocked"]))
+				parts.append("Checklist ✓ %s%s" % [String(e["text"]), bonus])
+			"lost":
+				parts.append("Checklist lost: %s (fix it to win it back)" % String(e["text"]))
+	return "\n".join(parts)
 
 
 # --- the Well ----------------------------------------------------------------------------------
@@ -171,7 +231,7 @@ func _plot_page(plot_id: String) -> void:
 	var lines: PackedStringArray = []
 	lines.append("A %s plot for %s." % [String(p.size), _categories_text(p)])
 	if built != "":
-		lines.append("Standing: %s%s." % [TownRules.building_name(built), (" — %d people live here" % p.start_people) if lived else ""])
+		lines.append("Standing: %s%s." % [TownRules.building_name(built), (" — %d people live here" % ResidentRules.occupants(st, plot_id).size()) if lived else ""])
 	var items: Array = []
 	match state:
 		&"empty", &"built":
@@ -202,7 +262,7 @@ func _plot_page(plot_id: String) -> void:
 			var w: Dictionary = st["town"]["works"][plot_id]
 			var b: BuildingDef = TownData.building(String(w["building"]))
 			lines.append("Building: %s — %d of %d work done. %s%s." % [b.display_name, int(w["progress"]), TownData.work_points(b),
-				TownData.worker(String(w["builder"])).display_name, _crew_text(w["helpers"])])
+				ResidentData.name_of(String(w["builder"])), _crew_text(w["helpers"])])
 			var why: String = help_reason(plot_id)
 			items.append({"text": "Help for this slot" + ("" if why == "" else " — " + why), "disabled": why != "",
 				"cb": func() -> void:
@@ -228,7 +288,7 @@ func _choose_page(plot_id: String, changing: bool) -> void:
 	var st: Dictionary = GameState.data
 	var built: String = TownRules.built_on(st, plot_id)
 	var items: Array = []
-	for id: String in TownRules.fitting_buildings(plot_id):
+	for id: String in TownRules.fitting_buildings_for(st, plot_id):
 		var b: BuildingDef = TownData.building(id)
 		var same: bool = id == built
 		items.append({"text": "%s — %s · %s · ~%s" % [b.display_name, BuildRules.cost_text(b.cost), String(b.size), days_text(b)]
@@ -250,13 +310,12 @@ func _helper_page(plot_id: String, chosen: Array) -> void:
 	var items: Array = []
 	var body: String = ("Hamdan digs this one alone." if FalajRules.is_key(plot_id) else "Ustad Juma builds the small ones alone.") if cap == 0 \
 		else "Up to %d helpers. Each is worth half a builder; their own work pauses while they help." % cap
-	for h: String in TownRules.helper_candidates(pl):
+	for h: String in TownRules.helper_candidates(st["town"], pl):
 		if cap == 0:
 			break
-		var w: WorkerDef = TownData.worker(h)
 		var on: bool = h in chosen
 		var free: bool = TownRules.helper_free(st, h)
-		items.append({"text": "%s %s — %s" % ["[x]" if on else "[  ]", w.display_name, TownRules.helper_status(st, h)],
+		items.append({"text": "%s %s — %s" % ["[x]" if on else "[  ]", ResidentData.name_of(h), TownRules.helper_status(st, h)],
 			"disabled": not free or (not on and chosen.size() >= cap), "cb": func() -> void:
 				var next: Array = chosen.duplicate()
 				if on:
@@ -429,7 +488,7 @@ func _crew_text(helpers: Array) -> String:
 		return " alone"
 	var names: PackedStringArray = []
 	for h: Variant in helpers:
-		names.append(TownData.worker(String(h)).display_name)
+		names.append(ResidentData.name_of(String(h)))
 	return " with " + ", ".join(names)
 
 
@@ -454,6 +513,7 @@ func _refresh_all() -> Array[String]:
 	if falaj_view:
 		falaj_view.refresh(solve)
 	_place_juma()
+	_place_people()
 	if is_node_ready():
 		for id: String in changed:
 			EventBus.town_changed.emit(StringName(id))
@@ -472,10 +532,73 @@ func water_state(plot_id: String, solve: Dictionary = {}) -> String:
 	return "full" if solve["full"].has(plot_id) else "dry"
 
 
+## [B]/(Y): show or hide Al-Muhsin's blueprints.
+func toggle_blueprints() -> bool:
+	var on: bool = overlay.toggle()
+	show_message("Al-Muhsin's blueprints. Just a suggestion: build your own way if you like." if on else "Blueprints put away.")
+	return on
+
+
+## The quarter board (M12): the district view.
+func open_quarter_board() -> void:
+	quarter.open_board()
+
+
+## Talk to a resident (M12): their page, with a home / work / role to give.
+func talk_to(id: String) -> void:
+	menu.set_status("")
+	quarter.resident_page(id, true)
+
+
 ## Opens Hamdan's planner (from his planning board). Humaid stands still and his prompts hide.
 func open_planner() -> void:
 	(%Humaid as HumaidController).input_enabled = false
 	planner.open()
+
+
+## M12: everyone (but the two leads, who stand at their work) stands by their home's door, or waits
+## in the square without one; walk up and talk to them.
+func _place_people() -> void:
+	if _people == null:
+		return
+	var st: Dictionary = GameState.data
+	var key: String = str(st["town"]["residents"])
+	if key == _people_key:
+		return
+	_people_key = key
+	for c in _people.get_children():
+		c.name = String(c.name) + "_old"
+		c.queue_free()
+	var per_plot: Dictionary = {}
+	var waiting: int = 0
+	for id: String in ResidentRules.present(st):
+		if id == "juma" or id == "hamdan":
+			continue
+		var home: String = ResidentRules.home_of(st, id)
+		var at: Vector3
+		if home != "" and plot_view(home):
+			var v: PlotView = plot_view(home)
+			var n: int = int(per_plot.get(home, 0))
+			per_plot[home] = n + 1
+			at = v.to_global(Vector3(-2.4 + 1.2 * n, 0, v.footprint().y * 0.5 + 1.6))
+		else:
+			at = Vector3(-4.0 + 1.3 * waiting, 0, 6.5) # waiting in the square
+			waiting += 1
+		var r: ResidentDef = ResidentData.resident(id)
+		var f: Node3D = _figure(_people, at, 6 if r.life_stage == &"child" else (7 if r.life_stage == &"elder" else 1))
+		f.name = "Resident_" + id
+		if r.life_stage == &"child":
+			f.scale = Vector3(0.7, 0.7, 0.7)
+		_talk_point(f, id)
+
+
+func _talk_point(f: Node3D, id: String) -> void:
+	var it := INTERACTABLE_SCENE.instantiate() as Interactable
+	it.name = "Talk"
+	it.prompt_text = "Talk to " + ResidentData.name_of(id)
+	it.position = Vector3(0, 1.2, 0)
+	f.add_child(it)
+	it.interacted.connect(func(_by: Node) -> void: talk_to(id))
 
 
 ## Ustad Juma stands at the site he's building, or at his own door.
@@ -513,6 +636,10 @@ func _place_humaid(pos: Vector3, yaw: float) -> void:
 
 func _unhandled_input(event: InputEvent) -> void:
 	if pause_menu.is_open() or menu.is_open() or planner.is_open():
+		return
+	if event.is_action_pressed("build"): # M12: Al-Muhsin's blueprints
+		get_viewport().set_input_as_handled()
+		toggle_blueprints()
 		return
 	if event.is_action_pressed("pause") or event.is_action_pressed("ui_cancel"):
 		get_viewport().set_input_as_handled()
@@ -552,7 +679,7 @@ func show_message(text: String) -> void:
 	if _message_tween:
 		_message_tween.kill()
 	_message_tween = create_tween()
-	_message_tween.tween_interval(2.5)
+	_message_tween.tween_interval(2.5 + 1.5 * text.count("\n")) # longer for several lines
 	_message_tween.tween_property(_message, "modulate:a", 0.0, 0.6)
 
 
@@ -636,8 +763,6 @@ func _build_world() -> void:
 		v.plot_pressed.connect(open_plot)
 		v.crate_pressed.connect(open_crate)
 		_views[id] = v
-		if TownData.plot(id).start_lived_in:
-			_figure(world, v.to_global(Vector3(1.6, 0, v.footprint().y * 0.5 + 0.9)), 1)
 	falaj_view = FalajView.new()
 	falaj_view.setup(_district)
 	world.add_child(falaj_view)
@@ -666,6 +791,19 @@ func _build_world() -> void:
 	tag.outline_size = 10
 	tag.billboard = BaseMaterial3D.BILLBOARD_ENABLED
 	_juma.add_child(tag)
+	_talk_point(_juma, "juma")
+	_talk_point(_hamdan, "hamdan")
+	_people = Node3D.new()
+	_people.name = "People"
+	world.add_child(_people)
+	# M12: the quarter board, at the head of the street, and Al-Muhsin's blueprints.
+	_box(world, "QuarterBoard", Vector3(5.0, 1.1, -9.0), Vector3(1.8, 1.4, 0.15), 3)
+	var qb := _interactable(Vector3(5.0, 1.0, -8.4), "The quarter board (seal, people, checklist)")
+	qb.name = "QuarterBoardPoint"
+	qb.interacted.connect(func(_by: Node) -> void: open_quarter_board())
+	overlay = BlueprintOverlay.new()
+	overlay.setup(_district)
+	world.add_child(overlay)
 
 
 ## A grey-box townsperson: a simple capsule with a head (placeholder until character art).

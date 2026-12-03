@@ -1,49 +1,54 @@
 # M12 · Residents, seal & blueprints
 
-**Phase:** Core loop slice · **Depends on:** M11 · **Spec:** `docs/MASTER_PLAN.md`, `docs/design/GDD.md`
-
-> Expanded into detailed, test-first steps (like M01) at the start of this milestone,
-> once the previous milestones' real interfaces exist.
+**Phase:** Core loop slice · **Depends on:** M11 · **Spec:** `design/gdd/residents-seal.md` (approved by Kayed
+2026-12-03) · Decisions: DECISIONS rows dated 2026-12-03 ("Checklist details", "Seal", "Checklist rewards &
+scope", "M12 setup", "Helpers").
 
 ## Goal
-People move in. Matching them to homes and work plus water gives a seal strength. Al-Muhsin's blueprints show as a tempting overlay, and the game tracks how closely you follow them.
+People live in the Well quarter. Each resident needs **a home and one job**; how well what they have fits
+them, plus the **district checklist**, behind a **water gate**, gives the district's **seal strength**
+(shown as a word + 0–100). Al-Muhsin's **blueprints** show as a tempting ghost overlay (just a good
+layout, no hidden bonus), and the game quietly records how closely you follow them (for the endings).
 
-## Task checklist
-- [ ] `ResidentDef` (needs: home type, work type, water, likes), resident roster for district 1
-- [ ] Assign residents to homes/workplaces; wellbeing score per resident
-- [ ] `SealRules.district_strength(district) -> float` = water coverage gate × wellbeing (formula in `data/balance/seal.tres`)
-- [ ] Blueprint overlay (toggle **B**): ghost layout; following it earns bonus funding (stub until M24)
-- [ ] `BlueprintAlignment`: water to Well + favoured families housed → 0–1 score, saved
-- [ ] District panel UI: water %, residents, seal strength, alignment (hidden from the player; debug-visible)
-- [ ] Tests: strength and alignment calculations
-- [ ] `tools/check.sh` green; screenshots checked
-- [ ] Codex review prompt written (`docs/reviews/M12_codex_prompt.md`), review run, findings checked
-- [ ] `docs/PROGRESS.md` updated; commit + push; STOP for Kayed's playtest
+## Steps (test-first)
+### Step 1 — Data
+- [x] `ResidentDef` + the Well quarter's roster: 10 living there on day 1 (in the 3 day-1 houses), 8
+  rescued (Khalfan first; the rest arrive in later chapters). Names, crafts, likes, wishes drafted by
+  Claude under the cultural-care rules — Kayed reviews in playtest.
+- [x] `ChecklistItemDef` + the quarter's checklist: wishes (1–3 per resident, one at a time), district
+  needs, a story goal, a hidden goal revealed by an old drawing found in Layer 1.
+- [x] `SealBalance` (`data/balance/seal.tres`): weights, ramp, penalty, points, bond award.
+- [x] `BlueprintDef`: Al-Muhsin's layout (a building per plot, a channel to the Well, his favoured household).
+### Step 2 — Rules (pure) + save
+- [x] `ResidentRules`: presence (day 1 / rescued home), homes and jobs (slots, built only), light roles,
+  unhoused/jobless, helpers are now real residents (the M10 stand-in neighbours become residents).
+- [x] `ChecklistRules`: conditions, live ticks (can be lost), hidden goals ("?????" until revealed), wish
+  chains, one-time rewards (bond points, an unlocked building).
+- [x] `SealRules`: F1–F6 (ramp gate, fit, checklist, penalty, strength, word).
+- [x] `BlueprintAlignment` (hidden, derived): water to the Well + favoured household housed per the ghost.
+- [x] Save v13: `town.residents`, `town.checklist_done`, `town.wish_step`, `bonds` (resident points).
+### Step 3 — Town
+- [x] The **quarter board** in the square: district view (seal word + number, water, people, checklist) and
+  a People page (home / job / role for everyone).
+- [x] Residents walk the quarter as figures at their homes (or waiting in the square); **talk** to one to
+  see their wish and give them a home or job.
+- [x] **B** toggles the blueprint overlay (ghost buildings, the channel to the Well, "his" household).
+- [x] Tick / lost-tick / arrival messages; the old drawing in Layer 1; the reward building unlocks.
+### Step 4 — Finish
+- [x] Gate green; screenshots; Codex prompt; docs; commit; STOP for Kayed's playtest.
 
-## Files touched
-- `scripts/data/resident_def.gd`
-- `data/residents/*.tres`
-- `scripts/logic/seal_rules.gd`
-- `scripts/logic/blueprint_alignment.gd`
-- `data/balance/seal.tres`
-- `scenes/town/blueprint_overlay.tscn`
-- `scenes/ui/district_panel.tscn`
-- `tests/logic/test_seal_rules.gd`
-
-## Model / tool routing
-| Who | Does |
-|---|---|
-| Opus | seal & alignment formulas |
-| Sonnet | UI + assignment |
-| Codex (Kayed's PC) | milestone review |
-
-## Acceptance criteria
-- Seal strength responds sensibly to water and residents
-- Blueprint overlay is tempting but optional
-- Alignment is tracked and saved
-- `check.sh` green
+## Claude's defaults (Kayed may overrule after playtest)
+Assigning homes/jobs is free (no slot). A job is a slot at a finished workplace (shop, workshop, garden);
+Ustad Juma's job is "builder" and Hamdan's "falaj keeper". A helper's paused job still counts as a job.
+Elders/children need no job; light roles (storyteller/advisor/apprentice) use no slot. Alignment is derived
+from saved state (not stored twice). Lived-in houses can be replaced once everyone has moved out.
 
 ## How Kayed tests this
-0. `git pull`, open the project in Godot 4.7.2, press **F5**.
-1. Build the district two ways: once following the blueprints (**B**), once your own way. Compare the seal strength.
-2. Tell me if housing people feels meaningful.
+0. `cd $HOME\Documents\Game1`, `git pull`, reopen Godot, **F5**, **New game — Al-Nadra**.
+1. Walk to the **quarter board** in the square: read the seal word and number, the people and the checklist.
+2. Build a workshop, a shop and a garden (materials: Home in the dungeon). Water them (falaj). Give people
+   jobs there (board or talk to them). Watch the seal rise and checklist items tick.
+3. Bring Khalfan home from Layer 1; give him a home and a job.
+4. Find the **old drawing** in Layer 1: a hidden checklist goal appears.
+5. Press **B** in town: Al-Muhsin's blueprints. Build one area his way, one your own way; compare.
+6. Tell me if housing people feels meaningful, and how the residents read (names, crafts, wishes).

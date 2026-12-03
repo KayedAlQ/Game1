@@ -117,6 +117,12 @@ static func validate(state: Variant) -> String:
 	var town_problem: String = TownRules.validate(state["town"])
 	if town_problem != "":
 		return town_problem
+	var people_problem: String = ResidentRules.validate(state) # M12
+	if people_problem != "":
+		return people_problem
+	var checklist_problem: String = ChecklistRules.validate(state)
+	if checklist_problem != "":
+		return checklist_problem
 	# Review #3: construction can only be credited up to now; a clock ahead of the calendar would
 	# freeze building until the calendar caught up. Behind is normal (time passed below the Well).
 	var tc: Dictionary = state["town"]["clock"]
