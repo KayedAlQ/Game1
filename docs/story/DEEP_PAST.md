@@ -110,7 +110,7 @@ boss is another victim or symptom of the same wrong. See OQ 11.
   sacrifices or desecrates.
 - **Female creatures are never sexualised** (same rule as Maitha's vessel look). No fan-service
   framing, poses or costume. Women's everyday dress is never turned into a monster costume (no
-  abaya or shayla as horror).
+  abaya or shayla as horror) [Kayed, 2026-12-03].
 - **Graves are never looted**, never monster lairs, never smashed for materials. No skeletons as
   decoration or loot. Hidden-goal unlockables (residents-seal §R8.3) never come from graves.
 - **No real church, monastery or temple site** as a model for a room.
@@ -276,10 +276,10 @@ Maitha. Folklore appears there only as the prisoners' own tales (the child's car
 **Still open**
 7. **Snake as the prisoners' water sign?** Recommended: no; use dot-in-circle and the falaj line.
 9. **Your family's stories.** Any *khararif* or falaj customs from your elders for Jaddah Moza?
-11. **Where do the creatures come from?** (a) Real creatures of this world bent by the Well's drain
+11. **Answered (Kayed, 2026-12-03): (a) real creatures of this world, bent by the Well's drain.** Where do the creatures come from? (a) Real creatures of this world bent by the Well's drain
     (recommended); (b) the prisoners' bad dreams in folk shapes; (c) both, by creature.
 12. **The prisoners' own name for themselves** (Kayed + narrative-director).
-13. **Folk bosses vs Barghash's steps.** (a) Separate layer/optional bosses (recommended; no change
+13. **Answered (Kayed, 2026-12-03): (a) separate optional/extra bosses; approved chapter bosses stay.** Folk bosses vs Barghash's steps. (a) Separate layer/optional bosses (recommended; no change
     to CHAPTERS); (b) one or more folk figures become the shape of a Barghash step (e.g. Bu Darya in
     the drowned banquet hall), which edits approved CHAPTERS.
 14. **The three sample tales** (§5): approve the direction so writer can draft full text?
