@@ -121,7 +121,7 @@
   construction queue (Juma builds, Hamdan digs, each may help the other). WaterNetwork (pure BFS): gates,
   splits, loops, cisterns (hub + water within 2 cells), wet/dry buildings, head capacity 6 nearest-first,
   water to the Well. Gates toggle free; remove a stretch = half back; [B]/(Y) piece list; [Z]/(X) undo.
-  Save v12 (town.falaj). 479 tests. Self-playtest fixes (mouse aiming, prompts, HUD, path colour, gate choice): 482 tests.
+  Save v12 (town.falaj). 479 tests. Self-playtest fixes (mouse aiming, prompts, HUD, path colour, gate choice): 482 tests. Playtest 1 (Kayed): erase planned channel (right mouse/X/LB, [B] Remove this piece). 491 tests.
 
 ## Next
 - Kayed: follow docs/TOOLING.md §2 on the PC and confirm the Blender/Godot MCP tests pass.

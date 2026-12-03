@@ -36,6 +36,8 @@ var _cursor_node: Node3D
 var _ghost: Node3D
 var _path: Array[Vector2i] = []
 var _dragging: bool = false
+var _erasing: bool = false
+var _erased: int = 0
 var _undo: Array = [] ## [{key, joined: [[owner, cell, old_mask]]}]
 var _repeat: float = 0.0
 var _hud: CanvasLayer
@@ -146,6 +148,8 @@ func set_cursor(c: Vector2i) -> void:
 	cursor = c
 	if _dragging:
 		_extend_path(from, c)
+	elif _erasing:
+		_erase_between(from, c)
 	_update_cursor()
 
 
@@ -176,6 +180,45 @@ func end_drag() -> Dictionary:
 		changed.emit()
 	_update_cursor()
 	return r
+
+
+## Hold erase ([right mouse]/[X]/(LB)) and move: planned channel under the cursor is rubbed out as
+## you go (M11 playtest). Dug and finished channel is left alone.
+func begin_erase() -> void:
+	if _dragging:
+		return
+	_erasing = true
+	_erased = 0
+	_erase_cell(cursor)
+
+
+func end_erase() -> void:
+	if not _erasing:
+		return
+	_erasing = false
+	if _erased > 0:
+		set_status("Erased %d planned piece%s." % [_erased, "" if _erased == 1 else "s"])
+	_update_cursor()
+
+
+func _erase_between(from: Vector2i, to: Vector2i) -> void:
+	var c: Vector2i = from
+	while c != to:
+		c += Vector2i(signi(to.x - c.x), 0) if c.x != to.x else Vector2i(0, signi(to.y - c.y))
+		_erase_cell(c)
+
+
+func _erase_cell(c: Vector2i) -> void:
+	var id: String = FalajGrid.cell_id(c)
+	var claimed: Dictionary = FalajRules.claimed_cells(GameState.data, String(district.id))
+	if not claimed.has(id):
+		return
+	var why: String = FalajRules.erase_planned(GameState.data, String(district.id), [id])
+	if why == "":
+		_erased += 1
+		changed.emit()
+	else:
+		set_status(why)
 
 
 ## Undoes the last stroke of this visit (if not started): its crate back in full, branches unjoined.
@@ -232,7 +275,9 @@ func open_piece_menu() -> void:
 			items.append({"text": "Give Hamdan the word…", "cb": func() -> void:
 				menu.close()
 				word_requested.emit(key)})
-		items.append({"text": "Delete this channel (its crate goes back to the storeroom)", "cb": func() -> void:
+		items.append({"text": "Remove this piece", "cb": func() -> void:
+			_after(FalajRules.erase_planned(st, did, [id]), "Removed from the plan.")})
+		items.append({"text": "Delete this whole channel (its crate goes back to the storeroom)", "cb": func() -> void:
 			TownRules.cancel_plan(st, key)
 			_after("", "Deleted.")})
 	elif claimed.has(id):
@@ -297,6 +342,12 @@ func _unhandled_input(event: InputEvent) -> void:
 	elif event.is_action_released("interact"):
 		get_viewport().set_input_as_handled()
 		end_drag()
+	elif event.is_action_pressed("erase"):
+		get_viewport().set_input_as_handled()
+		begin_erase()
+	elif event.is_action_released("erase"):
+		get_viewport().set_input_as_handled()
+		end_erase()
 	elif event.is_action_pressed("build"):
 		get_viewport().set_input_as_handled()
 		open_piece_menu()
@@ -444,7 +495,7 @@ func _build_hud() -> void:
 	_status.add_theme_color_override("font_color", Color(0.98, 0.85, 0.5))
 	box.add_child(_status)
 	var help := Label.new()
-	help.text = "Hold [E]/(A) and move: lay a channel · [B]/(Y) gate, cistern, remove… · [Z]/(X) undo · wheel/D-pad zoom · Esc/(B) close"
+	help.text = "Hold [E]/(A) and move: lay a channel · hold [right mouse]/[X]/(LB): erase planned channel · [B]/(Y) gate, cistern, remove… · [Z]/(X) undo · wheel/D-pad zoom · Esc/(B) close"
 	help.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	help.custom_minimum_size = Vector2(540, 0)
 	help.add_theme_font_size_override("font_size", 14)

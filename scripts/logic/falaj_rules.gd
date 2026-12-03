@@ -244,6 +244,132 @@ static func plan_change(st: Dictionary, district_id: String, cell: String, k: St
 	return {"reason": "", "key": key}
 
 
+## Rubs planned cells out of their (unstarted) jobs — M11 playtest, Kayed: "I can't remove a planned
+## piece if I change my mind". Neighbours lose the opening toward an erased cell; a plan cut in the
+## middle splits into two (the part with the crate keeps the job; the other starts with an empty crate);
+## an emptied plan is cancelled (crate back in full); a crate keeps only what its new cost needs (the rest
+## to the storeroom). Dug or finished channel is never erased here (removing finished channel refunds
+## half: remove_stretch). "" or why nothing was erased.
+static func erase_planned(st: Dictionary, district_id: String, cell_ids: Array) -> String:
+	var claimed: Dictionary = claimed_cells(st, district_id)
+	var by_job: Dictionary = {} ## key → [cell ids]
+	var reason: String = ""
+	for v: Variant in cell_ids:
+		var id: String = String(v)
+		if not claimed.has(id):
+			if pieces(st, district_id).has(id):
+				reason = "That channel is dug. Remove it with [B] (half back)."
+			continue
+		var key: String = claimed[id]
+		if st["town"]["works"].has(key):
+			reason = "That channel is being dug. Stop it with [B] (half back)."
+			continue
+		if not by_job.has(key):
+			by_job[key] = []
+		by_job[key].append(id)
+	if by_job.is_empty():
+		return reason if reason != "" else "Nothing planned there."
+	var touched: Dictionary = {}
+	for key: String in by_job:
+		var cells: Dictionary = st["town"]["plans"][key]["falaj"]["cells"]
+		for id: String in by_job[key]:
+			var c: Vector2i = FalajGrid.parse(id)
+			cells.erase(id)
+			(st["town"]["plans"][key]["falaj"]["up"] as Array).erase(id)
+			touched[key] = true
+			# Every planned neighbour (this job's or a branch's) closes its opening toward the erased cell.
+			for bit: int in FalajGrid.DIRS:
+				var nid: String = FalajGrid.cell_id(c + FalajGrid.DIRS[bit])
+				var owner: String = String(claimed.get(nid, ""))
+				if owner == "" or st["town"]["works"].has(owner) or not st["town"]["plans"].has(owner):
+					continue
+				var ncells: Dictionary = st["town"]["plans"][owner]["falaj"]["cells"]
+				if ncells.has(nid):
+					ncells[nid]["o"] = int(ncells[nid]["o"]) & ~FalajGrid.opposite(bit)
+					touched[owner] = true
+	for key: String in touched:
+		if st["town"]["plans"].has(key):
+			_normalize(st, district_id, key)
+	return ""
+
+
+## After an edit: drops changes that no longer change anything and cells with no openings, cancels an
+## empty plan, and splits a plan that fell apart into connected parts.
+static func _normalize(st: Dictionary, district_id: String, key: String) -> void:
+	var job: Dictionary = st["town"]["plans"][key]["falaj"]
+	var cells: Dictionary = job["cells"]
+	var up: Array = job["up"]
+	var finished: Dictionary = pieces(st, district_id)
+	for id: Variant in up.duplicate():
+		var f: Dictionary = finished.get(String(id), {})
+		if not cells.has(id) or f.is_empty() or (int(cells[id]["o"]) == int(f["o"]) and String(cells[id]["k"]) == String(f["k"])):
+			cells.erase(id)
+			up.erase(id)
+	for id: Variant in cells.keys():
+		if not id in up and int(cells[id]["o"]) == 0:
+			cells.erase(id)
+		elif String(cells[id]["k"]) == GATE and FalajGrid.kind_of({"k": PLAIN, "o": int(cells[id]["o"])}) != "straight":
+			cells[id]["k"] = PLAIN # a gate whose run was cut is plain channel again
+	if cells.is_empty():
+		TownRules.cancel_plan(st, key)
+		return
+	# Connected parts (through openings that face each other).
+	var parts: Array = []
+	var seen: Dictionary = {}
+	var ids: Array = cells.keys()
+	ids.sort()
+	for start_id: Variant in ids:
+		if seen.has(start_id):
+			continue
+		var part: Array = [String(start_id)]
+		seen[start_id] = true
+		var queue: Array = [String(start_id)]
+		while not queue.is_empty():
+			var id: String = queue.pop_front()
+			var c: Vector2i = FalajGrid.parse(id)
+			for bit: int in FalajGrid.DIRS:
+				if not FalajGrid.openings(cells[id]) & bit:
+					continue
+				var nid: String = FalajGrid.cell_id(c + FalajGrid.DIRS[bit])
+				if cells.has(nid) and not seen.has(nid) and FalajGrid.openings(cells[nid]) & FalajGrid.opposite(bit):
+					seen[nid] = true
+					part.append(nid)
+					queue.append(nid)
+		parts.append(part)
+	var keep: int = 0
+	for n in parts.size():
+		if String(job["start"]) in parts[n]:
+			keep = n
+	for n in parts.size():
+		if n == keep:
+			continue
+		var new_cells: Dictionary = {}
+		var new_up: Array = []
+		for id: String in parts[n]:
+			new_cells[id] = cells[id]
+			if id in up:
+				new_up.append(id)
+			cells.erase(id)
+			up.erase(id)
+		var f: Dictionary = st["town"]["falaj"][district_id]
+		var nkey: String = "%s%s:%d" % [KEY_PREFIX, district_id, int(f["next"])]
+		f["next"] = int(f["next"]) + 1
+		st["town"]["plans"][nkey] = {"falaj": {"district": district_id, "cells": new_cells,
+			"start": _first_start(new_cells, new_up), "up": new_up}, "crate": {}, "helpers": []}
+	if not cells.has(String(job["start"])):
+		job["start"] = _first_start(cells, up)
+	_trim_crate(st, key)
+
+
+static func _first_start(cells: Dictionary, up: Array) -> String:
+	var ids: Array = cells.keys()
+	ids.sort()
+	for id: Variant in ids:
+		if not id in up:
+			return String(id)
+	return String(ids[0])
+
+
 ## Every cell some plan or dig of this district claims: {cell id → job key}.
 static func claimed_cells(st: Dictionary, district_id: String) -> Dictionary:
 	var out: Dictionary = {}

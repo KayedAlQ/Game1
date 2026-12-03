@@ -173,3 +173,23 @@ func test_the_gate_choice_is_greyed_out_where_a_gate_cant_go() -> void:
 	assert_true(gate.disabled)
 	assert_string_contains(gate.text, "only on a straight run")
 	town.menu.close()
+
+
+func test_erase_drag_rubs_out_planned_cells() -> void:
+	town.open_planner()
+	var r: Dictionary = _drag(Vector2i(7, 37), Vector2i(7, 31)) # 36..31
+	planner.set_cursor(Vector2i(7, 31))
+	planner.begin_erase()
+	planner.set_cursor(Vector2i(7, 33))
+	planner.end_erase()
+	assert_eq((GameState.data["town"]["plans"][r["key"]]["falaj"]["cells"] as Dictionary).size(), 3)
+	assert_string_contains(planner.status_text(), "Erased")
+
+
+func test_piece_menu_removes_one_planned_piece() -> void:
+	town.open_planner()
+	var r: Dictionary = _drag(Vector2i(7, 37), Vector2i(7, 32))
+	planner.set_cursor(Vector2i(7, 32))
+	planner.open_piece_menu()
+	assert_true(town.menu.press("Remove this piece"))
+	assert_eq((GameState.data["town"]["plans"][r["key"]]["falaj"]["cells"] as Dictionary).size(), 4)

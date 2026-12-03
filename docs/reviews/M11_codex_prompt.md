@@ -27,7 +27,8 @@ Review ONLY the M11 changes:
   scripts/logic/save_migrations.gd (v12)
 - scene/UI: scripts/town/falaj_view.gd, scripts/town/falaj_planner.gd, scripts/town/plot_view.gd (wet/dry),
   scripts/town/al_nadra.gd (board, Hamdan, crates, water on buildings, helper page for channels)
-- input: tools/setup_input.gd + project.godot ("undo": Z / Backspace / X); tools/check.sh (planner shot)
+- input: tools/setup_input.gd + project.godot ("undo": Z / Backspace / X; "erase": right mouse / X / LB); tools/check.sh (planner shot)
+- playtest: FalajRules.erase_planned/_normalize (erase planned cells: trim, split, unjoin, crate trim), planner erase drag
 - tests: tests/logic/test_water_network.gd, tests/logic/test_falaj_rules.gd, tests/town/test_falaj_planner.gd,
   tests/logic/test_town_save.gd (version), existing town/construction tests
 

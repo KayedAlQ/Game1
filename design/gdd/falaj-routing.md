@@ -319,6 +319,10 @@ wins and this doc is updated to match.
 2. **Replacing** a stretch of channel is a removal (half refund) followed by a new plan with its own site crate.
 3. **A plan not yet started** (word given or not) is deleted for free; everything in its crate goes back **in full
    to the storeroom** (town-district.md R6a).
+   **Erasing part of a plan** (Kayed, M11 playtest 2026-12-03): hold erase (right mouse / X / LB) and move, or
+   [B] → "Remove this piece". Neighbours lose the opening toward an erased cell; a plan cut in the middle splits
+   in two (the part with the crate keeps it, the other starts with an empty crate); a crate keeps only what its
+   new cost needs (the rest to the storeroom); an emptied plan is cancelled (crate back in full).
 4. **A job in progress** can be cancelled (R7.12): progress lost, half back to the storeroom.
 5. Dungeon structures are permanent (sourced). This system has none.
 

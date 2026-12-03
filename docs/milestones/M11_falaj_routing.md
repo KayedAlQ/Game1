@@ -85,3 +85,9 @@ turned "Watered", the head showed "1 of 6", closing the gate worked. Fixed what 
 - "Sluice gate" was offered on cells where it can't go → greyed out with "only on a straight run".
 Tests: `test_with_the_mouse_the_ground_never_slides_under_a_still_pointer`, `test_humaid_stands_still…`,
 `test_the_gate_choice_is_greyed_out…`. 482 tests.
+
+## Playtest 1 changes (Kayed, 2026-12-03)
+- "It works fine but I can't remove a planned piece if I change my mind." Cause: only whole-channel delete
+  ([B]) and undo-last-stroke ([Z]) existed. Added `FalajRules.erase_planned` (trims ends, splits a cut plan,
+  unjoins branches, trims crates, cancels empty plans), an erase drag (right mouse / X / LB, new input
+  action `erase`) and [B] → "Remove this piece". Tests in test_falaj_rules / test_falaj_planner. 491 tests.

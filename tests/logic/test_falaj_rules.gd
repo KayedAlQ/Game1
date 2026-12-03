@@ -210,3 +210,67 @@ func test_save_v12_and_validation() -> void:
 	bad = st.duplicate(true)
 	bad["town"]["falaj"][D]["pieces"]["7,34"] = {"k": "s", "o": 5}
 	assert_ne(StateSchema.validate(bad), "", "a finished piece where a job is being dug")
+
+
+# --- M11 playtest: removing planned pieces (Kayed: "I can't remove a planned piece if I change my mind")
+
+func test_erasing_the_end_of_a_plan_trims_it() -> void:
+	var key: String = FalajRules.plan_stroke(st, D, _street(37, 32))["key"] # 36..32
+	assert_eq(FalajRules.erase_planned(st, D, ["7,32"]), "")
+	var cells: Dictionary = st["town"]["plans"][key]["falaj"]["cells"]
+	assert_eq(cells.size(), 4)
+	assert_eq(cells["7,33"]["o"], FalajGrid.N, "the new end is a dead end")
+
+
+func test_erasing_the_middle_splits_the_plan_in_two() -> void:
+	var key: String = FalajRules.plan_stroke(st, D, _street(37, 30)) ["key"] # 36..30
+	assert_eq(FalajRules.erase_planned(st, D, ["7,33"]), "")
+	var falaj_plans: Array = st["town"]["plans"].keys().filter(func(k: String) -> bool: return FalajRules.is_key(k))
+	assert_eq(falaj_plans.size(), 2, "two shorter plans")
+	assert_eq((st["town"]["plans"][key]["falaj"]["cells"] as Dictionary).keys().size(), 3, "the part with the crate keeps its job")
+	var other: String = falaj_plans.filter(func(k: String) -> bool: return k != key)[0]
+	assert_eq((st["town"]["plans"][other]["falaj"]["cells"] as Dictionary).size(), 3)
+	assert_eq(st["town"]["plans"][other]["crate"], {}, "the new part starts with an empty crate")
+
+
+func test_erasing_returns_what_the_crate_no_longer_needs() -> void:
+	var key: String = FalajRules.plan_stroke(st, D, _street(37, 32))["key"] # 5 plain = 3 coral
+	TownRules.fill_from_storeroom(st, key)
+	assert_eq(int(st["storage"]["coral_stone"]), 47)
+	FalajRules.erase_planned(st, D, ["7,32", "7,33", "7,34"]) # 2 cells left = 1 coral
+	assert_eq(st["town"]["plans"][key]["crate"], {"coral_stone": 1})
+	assert_eq(int(st["storage"]["coral_stone"]), 49, "the extra 2 back to the storeroom")
+
+
+func test_erasing_every_piece_cancels_the_plan_crate_back() -> void:
+	var key: String = FalajRules.plan_stroke(st, D, _street(37, 35))["key"]
+	TownRules.fill_from_storeroom(st, key)
+	FalajRules.erase_planned(st, D, ["7,36", "7,35"])
+	assert_false(st["town"]["plans"].has(key))
+	assert_eq(int(st["storage"]["coral_stone"]), 50)
+
+
+func test_erasing_a_branch_unjoins_the_main_channel() -> void:
+	var main: String = FalajRules.plan_stroke(st, D, _street(37, 30))["key"]
+	var branch: String = FalajRules.plan_stroke(st, D, [Vector2i(7, 33), Vector2i(8, 33), Vector2i(9, 33)])["key"]
+	FalajRules.erase_planned(st, D, ["8,33", "9,33"])
+	assert_false(st["town"]["plans"].has(branch))
+	assert_eq(FalajGrid.kind_of(st["town"]["plans"][main]["falaj"]["cells"]["7,33"]), "straight", "no dangling split")
+	assert_eq(TownRules.job_cost(st["town"]["plans"][main]), {"coral_stone": 4})
+
+
+func test_erasing_never_touches_dug_or_finished_channel() -> void:
+	var key: String = _ready_job(_street(37, 34))
+	assert_ne(FalajRules.erase_planned(st, D, ["7,35"]), "", "being dug")
+	ConstructionRules.catch_up(st, 35, &"morning")
+	assert_ne(FalajRules.erase_planned(st, D, ["7,35"]), "", "finished: use Remove (half back)")
+	assert_eq(FalajRules.pieces(st, D).size(), 3)
+	assert_false(st["town"]["plans"].has(key))
+
+
+func test_erasing_the_branch_cell_of_a_finished_channel_drops_the_change() -> void:
+	_ready_job(_street(37, 32))
+	ConstructionRules.catch_up(st, 36, &"morning")
+	var b: String = FalajRules.plan_stroke(st, D, [Vector2i(7, 34), Vector2i(8, 34)])["key"]
+	FalajRules.erase_planned(st, D, ["8,34"])
+	assert_false(st["town"]["plans"].has(b), "only the change to finished channel was left: nothing to dig")
