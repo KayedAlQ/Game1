@@ -37,7 +37,7 @@ goods; bonds → battle skills, confessions and the ending.
 | **Calendar** | date, slot, moon & surge schedule, weekly autosave | — | triggers deadlines, Echo drain, Obaid rest |
 | **Battle** | turn order, abilities, damage, victory/defeat | party, gear, bonds, magic resource | XP, loot, story flags |
 | **Magic** | Echo meter → Obaid's store | calendar (night drain/refill), story flag `magic_switched` | enemy scaling for next day |
-| **Dungeon** | layers, built shortcuts, rest spots, signs | crafting (what can be built) | materials, encounters, flags |
+| **Dungeon** | layers, built shortcuts, safe rooms, signs | crafting (what can be built) | materials, encounters, flags |
 | **Town** | districts, plots, buildings, falaj grid, residents, seal score, blueprint alignment | inventory, calendar (surges) | seal strength, withered state, mentors, goods |
 | **Crafting & economy** | recipes, inventory, money, souq | skills, materials | gear, structures, gifts |
 | **Progression** | party XP/levels, Humaid's craft & learned skills | battle, crafting, bonds | stats, abilities |
@@ -94,8 +94,9 @@ reaching into each other's nodes.
 - **Balance numbers** (Echo thresholds, drain rates, prices) live in `data/balance/*.tres`,
   never hard-coded.
 - **Save format:** `user://saves/slot_N.json` + `slot_N.png` thumbnail.
-  `{ "schema_version": 1, "game_version": "…", "state": {…} }`. Weekly autosave
-  (rewind point for a missed moon), manual save in town.
+  `{ "schema_version": N, "game_version": "…", "state": {…} }` (schema v10 as of M09; see
+  `design/gdd/save.md`). Weekly autosave (rewind point for a missed moon); otherwise saving happens
+  only at save spots (dungeon safe rooms, Humaid's home), never from the pause menu.
 
 ### 5.4 Testing
 - **GUT (Godot Unit Test)** addon for unit tests of `scripts/logic/` (calendar, Echo, water

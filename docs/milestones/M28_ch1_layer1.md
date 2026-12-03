@@ -9,7 +9,7 @@
 Layer 1 complete with its boss, the first surge, and the end-turn letter. **The vertical slice (MVP) is complete.**
 
 ## Task checklist
-- [ ] Full Layer 1 (the recent ruin): all sections, shortcuts, rest spots, Maitha's headscarf sign
+- [ ] Full Layer 1 (the recent ruin): all sections, shortcuts, safe rooms, Maitha's headscarf sign
 - [ ] Layer 1 enemies (3–4 types) and the first-step boss (the cocoon chamber)
 - [ ] First surge on its date
 - [ ] The end-turn letter scene

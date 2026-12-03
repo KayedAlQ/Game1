@@ -46,7 +46,7 @@ Time exists: days with Morning, Afternoon, Evening and Night slots, chapter date
 - `data/chapters/chapter_1.tres` (the prologue has no deadline of its own; ch1 is the first moon)
 - `scripts/autoload/calendar.gd`
 - `scripts/logic/calendar_rules.gd`
-- `scenes/ui/calendar_hud.tscn`
+- ~~`scenes/ui/calendar_hud.tscn`~~ (the HUD is built in code, no scene file)
 - `scenes/main/game_over.tscn`
 - `tests/logic/test_calendar_rules.gd`
 

@@ -13,7 +13,7 @@ The prologue, playable from New Game: arrival, the fall, the tutorial descent, M
 - [ ] Tutorial descent section (movement, field strike, first battle as Humaid alone)
 - [ ] Placeholder characters (primitives with names) for Humaid, Maitha, Mahra, Umm Saif, Jaddah Moza
 - [ ] Dialogue for all prologue beats (Opus writes, Kayed reviews)
-- [ ] Ends on Day 1 of the calendar with the moon in 10 days
+- [ ] Ends on Day 1 of the calendar with the chapter 1 moon on day 45 (DECISIONS 2026-12-03)
 - [ ] `tools/check.sh` green; screenshots checked
 - [ ] Codex review prompt written (`docs/reviews/M26_codex_prompt.md`), review run, findings checked
 - [ ] `docs/PROGRESS.md` updated; commit + push; STOP for Kayed's playtest

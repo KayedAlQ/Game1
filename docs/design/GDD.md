@@ -11,12 +11,12 @@
 - **Explore in real time** (third person) through dungeon layers with **visible enemies**.
 - **Field strike:** hit an enemy first on the field → advantage (e.g. a free first turn).
   Get hit first → ambush (enemies act first).
-- **Grit doesn't refill during a fight [Kayed, M05 playtest]:** skills are a real choice; Grit starts
-  full each battle for now; how it recovers between battles (rest, items) is designed with party
-  persistence (M14/M18).
+- **Grit doesn't refill during a fight [Kayed, M05 playtest]:** skills are a real choice; HP and Grit
+  **carry between battles** and recover by resting (short rests at dungeon safe rooms, a full rest
+  back in town); see DECISIONS 2026-12-01 and `design/gdd/combat.md`.
 - **Battle camera [Kayed, M05 playtest]:** close over the acting hero's left shoulder, focused on the
   attacker, looking toward the enemies; pulls well back behind the whole party on enemy turns.
-- **Turn-based party battles:** **3 fighters** at a time from a roster of 5, plus **Obaid**
+- **Turn-based party battles:** **3 fighters** at a time from a roster of 5 (4 built so far; the 5th arrives with M18), plus **Obaid**
   as non-combat support behind them.
 
 ### 1.2 Character signatures [Kayed]
@@ -212,7 +212,7 @@
   - [proposal] Tune the Chapter 3 cut so it bites without stalling: by then 2–3 districts
     should already produce goods.
 - **Crafting uses:** buildings and falaj parts (town), dungeon structures (ladders, bridges,
-  lifts, rest spots), party gear (weapons, charms, tools), gifts.
+  lifts, safe rooms), party gear (weapons, charms, tools), gifts.
 
 ## 7b. Builder-check calls (Claude's calls, Kayed may override)
 - **Calendar density:** not every day is played in full. Each chapter has a set number of

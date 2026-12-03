@@ -9,7 +9,7 @@
 The pearling-boom layer: gold, lanterns, feasts frozen mid-celebration, warped. Its enemies and the drowned-banquet boss.
 
 ## Task checklist
-- [ ] Layer 2 modular kit (grey-box) and sections, shortcuts, rest spots
+- [ ] Layer 2 modular kit (grey-box) and sections, shortcuts, safe rooms
 - [ ] Layer 2 enemies and materials (pearls, brass, fine cloth, glass)
 - [ ] Maitha's sign: the ledger page
 - [ ] Second-step boss: the drowned banquet hall

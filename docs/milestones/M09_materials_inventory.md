@@ -23,7 +23,7 @@
 Salvage materials in the dungeon, carry them home in an inventory, and see what you have.
 
 ## Task checklist
-- [x] `ItemDef` (id, name, category, era, stack size, icon placeholder)
+- [x] `ItemDef` (id, name, category, era, stack size, icon placeholder — built as `icon_color`, a palette index)
 - [x] Salvage nodes in Layer 1 (coral stone, old timber, rope, iron nails), with respawn rules per in-game week
 - [x] `Inventory` logic: `add(id, n)`, `remove(id, n) -> bool`, `count(id)`, `has_all(costs: Dictionary) -> bool`
 - [x] Inventory screen (placeholder grid)
