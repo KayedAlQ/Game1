@@ -1,0 +1,13 @@
+[gd_resource type="Resource" script_class="ChannelPieceDef" format=3]
+
+[ext_resource type="Script" path="res://scripts/data/channel_piece_def.gd" id="1_2vf5s"]
+
+[resource]
+script = ExtResource("1_2vf5s")
+id = &"gate"
+display_name = "sluice gate"
+cost = {
+"iron_nails": 1,
+"old_timber": 1
+}
+work_points = 2

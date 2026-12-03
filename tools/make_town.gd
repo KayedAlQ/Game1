@@ -30,9 +30,19 @@ const PLOTS: Array = [
 	["fb_plot_8", &"medium", [&"home", &"elder_home"], &"elder_house", true, 2, Vector3(8, 0, -53), -PI * 0.5],
 ]
 
+## Falaj pieces (M11; falaj-routing.md F5/F7, Kayed 2026-12-03 "1 coral per 2 cells").
+const PIECES: Array = [
+	# id, name, cost, cells per cost, work points per cell
+	["plain", "channel", {"coral_stone": 1}, 2, 1],
+	["split", "split", {"coral_stone": 1, "old_timber": 1}, 1, 1],
+	["gate", "sluice gate", {"old_timber": 1, "iron_nails": 1}, 1, 2],
+	["cistern", "cistern", {"coral_stone": 3, "rope": 1}, 1, 4],
+]
+
 const WORKERS: Array = [
 	# id, name, role, job line
 	["juma", "Ustad Juma", &"builder", "the quarter's mason"],
+	["hamdan", "Hamdan", &"falaj_keeper", "keeps the quarter's falaj"],
 	["salem", "Salem", &"helper", "mends fishing nets"],
 	["rashid", "Rashid", &"helper", "tends the date palms"],
 	["hilal", "Hilal", &"helper", "carries water from the Well"],
@@ -42,7 +52,7 @@ const WORKERS: Array = [
 
 func _initialize() -> void:
 	var failed: bool = false
-	for dir: String in ["res://data/town/buildings", "res://data/town/districts", "res://data/town/workers"]:
+	for dir: String in ["res://data/town/buildings", "res://data/town/districts", "res://data/town/workers", "res://data/town/channel_pieces"]:
 		DirAccess.make_dir_recursive_absolute(dir)
 	for r: Array in BUILDINGS:
 		var b := BuildingDef.new()
@@ -59,6 +69,16 @@ func _initialize() -> void:
 	d.id = &"fereej_al_bir"
 	d.display_name = "the Well quarter"
 	d.local_name = "Fereej al-Bir"
+	# Falaj grid (M11): 15 × 38 cells of 2 m over x -14..14, z 12..-62; the head at the north end of the
+	# street, the Well in the square (0, 0); Hamdan's board beside the head.
+	d.grid_origin = Vector3(-14, 0, 12)
+	d.grid_size = Vector2i(15, 38)
+	d.cell_size = 2.0
+	var heads: Array[Vector2i] = [Vector2i(7, 37)]
+	d.falaj_heads = heads
+	d.well_cell = Vector2i(7, 6)
+	d.head_capacity = 6
+	d.board_position = Vector3(4.5, 0, -61)
 	for r: Array in PLOTS:
 		var p := PlotDef.new()
 		p.id = StringName(r[0])
@@ -75,6 +95,14 @@ func _initialize() -> void:
 		p.facing = r[7]
 		d.plots.append(p)
 	failed = failed or not _save(d, "res://data/town/districts/fereej_al_bir.tres")
+	for r: Array in PIECES:
+		var c := ChannelPieceDef.new()
+		c.id = StringName(r[0])
+		c.display_name = r[1]
+		c.cost = r[2]
+		c.cells_per_cost = r[3]
+		c.work_points = r[4]
+		failed = failed or not _save(c, "res://data/town/channel_pieces/%s.tres" % r[0])
 	for r: Array in WORKERS:
 		var w := WorkerDef.new()
 		w.id = StringName(r[0])

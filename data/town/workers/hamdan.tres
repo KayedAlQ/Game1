@@ -1,0 +1,10 @@
+[gd_resource type="Resource" script_class="WorkerDef" format=3]
+
+[ext_resource type="Script" path="res://scripts/data/worker_def.gd" id="1_6u1g6"]
+
+[resource]
+script = ExtResource("1_6u1g6")
+id = &"hamdan"
+display_name = "Hamdan"
+role = &"falaj_keeper"
+job_line = "keeps the quarter's falaj"

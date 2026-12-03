@@ -22,6 +22,8 @@ var _content: Node3D
 var _plot_point: Interactable
 var _crate_point: Interactable
 var _last_key: String = ""
+var _water_label: Label3D
+var _water_state: String = ""
 
 
 func setup(def: PlotDef) -> void:
@@ -47,7 +49,40 @@ func _ready() -> void:
 	_content = Node3D.new()
 	_content.name = "Content"
 	add_child(_content)
+	_water_label = Label3D.new()
+	_water_label.name = "WaterLabel"
+	_water_label.position = Vector3(0, 5.6, 0)
+	_water_label.pixel_size = 0.007
+	_water_label.font_size = 44
+	_water_label.outline_size = 12
+	_water_label.billboard = BaseMaterial3D.BILLBOARD_ENABLED
+	_water_label.no_depth_test = true
+	add_child(_water_label)
+	set_water("")
 	refresh()
+
+
+## M11 wet/dry: "" (needs no water / nothing built) | "wet" | "dry" | "full" (dry: the head is full).
+## Obvious at a glance: a coloured word above the building.
+func set_water(state: String) -> void:
+	_water_state = state
+	match state:
+		"wet":
+			_water_label.text = "Watered"
+			_water_label.modulate = Color(0.45, 0.75, 1.0)
+		"dry":
+			_water_label.text = "Dry"
+			_water_label.modulate = Color(0.95, 0.6, 0.3)
+		"full":
+			_water_label.text = "Dry — head is full"
+			_water_label.modulate = Color(0.95, 0.45, 0.35)
+		_:
+			_water_label.text = ""
+	_water_label.visible = state != ""
+
+
+func water_state() -> String:
+	return _water_state
 
 
 func footprint() -> Vector2:

@@ -11,6 +11,9 @@ extends RefCounted
 ##   works: {plot id → {building, progress, builder, helpers}}   under construction
 ##   clock: {day, slot}                      time construction has been credited up to
 ##   help:  {}                               unused since the M10 playtest (help is added at once)
+##   falaj: {district → {pieces, closed, next}}   finished channel (M11, FalajRules)
+## A JOB is a plan/work keyed by a plot id (a building: {building, …}) or by "falaj:<district>:<n>"
+## (a channel: {falaj: {…}, …}); both share the crates, the word, the queue and the works (M11).
 ## Nothing here ever takes materials on its own: they move only through put_in / fill_from_storeroom
 ## (and back through cancel/refunds). Crate contents are reserved: not in the bag or storeroom.
 
@@ -26,7 +29,51 @@ static func new_town(day: int = 1, slot: StringName = &"morning") -> Dictionary:
 		var p: PlotDef = TownData.plot(id)
 		if p.start_building != &"":
 			plots[id] = String(p.start_building)
-	return {"plots": plots, "plans": {}, "queue": [], "works": {}, "clock": {"day": day, "slot": String(slot)}, "help": {}}
+	return {"plots": plots, "plans": {}, "queue": [], "works": {}, "clock": {"day": day, "slot": String(slot)}, "help": {},
+		"falaj": FalajRules.new_state()}
+
+
+# --- jobs: buildings and falaj channels (M11) -------------------------------------------------------
+
+## The materials a plan/work needs.
+static func job_cost(job: Dictionary) -> Dictionary:
+	if job.has("falaj"):
+		return FalajRules.cost(job["falaj"])
+	var b: BuildingDef = TownData.building(String(job.get("building", "")))
+	return b.cost if b else {}
+
+
+static func job_points(job: Dictionary) -> int:
+	if job.has("falaj"):
+		return FalajRules.points(job["falaj"])
+	return TownData.work_points(TownData.building(String(job.get("building", ""))))
+
+
+## Helper cap: buildings by size (0/2/4); falaj by work points (≤ 8: 2, more: 4).
+static func job_cap(job: Dictionary) -> int:
+	if job.has("falaj"):
+		return 2 if FalajRules.points(job["falaj"]) <= 8 else 4
+	return TownData.helper_cap(TownData.building(String(job.get("building", ""))))
+
+
+static func job_name(job: Dictionary) -> String:
+	if job.has("falaj"):
+		return FalajRules.name_of(job["falaj"])
+	return building_name(String(job.get("building", "")))
+
+
+## The lead role that does this job: &"builder" (Ustad Juma) or &"falaj_keeper" (Hamdan).
+static func job_role(job: Dictionary) -> StringName:
+	return &"falaj_keeper" if job.has("falaj") else &"builder"
+
+
+## Who may be picked to help on this job: the neighbours, and a lead of the other trade (one helper).
+static func helper_candidates(job: Dictionary) -> Array[String]:
+	var out: Array[String] = TownData.helper_ids()
+	for id: String in TownData.all_lead_ids():
+		if TownData.worker(id).role != job_role(job):
+			out.append(id)
+	return out
 
 
 # --- fit and state -----------------------------------------------------------------------
@@ -97,6 +144,8 @@ static func plan(st: Dictionary, plot_id: String, building_id: String) -> String
 ## (up to its cost), the rest go to the storeroom; the word must be given again.
 static func change_plan(st: Dictionary, plot_id: String, building_id: String) -> String:
 	var t: Dictionary = st["town"]
+	if FalajRules.is_key(plot_id):
+		return "Change a channel in Hamdan's planner."
 	if not t["plans"].has(plot_id):
 		return "There's no plan here."
 	if not fits(plot_id, building_id):
@@ -136,7 +185,7 @@ static func needed(st: Dictionary, plot_id: String) -> Dictionary:
 	var pl: Dictionary = st["town"]["plans"].get(plot_id, {})
 	if pl.is_empty():
 		return {}
-	var cost: Dictionary = TownData.building(String(pl["building"])).cost
+	var cost: Dictionary = job_cost(pl)
 	var out: Dictionary = {}
 	for item: Variant in cost:
 		var n: int = int(cost[item]) - int((pl["crate"] as Dictionary).get(String(item), 0))
@@ -206,16 +255,17 @@ static func give_word(st: Dictionary, plot_id: String, helpers: Array) -> String
 		return "There's no plan here."
 	if plot_id in t["queue"]:
 		return "The word is already given."
-	var b: BuildingDef = TownData.building(String(t["plans"][plot_id]["building"]))
-	if helpers.size() > TownData.helper_cap(b):
-		return "Small buildings are Ustad Juma's alone." if TownData.helper_cap(b) == 0 \
-			else "At most %d helpers on this building." % TownData.helper_cap(b)
+	var job: Dictionary = t["plans"][plot_id]
+	var cap: int = job_cap(job)
+	if helpers.size() > cap:
+		return "Small buildings are Ustad Juma's alone." if cap == 0 else "At most %d helpers on this job." % cap
+	var allowed: Array[String] = helper_candidates(job)
 	var seen: Dictionary = {}
 	for h: Variant in helpers:
 		var id: String = String(h)
 		var w: WorkerDef = TownData.worker(id)
-		if w == null or w.role != &"helper":
-			return "%s can't help on a build." % (w.display_name if w else id)
+		if w == null or not id in allowed:
+			return "%s can't help on this job." % (w.display_name if w else id)
 		if seen.has(id):
 			return "%s is chosen twice." % w.display_name
 		seen[id] = true
@@ -229,16 +279,19 @@ static func give_word(st: Dictionary, plot_id: String, helpers: Array) -> String
 	return ""
 
 
-## A helper is free unless chosen for a running job or a queued plan.
+## A worker is free to help unless chosen for a running job or a queued plan, or (a lead) leading one.
 static func helper_free(st: Dictionary, worker_id: String) -> bool:
-	return _helping_on(st, worker_id) == ""
+	return _helping_on(st, worker_id) == "" and _leading(st, worker_id) == ""
 
 
-## What the helper is doing now: "helping on the <building>" or their own job line.
+## What the worker is doing now: "helping on the <job>", "building/digging the <job>", or their job line.
 static func helper_status(st: Dictionary, worker_id: String) -> String:
-	var b: String = _helping_on(st, worker_id)
-	if b != "":
-		return "helping on the %s" % building_name(b)
+	var h: String = _helping_on(st, worker_id)
+	if h != "":
+		return "helping on the %s" % h
+	var lead: String = _leading(st, worker_id)
+	if lead != "":
+		return lead
 	var w: WorkerDef = TownData.worker(worker_id)
 	return w.job_line if w else ""
 
@@ -259,6 +312,11 @@ static func start_problem(st: Dictionary, plot_id: String) -> String:
 	var pl: Dictionary = st["town"]["plans"].get(plot_id, {})
 	if pl.is_empty():
 		return "There's no plan here."
+	if pl.has("falaj"):
+		var fp: String = FalajRules.start_problem(st, pl["falaj"])
+		if fp != "":
+			return fp
+		return "" if crate_full(st, plot_id) else "crate needs " + needed_text(st, plot_id)
 	var b: String = String(pl["building"])
 	if not fits(plot_id, b):
 		return "That doesn't fit this plot."
@@ -271,15 +329,20 @@ static func start_problem(st: Dictionary, plot_id: String) -> String:
 	return ""
 
 
-## Why a queued plan hasn't started: "crate needs …" or "<builder> is building the <x>".
+## Why a queued plan hasn't started: "crate needs …", "<lead> is building/digging the <x>" or
+## "<lead> is helping on the <x>".
 static func waiting_reason(st: Dictionary, plot_id: String) -> String:
 	if not crate_full(st, plot_id):
 		return "crate needs " + needed_text(st, plot_id)
-	var works: Dictionary = st["town"]["works"]
-	for b: String in TownData.builder_ids():
-		for other: Variant in works:
-			if String(works[other]["builder"]) == b:
-				return "%s is building the %s" % [TownData.worker(b).display_name, building_name(String(works[other]["building"]))]
+	var role: StringName = job_role(st["town"]["plans"].get(plot_id, {}))
+	for lead: String in TownData.lead_ids(role):
+		var name_text: String = TownData.worker(lead).display_name
+		var doing: String = _leading(st, lead)
+		if doing != "":
+			return "%s %s" % [name_text, doing]
+		var h: String = _helping_on(st, lead)
+		if h != "":
+			return "%s is helping on the %s" % [name_text, h]
 	return "starting soon"
 
 
@@ -290,8 +353,8 @@ static func can_help(st: Dictionary, plot_id: String) -> String:
 	var w: Dictionary = st["town"]["works"].get(plot_id, {})
 	if w.is_empty():
 		return "Nothing is being built here."
-	if TownData.helper_cap(TownData.building(String(w["building"]))) == 0:
-		return "Ustad Juma builds the small ones alone."
+	if job_points(w) <= 4: # small buildings and small channels: the lead alone (Kayed 2026-12-03)
+		return "Ustad Juma builds the small ones alone." if not w.has("falaj") else "Hamdan digs the small ones alone."
 	return ""
 
 
@@ -329,7 +392,7 @@ static func cancel_build(st: Dictionary, plot_id: String) -> Dictionary:
 	var w: Dictionary = t["works"].get(plot_id, {})
 	if w.is_empty():
 		return {"reason": "Nothing is being built here.", "refund": {}}
-	var refund: Dictionary = half(TownData.building(String(w["building"])).cost)
+	var refund: Dictionary = half(job_cost(w))
 	for item: String in refund:
 		_add(st["storage"], item, int(refund[item]), false)
 	t["works"].erase(plot_id)
@@ -359,7 +422,7 @@ static func give(st: Dictionary, items: Dictionary) -> Dictionary:
 
 ## "" if `town` is a valid town, else why not. Saved ids are untrusted.
 static func validate(town: Dictionary) -> String:
-	for key: String in ["plots", "plans", "works", "clock", "help"]:
+	for key: String in ["plots", "plans", "works", "clock", "help", "falaj"]:
 		if typeof(town.get(key)) != TYPE_DICTIONARY:
 			return "town.%s must be an object" % key
 	if typeof(town.get("queue")) != TYPE_ARRAY:
@@ -377,16 +440,20 @@ static func validate(town: Dictionary) -> String:
 		if p.start_lived_in and (town["plans"].has(id) or town["works"].has(id)):
 			return "town plans over a lived-in house"
 	var busy: Dictionary = {} ## worker → true
+	var falaj_problem: String = FalajRules.validate(town)
+	if falaj_problem != "":
+		return falaj_problem
 	for plot_id: Variant in town["plans"]:
 		var pl: Variant = town["plans"][plot_id]
-		if typeof(pl) != TYPE_DICTIONARY or typeof(pl.get("building")) != TYPE_STRING \
+		var is_falaj: bool = FalajRules.is_key(String(plot_id))
+		if typeof(pl) != TYPE_DICTIONARY or (not is_falaj and typeof(pl.get("building")) != TYPE_STRING) \
 				or typeof(pl.get("crate")) != TYPE_DICTIONARY or typeof(pl.get("helpers")) != TYPE_ARRAY:
-			return "town plans must be {building, crate, helpers}"
-		if not fits(String(plot_id), String(pl["building"])):
+			return "town plans must be {building or falaj, crate, helpers}"
+		if not is_falaj and not fits(String(plot_id), String(pl["building"])):
 			return "town has a plan that doesn't fit its plot"
 		if town["works"].has(plot_id):
 			return "a plot can't be planned and under construction at once"
-		var cost: Dictionary = TownData.building(String(pl["building"])).cost
+		var cost: Dictionary = job_cost(pl)
 		for item: Variant in pl["crate"]:
 			if not cost.has(String(item)):
 				return "a site crate holds an item its building doesn't need"
@@ -395,7 +462,7 @@ static func validate(town: Dictionary) -> String:
 				return "a site crate holds a bad count"
 		if not (town["queue"] as Array).has(plot_id) and not (pl["helpers"] as Array).is_empty():
 			return "a plan without the word can't hold helpers" # review #4
-		var problem: String = _check_helpers(pl["helpers"], TownData.building(String(pl["building"])), busy)
+		var problem: String = _check_helpers(pl["helpers"], pl, busy)
 		if problem != "":
 			return problem
 	for plot_id: Variant in town["queue"]:
@@ -405,24 +472,24 @@ static func validate(town: Dictionary) -> String:
 			return "town.queue holds a plot twice"
 	for plot_id: Variant in town["works"]:
 		var w: Variant = town["works"][plot_id]
-		if typeof(w) != TYPE_DICTIONARY or typeof(w.get("building")) != TYPE_STRING \
+		var is_falaj: bool = FalajRules.is_key(String(plot_id))
+		if typeof(w) != TYPE_DICTIONARY or (not is_falaj and typeof(w.get("building")) != TYPE_STRING) \
 				or typeof(w.get("progress")) != TYPE_INT or typeof(w.get("builder")) != TYPE_STRING \
 				or typeof(w.get("helpers")) != TYPE_ARRAY:
-			return "town works must be {building, progress, builder, helpers}"
-		if not fits(String(plot_id), String(w["building"])):
+			return "town works must be {building or falaj, progress, builder, helpers}"
+		if not is_falaj and not fits(String(plot_id), String(w["building"])):
 			return "town has a build that doesn't fit its plot"
 		if town["plots"].has(plot_id):
 			return "a plot can't be built and under construction at once"
-		var b: BuildingDef = TownData.building(String(w["building"]))
-		if int(w["progress"]) < 0 or int(w["progress"]) >= TownData.work_points(b):
+		if int(w["progress"]) < 0 or int(w["progress"]) >= job_points(w):
 			return "town build progress is out of range"
 		var builder: WorkerDef = TownData.worker(String(w["builder"]))
-		if builder == null or builder.role != &"builder":
-			return "town build has no builder"
+		if builder == null or builder.role != job_role(w):
+			return "town build has no lead of its trade"
 		if busy.has(String(w["builder"])):
 			return "a worker is on two jobs"
 		busy[String(w["builder"])] = true
-		var problem: String = _check_helpers(w["helpers"], b, busy)
+		var problem: String = _check_helpers(w["helpers"], w, busy)
 		if problem != "":
 			return problem
 	var clock: Dictionary = town["clock"]
@@ -435,12 +502,13 @@ static func validate(town: Dictionary) -> String:
 	return ""
 
 
-static func _check_helpers(helpers: Array, b: BuildingDef, busy: Dictionary) -> String:
-	if helpers.size() > TownData.helper_cap(b):
+static func _check_helpers(helpers: Array, job: Dictionary, busy: Dictionary) -> String:
+	if helpers.size() > job_cap(job):
 		return "a build has more helpers than allowed"
+	var allowed: Array[String] = helper_candidates(job)
 	for h: Variant in helpers:
 		var w: WorkerDef = TownData.worker(String(h)) if typeof(h) == TYPE_STRING else null
-		if w == null or w.role != &"helper":
+		if w == null or not String(h) in allowed:
 			return "a build has an unknown helper"
 		if busy.has(String(h)):
 			return "a worker is on two jobs"
@@ -450,15 +518,25 @@ static func _check_helpers(helpers: Array, b: BuildingDef, busy: Dictionary) -> 
 
 # --- internals ---------------------------------------------------------------------------------
 
+## The name of the job this worker helps on (running or queued), or "".
 static func _helping_on(st: Dictionary, worker_id: String) -> String:
 	var t: Dictionary = st["town"]
 	for plot_id: Variant in t["works"]:
 		if worker_id in t["works"][plot_id]["helpers"]:
-			return String(t["works"][plot_id]["building"])
+			return job_name(t["works"][plot_id])
 	for plot_id: Variant in t["queue"]:
 		var pl: Dictionary = t["plans"].get(plot_id, {})
 		if not pl.is_empty() and worker_id in pl["helpers"]:
-			return String(pl["building"])
+			return job_name(pl)
+	return ""
+
+
+## "is building the <x>" / "is digging the <x>" if this worker leads a running job, else "".
+static func _leading(st: Dictionary, worker_id: String) -> String:
+	var works: Dictionary = st["town"]["works"]
+	for key: Variant in works:
+		if String(works[key]["builder"]) == worker_id:
+			return ("is digging the %s" if works[key].has("falaj") else "is building the %s") % job_name(works[key])
 	return ""
 
 

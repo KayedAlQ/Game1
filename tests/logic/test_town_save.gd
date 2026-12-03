@@ -10,8 +10,8 @@ func after_each() -> void:
 	GameState.reset()
 
 
-func test_current_version_is_11() -> void:
-	assert_eq(SaveMigrations.CURRENT, 11)
+func test_town_arrived_in_v11() -> void:
+	assert_gte(SaveMigrations.CURRENT, 11)
 
 
 func test_v10_save_gets_the_day_one_town_at_its_own_time() -> void:
@@ -19,7 +19,7 @@ func test_v10_save_gets_the_day_one_town_at_its_own_time() -> void:
 	st["town"] = {"note": "kept"}
 	st["calendar"] = {"day": 12, "slot": "afternoon", "chapter": "chapter_1"}
 	var out: Dictionary = SaveMigrations.migrate({"schema_version": 10, "state": st})
-	assert_eq(out["schema_version"], 11)
+	assert_eq(out["schema_version"], SaveMigrations.CURRENT)
 	var town: Dictionary = out["state"]["town"]
 	assert_eq(town["plots"], {"fb_plot_1": "house_coral", "fb_plot_2": "house_barjeel", "fb_plot_8": "elder_house"})
 	assert_eq(town["clock"], {"day": 12, "slot": "afternoon"}, "no work is credited for time before M10")

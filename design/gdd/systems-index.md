@@ -34,7 +34,7 @@ listed in build order. They are built one milestone at a time, and each new syst
 | 8 | Dungeon exploration & building | Gameplay | MVP | Implemented | `design/gdd/dungeon-building.md` | Save, Inventory, Calendar, Combat |
 | 9 | Materials, inventory & salvage | Economy | MVP | Implemented | `design/gdd/inventory-salvage.md` | Save, Calendar |
 | 10 | Town district & plots | Gameplay | MVP | Implemented (M10, awaiting playtest) | `design/gdd/town-district.md` | Inventory, Calendar, Save |
-| 11 | Falaj routing | Gameplay | MVP | In Design | `design/gdd/falaj-routing.md` | Town district |
+| 11 | Falaj routing | Gameplay | MVP | Implemented (M11, awaiting playtest) | `design/gdd/falaj-routing.md` | Town district |
 | 12 | Residents, seal & blueprints | Gameplay | MVP | In Design | `design/gdd/residents-seal.md` | Town district, Dungeon building |
 | 13 | Majlis & basic bonds | Narrative | MVP | In Design | `design/gdd/majlis-bonds.md` | Residents, Calendar |
 | 14 | One full week | Meta | MVP | In Design | `design/gdd/one-week.md` | Systems 5–13 |

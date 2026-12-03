@@ -8,7 +8,7 @@ const WORKERS_DIR: String = "res://data/town/workers/"
 const DISTRICTS: Array[String] = ["res://data/town/districts/fereej_al_bir.tres"]
 const BUILDING_ORDER: Array[String] = ["house_coral", "house_barjeel", "elder_house", "elder_house_large",
 	"dukkan", "workshop", "garden_small", "garden_dates"]
-const WORKER_ORDER: Array[String] = ["juma", "salem", "rashid", "hilal", "saeed"]
+const WORKER_ORDER: Array[String] = ["juma", "hamdan", "salem", "rashid", "hilal", "saeed"]
 const SIZES: Array[StringName] = [&"small", &"medium", &"large"]
 ## F1 (Kayed, "Build times"): work points by size.
 const WORK_POINTS: Dictionary = {&"small": 4, &"medium": 8, &"large": 12}
@@ -67,12 +67,43 @@ static func helper_ids() -> Array[String]:
 
 ## Builders (role builder), in display order.
 static func builder_ids() -> Array[String]:
+	return lead_ids(&"builder")
+
+
+## Workers who lead a job of a kind: &"builder" (buildings: Ustad Juma) or &"falaj_keeper" (falaj: Hamdan).
+static func lead_ids(role: StringName) -> Array[String]:
 	var out: Array[String] = []
 	for id: String in WORKER_ORDER:
 		var w: WorkerDef = worker(id)
-		if w and w.role == &"builder":
+		if w and w.role == role:
 			out.append(id)
 	return out
+
+
+## Every worker who can lead some job (builders and falaj keepers).
+static func all_lead_ids() -> Array[String]:
+	var out: Array[String] = lead_ids(&"builder")
+	out.append_array(lead_ids(&"falaj_keeper"))
+	return out
+
+
+static var _pieces: Dictionary = {}
+
+
+## A falaj piece kind: "plain" | "split" | "gate" | "cistern" (M11).
+static func piece(id: String) -> ChannelPieceDef:
+	if not _pieces.has(id):
+		var path: String = "res://data/town/channel_pieces/%s.tres" % id
+		_pieces[id] = load(path) as ChannelPieceDef if id.is_valid_identifier() and ResourceLoader.exists(path) else null
+	return _pieces[id]
+
+
+## The district by id (the Well quarter is the only one in M11).
+static func district(id: String) -> DistrictDef:
+	for d: DistrictDef in districts():
+		if String(d.id) == id:
+			return d
+	return null
 
 
 static func work_points(b: BuildingDef) -> int:

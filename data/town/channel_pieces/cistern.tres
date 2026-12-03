@@ -1,0 +1,13 @@
+[gd_resource type="Resource" script_class="ChannelPieceDef" format=3]
+
+[ext_resource type="Script" path="res://scripts/data/channel_piece_def.gd" id="1_075vw"]
+
+[resource]
+script = ExtResource("1_075vw")
+id = &"cistern"
+display_name = "cistern"
+cost = {
+"coral_stone": 3,
+"rope": 1
+}
+work_points = 4

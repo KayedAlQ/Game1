@@ -115,6 +115,14 @@
   town_changed per changed plot); 439 tests. See `docs/reviews/M10_codex_review.md`.
   Playtest 1 (Kayed): "works"; building now grows at the start of each shift (wake up to higher walls). 440 tests.
 
+- **M11 · Falaj routing (2026-12-03):** a 2 m routing grid over the Well quarter (falaj head at the north end,
+  the Well a destination); Hamdan's planning board opens an overhead planner: drag a path (mouse or
+  stick/keys) = one falaj job with a site crate at its start, dug by Hamdan over shifts in the shared
+  construction queue (Juma builds, Hamdan digs, each may help the other). WaterNetwork (pure BFS): gates,
+  splits, loops, cisterns (hub + water within 2 cells), wet/dry buildings, head capacity 6 nearest-first,
+  water to the Well. Gates toggle free; remove a stretch = half back; [B]/(Y) piece list; [Z]/(X) undo.
+  Save v12 (town.falaj). 479 tests.
+
 ## Next
 - Kayed: follow docs/TOOLING.md §2 on the PC and confirm the Blender/Godot MCP tests pass.
 - Decide on image generation (provider + key), see TOOLING.md §3.
@@ -127,8 +135,9 @@
 - M07 playtest ✅ + Codex review ✅.
 - M08 playtests ✅ + Codex review ✅.
 - M09 Codex review processed ✅.
-- Kayed: playtest **M10 · Town grey-box** (see its "How Kayed tests this"); Codex review prompt
-  `docs/reviews/M10_codex_prompt.md`. Then **M11 · Falaj routing** on "next".
+- M10 playtest ✅ + Codex review ✅.
+- Kayed: playtest **M11 · Falaj routing** ("is routing fun?"); Codex prompt `docs/reviews/M11_codex_prompt.md`.
+  Then **M12 · Residents, seal & blueprints** on "next".
 
 ## Known issues
 - Save safety under a *real* Windows file lock (antivirus/OneDrive) is modelled by fault injection, not tested on Windows.

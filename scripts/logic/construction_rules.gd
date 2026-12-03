@@ -83,17 +83,20 @@ static func try_start(st: Dictionary, day: int = -1) -> Array:
 	var events: Array = []
 	if day < 0:
 		day = int(t["clock"]["day"])
-	for builder: String in _free_builders(st, day):
+	for lead: String in _free_leads(st, day):
+		var role: StringName = TownData.worker(lead).role
 		var picked: String = ""
-		for plot_id: Variant in t["queue"]:
-			if TownRules.start_problem(st, String(plot_id)) == "":
-				picked = String(plot_id)
+		for key: Variant in t["queue"]:
+			var pl: Dictionary = t["plans"].get(key, {})
+			if TownRules.job_role(pl) == role and TownRules.start_problem(st, String(key)) == "":
+				picked = String(key)
 				break
 		if picked == "":
-			break
+			continue
 		var pl: Dictionary = t["plans"][picked]
-		var ev: Dictionary = {"kind": "started", "plot": picked, "building": String(pl["building"]), "refund": {}}
-		var old: String = TownRules.built_on(st, picked)
+		var ev: Dictionary = {"kind": "started", "plot": picked, "building": String(pl.get("building", "")),
+			"name": TownRules.job_name(pl), "lead": lead, "refund": {}}
+		var old: String = "" if pl.has("falaj") else TownRules.built_on(st, picked)
 		t["plans"].erase(picked)
 		t["queue"].erase(picked)
 		if old != "":
@@ -101,8 +104,12 @@ static func try_start(st: Dictionary, day: int = -1) -> Array:
 			ev["refund"] = TownRules.half(TownData.building(old).cost)
 			ev["given"] = TownRules.give(st, ev["refund"])
 			ev["replaced"] = old
-		t["works"][picked] = {"building": String(pl["building"]), "progress": 0, "builder": builder,
-			"helpers": (pl["helpers"] as Array).duplicate()}
+		var work: Dictionary = {"progress": 0, "builder": lead, "helpers": (pl["helpers"] as Array).duplicate()}
+		if pl.has("falaj"):
+			work["falaj"] = pl["falaj"]
+		else:
+			work["building"] = String(pl["building"])
+		t["works"][picked] = work
 		events.append(ev)
 	return events
 
@@ -110,29 +117,41 @@ static func try_start(st: Dictionary, day: int = -1) -> Array:
 static func _work_shift(st: Dictionary, _day: int, _slot: StringName) -> Array:
 	var t: Dictionary = st["town"]
 	var events: Array = []
-	for plot_id: Variant in (t["works"] as Dictionary).keys():
-		var w: Dictionary = t["works"][plot_id]
+	for key: Variant in (t["works"] as Dictionary).keys():
+		var w: Dictionary = t["works"][key]
 		w["progress"] = int(w["progress"]) + BUILDER_POINTS + HELPER_POINTS * (w["helpers"] as Array).size()
-		events.append_array(_finish_if_done(st, String(plot_id)))
+		events.append_array(_finish_if_done(st, String(key)))
 	return events
 
 
-static func _finish_if_done(st: Dictionary, plot_id: String) -> Array:
+static func _finish_if_done(st: Dictionary, key: String) -> Array:
 	var t: Dictionary = st["town"]
-	var w: Dictionary = t["works"][plot_id]
-	if int(w["progress"]) < TownData.work_points(TownData.building(String(w["building"]))):
+	var w: Dictionary = t["works"][key]
+	if int(w["progress"]) < TownRules.job_points(w):
 		return []
-	t["works"].erase(plot_id)
-	t["plots"][plot_id] = String(w["building"])
-	return [{"kind": "finished", "plot": plot_id, "building": String(w["building"])}]
+	t["works"].erase(key)
+	if w.has("falaj"):
+		FalajRules.finish(st, w["falaj"]) # the whole job at once: water flows only now (Kayed 2026-12-03)
+	else:
+		t["plots"][key] = String(w["building"])
+	return [{"kind": "finished", "plot": key, "building": String(w.get("building", "")), "name": TownRules.job_name(w),
+		"lead": String(w["builder"])}]
 
 
-static func _free_builders(st: Dictionary, day: int) -> Array[String]:
+## Leads present on `day` who neither lead nor help on a running job, nor are promised as a helper
+## to a queued one (a lead helping the other trade is busy).
+static func _free_leads(st: Dictionary, day: int) -> Array[String]:
 	var busy: Dictionary = {}
-	for plot_id: Variant in st["town"]["works"]:
-		busy[String(st["town"]["works"][plot_id]["builder"])] = true
+	for key: Variant in st["town"]["works"]:
+		var w: Dictionary = st["town"]["works"][key]
+		busy[String(w["builder"])] = true
+		for h: Variant in w["helpers"]:
+			busy[String(h)] = true
+	for key: Variant in st["town"]["queue"]:
+		for h: Variant in (st["town"]["plans"].get(key, {}) as Dictionary).get("helpers", []):
+			busy[String(h)] = true
 	var out: Array[String] = []
-	for id: String in TownData.builder_ids():
+	for id: String in TownData.all_lead_ids():
 		if not busy.has(id) and TownData.worker(id).present_from_day <= day:
 			out.append(id)
 	return out

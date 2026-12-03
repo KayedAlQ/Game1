@@ -27,6 +27,7 @@ EXTRA_SHOTS=(
   "res://scenes/tests/lantern_fade_test.tscn|lantern_on|lantern=true"
   "res://scenes/tests/lantern_fade_test.tscn|lantern_off|lantern=false"
   "res://scenes/town/al_nadra.tscn|town_building|demo=true"
+  "res://scenes/town/al_nadra.tscn|falaj_planner|falaj_demo=true"
 )
 # Render assertions on those shots: "mode|a|b|arg"  (see tools/image_compare.gd)
 IMAGE_CHECKS=(

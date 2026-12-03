@@ -1,0 +1,12 @@
+[gd_resource type="Resource" script_class="ChannelPieceDef" format=3]
+
+[ext_resource type="Script" path="res://scripts/data/channel_piece_def.gd" id="1_iqna7"]
+
+[resource]
+script = ExtResource("1_iqna7")
+id = &"plain"
+display_name = "channel"
+cost = {
+"coral_stone": 1
+}
+cells_per_cost = 2
