@@ -5,10 +5,13 @@ extends RefCounted
 ## the calendar's (day, slot) after every move, on load and on arrival, and the work shifts that
 ## passed since st.town.clock are credited one by one.
 ##
-## Work shifts: morning and afternoon; in summer the morning only (Kayed 2026-12-03). A shift
-## counts once time has moved past it. Per shift: builder 2 + helper 1 each + Humaid 1 if he helps
-## (F2). At every check point (each shift's start and "now") a free builder picks up the first
-## queued plan whose crate is full (queue order; unready crates are skipped).
+## Work shifts: morning and afternoon; in summer the morning only (Kayed 2026-12-03). A shift's work
+## shows AT ITS START (M10 playtest, Kayed: "the building should grow at the start of the day"):
+## when time reaches a morning or afternoon, that shift is credited — you wake up and the walls are
+## higher. A job that starts during a slot gets its first work at the next shift. Per shift: builder
+## 2 + helper 1 each (F2); Humaid's help is added at once when he helps (help_now). At every check
+## point (the clock, each shift after its work, "now") a free builder picks up the first queued plan
+## whose crate is full (queue order; unready crates are skipped).
 
 const BUILDER_POINTS: int = 2 ## p_B
 const HELPER_POINTS: int = 1 ## p_H (helpers and Humaid)
@@ -16,7 +19,8 @@ const WORK_SLOTS: Array[StringName] = [&"morning", &"afternoon"]
 const MAX_CATCH_UP_DAYS: int = 400 ## a saved interval longer than a year is clamped (review #3)
 
 
-## The work shifts passed moving from (from_day, from_slot) to (to_day, to_slot): [{day, slot}].
+## The work shifts that BEGIN while moving from (from_day, from_slot) to (to_day, to_slot), i.e. in
+## (from, to]: [{day, slot}]. The shift time is at already began (and was credited) when it arrived.
 static func shifts_between(from_day: int, from_slot: StringName, to_day: int, to_slot: StringName) -> Array:
 	var out: Array = []
 	var a: int = _pos(from_day, from_slot)
@@ -29,7 +33,7 @@ static func shifts_between(from_day: int, from_slot: StringName, to_day: int, to
 	for d in range(from_day, to_day + 1):
 		for s: StringName in WORK_SLOTS:
 			var p: int = _pos(d, s)
-			if p < a or p >= b:
+			if p <= a or p > b:
 				continue
 			if s == &"afternoon" and CalendarRules.is_summer(d):
 				continue # no work in the summer afternoon heat
@@ -44,16 +48,29 @@ static func catch_up(st: Dictionary, day: int, slot: StringName) -> Array:
 	var t: Dictionary = st["town"]
 	var events: Array = []
 	var clock: Dictionary = t["clock"]
-	for shift: Dictionary in shifts_between(int(clock["day"]), StringName(clock["slot"]), day, slot):
-		events.append_array(try_start(st, int(shift["day"])))
+	var shifts: Array = shifts_between(int(clock["day"]), StringName(clock["slot"]), day, slot)
+	if not shifts.is_empty():
+		events.append_array(try_start(st, int(clock["day"]))) # a job waiting at the clock gets these shifts
+	for shift: Dictionary in shifts:
+		# The shift's work first (a job that finishes here used this shift), then the next job starts
+		# and is credited from the following shift.
 		events.append_array(_work_shift(st, int(shift["day"]), StringName(shift["slot"])))
+		events.append_array(try_start(st, int(shift["day"])))
 	if _pos(day, slot) > _pos(int(clock["day"]), StringName(clock["slot"])):
 		t["clock"] = {"day": day, "slot": String(slot)}
-		var help: Dictionary = t["help"]
-		if not help.is_empty() and _pos(int(help["day"]), StringName(help["slot"])) < _pos(day, slot):
-			t["help"] = {} # its shift is over
 	events.append_array(try_start(st, day))
 	return events
+
+
+## Humaid works beside them for the current slot (M10 playtest: shifts show at their start, so his
+## part is added at once). The caller checks TownRules.can_help and the calendar, then spends the
+## slot. Returns events (a "finished" if his work completes it).
+static func help_now(st: Dictionary, plot_id: String) -> Array:
+	var w: Dictionary = st["town"]["works"].get(plot_id, {})
+	if w.is_empty() or TownRules.can_help(st, plot_id) != "":
+		return []
+	w["progress"] = int(w["progress"]) + HELPER_POINTS
+	return _finish_if_done(st, plot_id)
 
 
 ## A check point: each free builder takes the first queued plan whose crate is full. The crate is
@@ -90,25 +107,24 @@ static func try_start(st: Dictionary, day: int = -1) -> Array:
 	return events
 
 
-static func _work_shift(st: Dictionary, day: int, slot: StringName) -> Array:
+static func _work_shift(st: Dictionary, _day: int, _slot: StringName) -> Array:
 	var t: Dictionary = st["town"]
 	var events: Array = []
-	var help: Dictionary = t["help"]
 	for plot_id: Variant in (t["works"] as Dictionary).keys():
 		var w: Dictionary = t["works"][plot_id]
-		var r: int = BUILDER_POINTS + HELPER_POINTS * (w["helpers"] as Array).size()
-		var b: BuildingDef = TownData.building(String(w["building"]))
-		if not help.is_empty() and String(help["plot"]) == String(plot_id) and TownData.helper_cap(b) > 0 \
-				and int(help["day"]) == day and StringName(help["slot"]) == slot:
-			r += HELPER_POINTS # Humaid: medium/large only, enforced again here (review #4)
-		w["progress"] = int(w["progress"]) + r
-		if int(w["progress"]) >= TownData.work_points(b):
-			t["works"].erase(plot_id)
-			t["plots"][String(plot_id)] = String(w["building"])
-			events.append({"kind": "finished", "plot": String(plot_id), "building": String(w["building"])})
-	if not help.is_empty() and int(help["day"]) == day and StringName(help["slot"]) == slot:
-		t["help"] = {}
+		w["progress"] = int(w["progress"]) + BUILDER_POINTS + HELPER_POINTS * (w["helpers"] as Array).size()
+		events.append_array(_finish_if_done(st, String(plot_id)))
 	return events
+
+
+static func _finish_if_done(st: Dictionary, plot_id: String) -> Array:
+	var t: Dictionary = st["town"]
+	var w: Dictionary = t["works"][plot_id]
+	if int(w["progress"]) < TownData.work_points(TownData.building(String(w["building"]))):
+		return []
+	t["works"].erase(plot_id)
+	t["plots"][plot_id] = String(w["building"])
+	return [{"kind": "finished", "plot": plot_id, "building": String(w["building"])}]
 
 
 static func _free_builders(st: Dictionary, day: int) -> Array[String]:

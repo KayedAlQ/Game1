@@ -10,7 +10,7 @@ extends RefCounted
 ##   queue: [plot id]                        the word was given; waiting for crate + builder
 ##   works: {plot id → {building, progress, builder, helpers}}   under construction
 ##   clock: {day, slot}                      time construction has been credited up to
-##   help:  {} or {plot, day, slot}          Humaid helps on that shift
+##   help:  {}                               unused since the M10 playtest (help is added at once)
 ## Nothing here ever takes materials on its own: they move only through put_in / fill_from_storeroom
 ## (and back through cancel/refunds). Crate contents are reserved: not in the bag or storeroom.
 
@@ -295,11 +295,6 @@ static func can_help(st: Dictionary, plot_id: String) -> String:
 	return ""
 
 
-## Humaid works on `plot_id` during the shift (day, slot); counted when time moves past it.
-static func set_help(st: Dictionary, plot_id: String, day: int, slot: StringName) -> void:
-	st["town"]["help"] = {"plot": plot_id, "day": day, "slot": String(slot)}
-
-
 # --- removal and refunds (F4) ----------------------------------------------------------------
 
 ## floor(half) of each item in `cost`; zero items dropped.
@@ -338,8 +333,6 @@ static func cancel_build(st: Dictionary, plot_id: String) -> Dictionary:
 	for item: String in refund:
 		_add(st["storage"], item, int(refund[item]), false)
 	t["works"].erase(plot_id)
-	if not (t["help"] as Dictionary).is_empty() and String(t["help"].get("plot", "")) == plot_id:
-		t["help"] = {}
 	return {"reason": "", "refund": refund}
 
 
@@ -438,17 +431,7 @@ static func validate(town: Dictionary) -> String:
 		return "town.clock must be {day ≥ 1, slot}"
 	var help: Dictionary = town["help"]
 	if not help.is_empty():
-		if typeof(help.get("plot")) != TYPE_STRING or not town["works"].has(help["plot"]) \
-				or typeof(help.get("day")) != TYPE_INT or typeof(help.get("slot")) != TYPE_STRING:
-			return "town.help must point at a build in progress"
-		# Review #4: only on medium/large builds, only on a work shift that hasn't been credited yet.
-		if TownData.helper_cap(TownData.building(String(town["works"][help["plot"]]["building"]))) == 0:
-			return "town.help is on a small build"
-		var hs: StringName = StringName(help["slot"])
-		if not hs in ConstructionRules.WORK_SLOTS or (hs == &"afternoon" and CalendarRules.is_summer(int(help["day"]))):
-			return "town.help is not on a work shift"
-		if ConstructionRules.pos(int(help["day"]), hs) < ConstructionRules.pos(int(clock["day"]), StringName(clock["slot"])):
-			return "town.help is on a shift already counted"
+		return "town.help must be empty (Humaid's help is added at once)"
 	return ""
 
 

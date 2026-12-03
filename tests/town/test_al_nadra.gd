@@ -88,9 +88,11 @@ func test_word_starts_work_and_time_builds_it() -> void:
 	assert_true(GameState.data["town"]["works"].has("fb_plot_3"), "crate full + Juma free: started")
 	assert_string_contains(town.message_text(), "Ustad Juma has started the Kitchen garden")
 	assert_not_null(town.get_node("World/Plot_fb_plot_3/Content/Scaffold"), "a site with scaffold")
-	Calendar.advance_slot() # morning shift: 2 of 4
+	Calendar.advance_slot() # the afternoon shift shows as it begins: 2 of 4
 	assert_eq(town.plot_view("fb_plot_3").plot_prompt(), "Building: Kitchen garden (50%)")
-	Calendar.advance_slot() # afternoon shift: done
+	Calendar.advance_slot() # evening: nobody works
+	assert_eq(town.plot_view("fb_plot_3").plot_prompt(), "Building: Kitchen garden (50%)")
+	Calendar.sleep() # morning: the morning's work is there on waking → done
 	assert_eq(GameState.data["town"]["plots"].get("fb_plot_3"), "garden_small")
 	assert_string_contains(town.message_text(), "The Kitchen garden is finished.")
 	assert_eq(town.plot_view("fb_plot_3").plot_prompt(), "Kitchen garden")
@@ -121,7 +123,7 @@ func test_humaid_helps_for_a_slot() -> void:
 	var said: String = town.help("fb_plot_4")
 	assert_string_contains(said, "You work beside Ustad Juma")
 	assert_eq(Calendar.slot(), &"afternoon", "helping costs one slot")
-	assert_eq(int(GameState.data["town"]["works"]["fb_plot_4"]["progress"]), 5, "2 + 1·(2 + 1)")
+	assert_eq(int(GameState.data["town"]["works"]["fb_plot_4"]["progress"]), 5, "Humaid 1 at once, then the afternoon 2 + 2")
 
 
 func test_no_help_in_the_evening() -> void:
@@ -146,7 +148,8 @@ func test_well_is_mornings_only() -> void:
 func test_arrival_reports_what_finished_while_away() -> void:
 	GameState.data["town"]["plans"]["fb_plot_6"] = {"building": "garden_small", "crate": {"old_timber": 2, "rope": 2}, "helpers": []}
 	GameState.data["town"]["queue"] = ["fb_plot_6"]
-	GameState.data["calendar"]["slot"] = "evening" # back up from the Well: the day's shifts passed
+	GameState.data["calendar"]["day"] = 34
+	GameState.data["calendar"]["slot"] = "evening" # day 33 afternoon + day 34 morning and afternoon passed
 	var t2: Node = TOWN.instantiate()
 	t2.set(&"auto_route", false)
 	add_child_autofree(t2)

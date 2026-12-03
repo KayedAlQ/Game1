@@ -113,6 +113,7 @@
   Codex review: 8 findings fixed (queue rechecks every start rule, per-shift builder days, town clock never
   ahead of the calendar, stricter help/helper validation, hidden crates never take focus, run-tied checkpoints,
   town_changed per changed plot); 439 tests. See `docs/reviews/M10_codex_review.md`.
+  Playtest 1 (Kayed): "works"; building now grows at the start of each shift (wake up to higher walls). 440 tests.
 
 ## Next
 - Kayed: follow docs/TOOLING.md §2 on the PC and confirm the Blender/Godot MCP tests pass.

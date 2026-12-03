@@ -387,7 +387,8 @@ old F5, Q9, Q30).
     (builder 2 work points per shift, helper 1), at most **2 helpers on a medium** and **4 on a large**
     building.
 - **Humaid helps for a slot** (DECISIONS 2026-12-03). At a site under construction, "Help for this slot"
-  spends one slot through `Calendar.spend("town_outdoor")` and adds one helper's work to that shift (F2).
+  spends one slot through `Calendar.spend("town_outdoor")` and adds one helper's work **at once** (the
+  slot's own shift was already credited as it began; M10 playtest).
   It follows the outdoor rule: no help at night or on a summer afternoon ("Too hot to work outside on a
   summer afternoon…", `calendar.md`; old Q14 is answered by Kayed's summer rule for workers and this).
   **Humaid helps only on medium and large buildings, is worth one helper, and it costs him that slot**
@@ -445,10 +446,11 @@ never idles behind it.
   and night to sleep. **In summer, workers do not work afternoons** (DECISIONS 2026-12-03; summer = May–Sep,
   `calendar.md`). **Summer = the morning shift only** (Kayed, 2026-12-03; answers Q26). So a non-summer
   day has 2 shifts, a summer day 1 (F3).
-- **A shift counts when time moves past the end of that work slot**, whatever Humaid is doing: a
-  morning-to-afternoon move credits the morning shift; a trip down the Well (morning → evening of the same
-  day, `calendar.md` rule 8) credits the morning and (if not summer) the afternoon; sleeping from the
-  morning to the next morning credits that day's remaining shifts. This reads every move of the calendar's
+- **A shift's work shows as the shift begins** (Kayed, M10 playtest 2026-12-03: "the building should
+  grow at the start of the day"): when time reaches a morning (or a non-summer afternoon), that shift is
+  credited, whatever Humaid is doing — he wakes up and the walls are higher. A job that starts during a
+  slot gets its first work at the next shift. A trip down the Well (morning → evening) credits the
+  afternoon (if not summer); sleeping to the next morning credits that morning. This reads every move of the calendar's
   single time path (`calendar.md`, "Moving time: the one path"; ADR-0004) and never moves time itself.
 - **Finishing:** when progress reaches the building's work points (F1), the plot becomes **built**, the
   builder and helpers are freed, and a message names it ("The wind-tower house is finished."). The grey box
@@ -559,12 +561,13 @@ are summer (`calendar.md`: 1–30 Sep), so the early game feels the heat; from d
 **Worked example.**
 *Wind-tower house (medium, W = 8), started on the morning of day 33 (3 Oct, not summer), Ustad Juma + 2
 helpers, Humaid helps in the morning:*
-- shift 1, day 33 morning: `R = 2 + 1·(2 + 1) = 5` → progress 5;
-- shift 2, day 33 afternoon (Humaid is off elsewhere in town — workers carry on): `R = 2 + 1·2 = 4` → 9 ≥ 8 →
-  **finished by the evening of day 33.** Without helpers it would take 4 shifts = day 34 evening.
-*Same house started on day 3 (3 Sep, summer), same crew and help:*
-- day 3 morning: 5; (no afternoon shift); day 4 morning: 5 + 4 = 9 → **finished on day 4** — two days.
-  Ustad Juma alone in summer: 4 shifts = **4 days** (days 3–6).
+(updated for the M10 playtest: a shift shows as it begins; a job started this morning works from the next shift)
+- day 33 morning: work starts; Humaid helps → +1 at once → progress 1;
+- day 33 afternoon begins: `R = 2 + 1·2 = 4` → 5;
+- day 34 morning begins: + 4 → 9 ≥ 8 → **finished when Humaid wakes on day 34.** Without helpers or
+  Humaid: 4 shifts (day 33 afternoon … day 35 morning) → done on waking on day 35.
+*Same house started on day 3 (3 Sep, summer), same crew and help:* 1, then day 4 morning +4 = 5, day 5
+  morning +4 = 9 → **finished on waking on day 5**. Ustad Juma alone in summer: 4 mornings (days 4–7).
 *Date garden (large, W = 12) in summer, Ustad Juma alone:* 6 shifts = **6 days**. With 4 helpers: `R = 6` → 2
 summer days.
 

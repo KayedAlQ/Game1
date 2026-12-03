@@ -31,19 +31,29 @@ func _ready_plan(plot: String, building: String, helpers: Array = []) -> void:
 
 func test_shifts_outside_summer_are_morning_and_afternoon() -> void:
 	var s: Array = ConstructionRules.shifts_between(33, &"morning", 34, &"morning")
-	assert_eq(s, [{"day": 33, "slot": "morning"}, {"day": 33, "slot": "afternoon"}])
+	assert_eq(s, [{"day": 33, "slot": "afternoon"}, {"day": 34, "slot": "morning"}], "a shift counts as it begins")
 
 
 func test_summer_has_the_morning_shift_only() -> void:
 	var s: Array = ConstructionRules.shifts_between(3, &"morning", 5, &"morning")
-	assert_eq(s, [{"day": 3, "slot": "morning"}, {"day": 4, "slot": "morning"}])
+	assert_eq(s, [{"day": 4, "slot": "morning"}, {"day": 5, "slot": "morning"}])
 
 
-func test_shift_counts_only_once_time_moves_past_it() -> void:
+func test_shift_counts_once_as_time_reaches_it() -> void:
 	assert_eq(ConstructionRules.shifts_between(33, &"morning", 33, &"morning"), [])
-	assert_eq(ConstructionRules.shifts_between(33, &"afternoon", 33, &"evening"), [{"day": 33, "slot": "afternoon"}])
-	assert_eq(ConstructionRules.shifts_between(33, &"evening", 34, &"morning"), [], "no work in the evening or at night")
+	assert_eq(ConstructionRules.shifts_between(33, &"morning", 33, &"afternoon"), [{"day": 33, "slot": "afternoon"}])
+	assert_eq(ConstructionRules.shifts_between(33, &"afternoon", 33, &"evening"), [], "no work in the evening or at night")
+	assert_eq(ConstructionRules.shifts_between(33, &"evening", 34, &"morning"), [{"day": 34, "slot": "morning"}], "waking up = the morning's work")
 	assert_eq(ConstructionRules.shifts_between(34, &"morning", 33, &"morning"), [], "never backwards")
+
+
+func test_playtest_waking_up_the_building_has_grown() -> void:
+	# Kayed (M10 playtest): "the building should grow more at the start of the day, in the morning".
+	_at(33, "evening")
+	_ready_plan("fb_plot_4", "house_barjeel")
+	ConstructionRules.try_start(st)
+	ConstructionRules.catch_up(st, 34, &"morning") # sleep
+	assert_eq(int(st["town"]["works"]["fb_plot_4"]["progress"]), 2, "the morning's work is there on waking")
 
 
 func test_work_starts_when_word_crate_and_builder_line_up() -> void:
@@ -75,36 +85,38 @@ func test_builder_alone_small_one_day_outside_summer() -> void:
 	_at(33, "morning")
 	_ready_plan("fb_plot_3", "house_coral")
 	ConstructionRules.try_start(st)
+	ConstructionRules.catch_up(st, 33, &"evening")
+	assert_false(st["town"]["plots"].has("fb_plot_3"), "afternoon: 2 of 4")
 	var ev: Array = ConstructionRules.catch_up(st, 34, &"morning")
-	assert_true(ev.any(func(e: Dictionary) -> bool: return e["kind"] == "finished"))
+	assert_true(ev.any(func(e: Dictionary) -> bool: return e["kind"] == "finished"), "done when he wakes")
 	assert_eq(st["town"]["plots"]["fb_plot_3"], "house_coral")
 	assert_eq(st["town"]["works"], {})
 	assert_eq(st["town"]["clock"], {"day": 34, "slot": "morning"})
 
 
 func test_worked_example_house_with_two_helpers_and_humaid() -> void:
-	# GDD F3 worked example: medium (8), day 33, Juma + 2 helpers, Humaid helps in the morning:
-	# morning 2 + 1·(2 + 1) = 5, afternoon 2 + 2 = 4 → 9 ≥ 8, finished by the evening of day 33.
+	# Medium (8), started day 33 morning with 2 helpers; Humaid helps that morning (+1 at once),
+	# afternoon shift 2 + 2 = 4 → 5, next morning 4 → 9 ≥ 8: finished when day 34 begins.
 	_at(33, "morning")
 	_ready_plan("fb_plot_4", "house_barjeel", ["salem", "rashid"])
 	ConstructionRules.try_start(st)
 	assert_eq(TownRules.can_help(st, "fb_plot_4"), "")
-	TownRules.set_help(st, "fb_plot_4", 33, &"morning")
+	ConstructionRules.help_now(st, "fb_plot_4")
+	assert_eq(int(st["town"]["works"]["fb_plot_4"]["progress"]), 1, "his part shows at once")
 	ConstructionRules.catch_up(st, 33, &"afternoon")
 	assert_eq(int(st["town"]["works"]["fb_plot_4"]["progress"]), 5)
-	assert_eq(st["town"]["help"], {}, "help is used up with its shift")
-	ConstructionRules.catch_up(st, 33, &"evening")
-	assert_eq(st["town"]["plots"].get("fb_plot_4"), "house_barjeel", "finished by the evening of day 33")
+	ConstructionRules.catch_up(st, 34, &"morning")
+	assert_eq(st["town"]["plots"].get("fb_plot_4"), "house_barjeel")
 
 
 func test_summer_house_alone_takes_four_days() -> void:
 	_at(3, "morning")
 	_ready_plan("fb_plot_4", "house_barjeel")
 	ConstructionRules.try_start(st)
-	ConstructionRules.catch_up(st, 6, &"morning")
+	ConstructionRules.catch_up(st, 6, &"evening")
 	assert_false(st["town"]["plots"].has("fb_plot_4"), "3 summer mornings = 6 of 8")
-	ConstructionRules.catch_up(st, 6, &"afternoon")
-	assert_eq(st["town"]["plots"].get("fb_plot_4"), "house_barjeel", "4 summer days (days 3–6)")
+	ConstructionRules.catch_up(st, 7, &"morning")
+	assert_eq(st["town"]["plots"].get("fb_plot_4"), "house_barjeel", "4 summer mornings")
 
 
 func test_large_with_four_helpers_two_summer_days() -> void:
@@ -195,8 +207,6 @@ func test_catch_up_is_idempotent_and_never_moves_time() -> void:
 	assert_eq(st["calendar"]["slot"], "morning", "construction reads time, never moves it")
 
 
-# --- M10 Codex review ------------------------------------------------------------------------------
-
 func test_review1_queued_plan_never_demolishes_a_lived_in_house() -> void:
 	_at(33, "morning")
 	st["town"]["plans"]["fb_plot_1"] = {"building": "dukkan", "crate": {"coral_stone": 2, "old_timber": 3, "rope": 1}, "helpers": []}
@@ -218,26 +228,21 @@ func test_review2_a_builder_who_arrives_mid_interval_works_from_that_day() -> vo
 	assert_eq(st["town"]["plots"].get("fb_plot_3"), "house_coral", "day 34's two shifts were his")
 
 
-func test_review4_saved_help_on_a_small_build_gives_nothing() -> void:
+func test_review4_humaid_never_helps_on_a_small_build() -> void:
 	_at(33, "morning")
 	_ready_plan("fb_plot_6", "garden_small")
 	ConstructionRules.try_start(st)
-	st["town"]["help"] = {"plot": "fb_plot_6", "day": 33, "slot": "morning"}
-	assert_ne(TownRules.validate(st["town"]), "", "help on a small build is refused")
-	ConstructionRules.catch_up(st, 33, &"afternoon")
-	assert_eq(int(st["town"]["works"]["fb_plot_6"]["progress"]), 2, "and never credited")
+	assert_eq(ConstructionRules.help_now(st, "fb_plot_6"), [])
+	assert_eq(int(st["town"]["works"]["fb_plot_6"]["progress"]), 0)
 
 
-func test_review4_help_must_be_on_a_work_shift_not_yet_passed() -> void:
+func test_saved_help_records_are_refused() -> void:
+	# Since the M10 playtest Humaid's help is added at once; nothing pending may sit in a save.
 	_at(33, "morning")
 	_ready_plan("fb_plot_4", "house_barjeel")
 	ConstructionRules.try_start(st)
-	st["town"]["help"] = {"plot": "fb_plot_4", "day": 33, "slot": "evening"}
-	assert_ne(TownRules.validate(st["town"]), "", "no work in the evening")
-	st["town"]["help"] = {"plot": "fb_plot_4", "day": 32, "slot": "morning"}
-	assert_ne(TownRules.validate(st["town"]), "", "a shift already credited")
 	st["town"]["help"] = {"plot": "fb_plot_4", "day": 33, "slot": "morning"}
-	assert_eq(TownRules.validate(st["town"]), "")
+	assert_ne(TownRules.validate(st["town"]), "")
 
 
 func test_review4_unqueued_plans_reserve_no_helpers() -> void:

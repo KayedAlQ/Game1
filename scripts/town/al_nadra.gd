@@ -350,9 +350,11 @@ func help(plot_id: String) -> String:
 	var why: String = help_reason(plot_id)
 	if why != "":
 		return why
-	TownRules.set_help(GameState.data, plot_id, Calendar.day(), Calendar.slot())
 	var b: String = TownRules.building_name(String(GameState.data["town"]["works"][plot_id]["building"]))
-	Calendar.spend(&"town_outdoor") # moves time → slot_changed → sync() credits the shift
+	var events: Array = ConstructionRules.help_now(GameState.data, plot_id) # his part shows at once
+	_refresh_all()
+	_announce(events)
+	Calendar.spend(&"town_outdoor") # the slot is used up; the next shift's work shows as it begins
 	return "You work beside Ustad Juma on the %s until the %s." % [b, CalendarRules.slot_name(Calendar.slot()).to_lower()]
 
 

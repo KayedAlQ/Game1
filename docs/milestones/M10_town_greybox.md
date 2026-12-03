@@ -92,3 +92,10 @@ costs no slot, only Humaid *helping* costs a slot.
 5. Replace one building, remove another, cancel a plan with a half-full crate (all back to the storeroom).
 6. Save at Umm Saif's house, reload: everything is where it was.
 7. Tell me if the town feels like a place even in grey boxes.
+
+## Playtest 1 changes (Kayed, 2026-12-03)
+- "It works, but the building should grow more at the start of the day, in the morning." Cause: a work
+  shift was credited when it ENDED, so after sleeping nothing had grown until the afternoon. Now a shift's
+  work shows as it begins (`ConstructionRules.shifts_between` counts shifts in (from, to]); a job started
+  mid-slot works from the next shift; Humaid's help is added at once (`ConstructionRules.help_now`);
+  saved `town.help` must be empty. Test: `test_playtest_waking_up_the_building_has_grown`. 440 tests.
